@@ -48,26 +48,26 @@ In [Shortest Paths](/gold/shortest-paths), we learned how to find
 the shortest path on a graph with nonnegative edge weights. Now, we return to
 this problem but extend our approach to graphs with negative weights.
 
-In the previous module, our go-to approach for solving shortest path problems was
-Dijkstra's algorithm. However, when we introduce negative weights, Dijkstra's algorithm
-can fail because it assumes the shortest path to the closest unvisited vertex is
-final once it is popped from the heap.
+In the previous module, our go-to approach for solving shortest path problems with
+nonnegative weights was Dijkstra's algorithm. However, when we introduce negative 
+weights, Dijkstra's algorithm no longer maintains its original time complexity.
 
-Below is an example of Dijkstra failing, reporting the shortest distance from $a$ to $c$
-as $4$ instead of $2$.
+On a graph with nonnegative weights, Dijkstra's algorithm runs in $\mathcal{O}(N+M\log{N})$,
+since once a vertex is processed, its shortest distance is finalized. This is 
+because the heap ensures that the vertices are visited in order of nondecreasing distance from
+the start vertex, and having nonnegative weights means traversing an additional edge
+never decreases path length. 
 
-<video width="960" height="720" controls>
-	<source src="/animations/dijkstra_fail.mp4" type="video/mp4"/>
-</video>
+However, on a graph with negative weights, traversing an additional edge can decrease
+path length. As a result, we may discover a shorter path to a vertex after it has 
+already been processed. While the implementation of Dijkstra's algorithm presented 
+[earlier](/gold/shortest-paths#mathcalomlog-n-implementation) 
+will still provide correct results given no reachable negative cycles, its time 
+complexity can become exponential since vertices may be visited more than once. 
 
-It is worthwhile to note that while the code for Dijkstra's algorithm presented
-[earlier](/gold/shortest-paths#mathcalomlog-n-implementation) will still give correct
-results given no reachable negative cycles, it will no longer be bounded by $\mathcal{O}(N+M\log{N})$ where $N$ is the
-number of vertices and $M$ is the number of edges.
-
-In order to find paths on graphs with negative edge weights, we can use the
-other algorithms mentioned in the Shortest Paths module, Bellman-Ford and
-Floyd-Warshall.
+In order to find shortest paths on graphs with negative edge weights and polynomial time 
+complexity, we can use two other algorithms introduced in the Shortest Paths module, 
+Bellman-Ford and Floyd-Warshall.
 
 ## Example - Single-Source Shortest Path
 
