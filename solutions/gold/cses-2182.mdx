@@ -187,28 +187,28 @@ total, sqrt = 1, 1
 count, expCount = 1, 1
 
 for _ in range(int(input())):
-    x, k = map(int, input().split())
-    factor = k + 1
+	x, k = map(int, input().split())
+	factor = k + 1
 
-    count = (count * factor) % INF
-    expCount = (expCount * factor) % EXP
+	count = (count * factor) % INF
+	expCount = (expCount * factor) % EXP
 
-    if factor % 2 == 0:
-        odd = False
+	if factor % 2 == 0:
+		odd = False
 
-    N = (N * pow(x, k, INF)) % INF
+	N = (N * pow(x, k, INF)) % INF
 
 	# sum of geometric series
-    inv = pow(x - 1, INF - 2, INF)
-    factorSum = (pow(x, k + 1, INF) - 1) * inv % INF
-    total = (total * factorSum) % INF
-    sqrt = (sqrt * pow(x, k//2, INF)) % INF # sqrt when divisor count ddd
+	inv = pow(x - 1, INF - 2, INF)
+	factorSum = (pow(x, k + 1, INF) - 1) * inv % INF
+	total = (total * factorSum) % INF
+	sqrt = (sqrt * pow(x, k // 2, INF)) % INF  # sqrt when divisor count ddd
 
 # calculate product using divisor pairing
 if odd:
-    product = pow(sqrt, expCount % (INF - 1), INF)
+	product = pow(sqrt, expCount % (INF - 1), INF)
 else:
-    product = pow(N, (expCount//2) % (INF - 1), INF)
+	product = pow(N, (expCount // 2) % (INF - 1), INF)
 
 print(count, total, product)
 ```
