@@ -2,12 +2,12 @@
 id: cses-2182
 source: CSES
 title: Divisor Analysis
-author: Andi Qu
+author: Andi Qu, Raagav Bala
 ---
 
-**Time Complexity:** $\mathcal O(N \log(\max(k_i)))$.
+## Solution 1
 
-## Number of divisors
+### Number of divisors
 
 Each divisor of the number can be written as $\prod_{i = 1}^N x_i^{\alpha_i}$
 where $0 \leq \alpha_i \leq k_i$.
@@ -18,7 +18,7 @@ simply $\prod_{i = 1}^N (k_i + 1)$.
 We can calculate this by iterating through the prime factors in $\mathcal O(N)$
 time.
 
-## Sum of divisors
+### Sum of divisors
 
 Let the sum of divisors when only considering the first $i$ prime factors be
 $S_i$. The answer will be $S_N$.
@@ -33,7 +33,7 @@ $$
 We can calculate each $S_i$ using fast exponentiation and modular inverses in
 $\mathcal O(N \log(\max(k_i)))$ time.
 
-## Product of divisors
+### Product of divisors
 
 Let the product and number of divisors when only considering the first $i$ prime
 factors be $P_i$ and $C_i$ respectively. The answer will be $P_N$.
@@ -96,6 +96,9 @@ Note that $C_1 = k_1 + 1$.
 
 </Spoiler>
 
+## Implementation 1
+**Time Complexity:** $\mathcal O(N \log(\max(k_i)))$.
+
 <LanguageSection>
 
 <CPPSection>
@@ -140,4 +143,75 @@ int main() {
 
 </CPPSection>
 
+</LanguageSection>
+
+## Solution 2
+
+We can also calculate the product of divisors using the fact that, if $d$ is a divisor of $N$, $N/d$ is also a divisor.
+
+Let $D$ be the total number of divisors of $N$. If $D$ is even, we have $D/2$ such pairs, so the product of all divisors is just
+
+$$
+P=N^{D/2}.
+$$
+
+However, if $D$ is odd, then $N$ is a perfect square, and so the one unpaired divisor is $\sqrt N$. In this case, we have
+
+$$
+N^{(D-1)/2}\cdot\sqrt N
+=(\sqrt N)^D
+$$
+
+Since $D=\prod_i(k_i+1)$, it's odd only when every $k_i$ is even. Thus, we can calculate $\sqrt N$  as $\prod_i x_i^{k_i/2}$, where $x_i$ is a prime factor.
+
+Next, let $MOD$ be $10^9+7.$ To deal with exponents modulo $MOD-1$, we need a small change. When $D$ is even, we need $D/2$ modulo $MOD-1$. We can't just divide $D$ modulo $MOD-1$ by 2, so instead we keep track of the divisor count modulo $2(MOD-1)$, which allows us to safely divide the stored remainder by 2 when $D$ is even. When $D$ is odd, we can directly use $D$ modulo $MOD-1$.
+
+We keep track of $N$ and $\sqrt N$ modulo $MOD$, as well as the divisor count modulo $2(MOD-1)$, so that we can calculate the product of divisors using just one final modular exponentiation, without the iterative strategy from the previous approach.
+
+The divisor count and sum are calculated in the same way as before, giving us the same time complexity as the first solution.
+
+## Implementation 2
+**Time Complexity:** $\mathcal O(N \log(\max(k_i)))$.
+
+<LanguageSection>
+
+<PySection>
+
+```py
+INF = 10**9 + 7
+EXP = 2 * (INF - 1)
+
+odd = True
+N = 1
+total, sqrt = 1, 1
+count, expCount = 1, 1
+
+for _ in range(int(input())):
+    x, k = map(int, input().split())
+    factor = k + 1
+
+    count = (count * factor) % INF
+    expCount = (expCount * factor) % EXP
+
+    if factor % 2 == 0:
+        odd = False
+
+    N = (N * pow(x, k, INF)) % INF
+
+	# sum of geometric series
+    inv = pow(x - 1, INF - 2, INF)
+    factorSum = (pow(x, k + 1, INF) - 1) * inv % INF
+    total = (total * factorSum) % INF
+    sqrt = (sqrt * pow(x, k//2, INF)) % INF # sqrt when divisor count ddd
+
+# calculate product using divisor pairing
+if odd:
+    product = pow(sqrt, expCount % (INF - 1), INF)
+else:
+    product = pow(N, (expCount//2) % (INF - 1), INF)
+
+print(count, total, product)
+```
+
+</PySection>
 </LanguageSection>
