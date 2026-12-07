@@ -80,4 +80,34 @@ int main() {
 ```
 
 </CPPSection>
+
+
+<PySection>
+
+```py
+
+n , k = map(int , input().split())
+
+fac = [1]*(n+1)
+for i in range(2,n+1):
+    fac[i] = fac[i-1]*i 
+
+
+dp = [1]*(n+1)
+dp[1] = 0
+# De Arrangements
+for i in range(2,n+1):
+    dp[i] = (i-1) * (dp[i - 1] + dp[i - 2]) 
+
+ans = 0
+for i in range(k+1):
+    cur = (fac[n] // fac[n-i] ) // fac[i] 
+    ans += cur * dp[i]
+
+print(ans)
+
+
+
+```
+</PySection>
 </LanguageSection>
