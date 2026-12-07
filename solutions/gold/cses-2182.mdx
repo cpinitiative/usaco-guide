@@ -169,7 +169,7 @@ Next, let $MOD$ be $10^9+7$. By [**Fermat's Little Theorem**](https://usaco.guid
 
 * If $D$ is even, we need to calculate $D/2$ modulo $MOD-1$. We can't just divide $D$ modulo $MOD-1$ by 2, so instead we keep track of the divisor count modulo $2(MOD-1)$, which allows us to safely divide the stored remainder by 2.
 
-* If $D$ is odd, we need $D$ modulo $MOD-1$, which we get directly from the stored divisor count. 
+* If $D$ is odd, we need $D$ modulo $MOD-1$, which we get directly from the stored divisor count.
 
 Thus, we keep track of $N$ and $\sqrt N$ modulo $MOD$, as well as the divisor count $D$ modulo $2(MOD-1)$, which works for both cases. We can calculate the product of divisors using just one final modular exponentiation, without the iterative strategy from the previous approach.
 
@@ -192,28 +192,28 @@ total, sqrt = 1, 1
 count, expCount = 1, 1
 
 for _ in range(int(input())):
-    x, k = map(int, input().split())
-    factor = k + 1
+	x, k = map(int, input().split())
+	factor = k + 1
 
-    count = (count * factor) % INF
-    expCount = (expCount * factor) % EXP
+	count = (count * factor) % INF
+	expCount = (expCount * factor) % EXP
 
-    if factor % 2 == 0:
-        odd = False
+	if factor % 2 == 0:
+		odd = False
 
-    N = (N * pow(x, k, INF)) % INF
+	N = (N * pow(x, k, INF)) % INF
 
 	# sum of geometric series
-    inv = pow(x - 1, INF - 2, INF)
-    factorSum = (pow(x, k + 1, INF) - 1) * inv % INF
-    total = (total * factorSum) % INF
-    sqrt = (sqrt * pow(x, k//2, INF)) % INF # sqrt when divisor count
+	inv = pow(x - 1, INF - 2, INF)
+	factorSum = (pow(x, k + 1, INF) - 1) * inv % INF
+	total = (total * factorSum) % INF
+	sqrt = (sqrt * pow(x, k // 2, INF)) % INF  # sqrt when divisor count
 
 # calculate product using divisor pairing
 if odd:
-    product = pow(sqrt, expCount % (INF - 1), INF)
+	product = pow(sqrt, expCount % (INF - 1), INF)
 else:
-    product = pow(N, (expCount//2) % (INF - 1), INF)
+	product = pow(N, (expCount // 2) % (INF - 1), INF)
 
 print(count, total, product)
 ```
