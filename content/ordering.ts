@@ -166,7 +166,13 @@ const MODULE_ORDERING: { [key in SectionID]: Chapter[] } = {
     },
     {
       name: 'Trees',
-      items: ['dp-trees', 'all-roots', 'tree-euler', 'lca-euler'],
+      items: [
+        'dp-trees',
+        'all-roots',
+        'tree-euler',
+        'lca-euler',
+        'tree-diameter',
+      ],
     },
     {
       name: 'Additional Topics',
