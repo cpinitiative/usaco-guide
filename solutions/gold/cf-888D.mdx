@@ -84,23 +84,23 @@ int main() {
 **Space Complexity:** $\mathcal{O}(N)$
 
 ```py
-n , k = map(int , input().split())
+n, k = map(int, input().split())
 
-fac = [1]*(n+1)
-for i in range(2,n+1):
-    fac[i] = fac[i-1]*i 
+fac = [1] * (n + 1)
+for i in range(2, n + 1):
+	fac[i] = fac[i - 1] * i
 
 
-derangements = [1]*(n+1)
+derangements = [1] * (n + 1)
 derangements[1] = 0
 # De Arrangements
-for i in range(2,n+1):
-    derangements[i] = (i-1) * (derangements[i - 1] + derangements[i - 2]) 
+for i in range(2, n + 1):
+	derangements[i] = (i - 1) * (derangements[i - 1] + derangements[i - 2])
 
 ans = 0
-for i in range(k+1):
-    cur = (fac[n] // fac[n-i] ) // fac[i]
-    ans += cur * derangements[i]
+for i in range(k + 1):
+	cur = (fac[n] // fac[n - i]) // fac[i]
+	ans += cur * derangements[i]
 
 print(ans)
 ```
