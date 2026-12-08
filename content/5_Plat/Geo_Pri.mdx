@@ -2,7 +2,7 @@
 id: geo-pri
 title: 'Geometry Primitives'
 author: Mihnea Brebenel, Benjamin Qi
-contributors: Rameez Parwez
+contributors: Rameez Parwez, Hiyori Shiina
 description: Basic setup for geometry problems.
 frequency: 1
 ---
@@ -48,6 +48,62 @@ You should know operations such as the cross product and dot product.
 	</Resource> -->
 
 - [My Templates](<https://github.com/bqi343/USACO/tree/master/Implementations/content/geometry%20(13)/Primitives>)
+
+<LanguageSection>
+<CPPSection>
+
+## `std::complex` (C++)
+
+A point $(x, y)$ can be stored as `complex<double>(x, y)` using
+the standard library's `std::complex`. It supports various
+mathematical operations like addition, subtraction and
+multiplication of points. One can also scale a point by a real number and use
+`abs(a - b)` to return the distance between points **a** and **b**.
+The Codeforces [std::complex blog](https://codeforces.com/blog/entry/22175)
+dives deep into mathematical operations.
+
+One of its use cases is that multiplying the conjugate of one point by another gives both the dot and cross products. For example, take $a = a_x + a_y i$ and $b = b_x + b_y i$:
+
+$$
+\overline{a} \cdot b = (a_x - a_y i)(b_x + b_y i) = \underbrace{(a_x b_x + a_y b_y)}_{\text{dot}} + \underbrace{(a_x b_y - a_y b_x)}_{\text{cross}}\, i
+$$
+
+The real part is the dot product, and the imaginary part is the cross product. The cross product is positive when $b$ is counterclockwise from $a$.
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+using Point = complex<double>;
+
+double dot(Point a, Point b) { return real(conj(a) * b); }
+double cross(Point a, Point b) { return imag(conj(a) * b); }
+
+int main() {
+	Point a(1, 2), b(3, 4);
+	cout << dot(a, b) << '\n';    // 11
+	cout << cross(a, b) << '\n';  // -2
+}
+```
+
+### A few things to keep in mind
+
+- `std::complex` is used for `float`, `double` and `long double`, not for integers. It might compile and seem to work for some operations like `+`, `-` and `*`, but major functions like `abs`, `arg` and `polar` don't process integer values.
+
+- The value of `norm(z)` isn't always accurate. It is computed for `double` as $abs(z) * abs(z)$, which goes through a square root along the way, and that is enough to introduce some errors. For example, `norm(complex<double>(1, 1))` gives `2.0000000000000004` rather than `2`. To avoid such cases, use `dot(a, a)` or `x * x + y * y` for comparing distances or checking whether something is zero.
+
+- `std::complex` has no `operator<`, so you can't sort it or put it in a `set` or `map` directly. Use custom comparator that compares `real()` first and then `imag()` or vice-versa.
+
+</CPPSection>
+
+<JavaSection>
+</JavaSection>
+
+<PySection>
+</PySection>
+
+</LanguageSection>
+
 
 # Location of a Point
 
