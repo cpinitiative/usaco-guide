@@ -75,13 +75,11 @@ Since each tree is pushed once and popped at most once, a query takes $\mathcal{
 #include <vector>
 
 int main() {
-	std::ios_base::sync_with_stdio(false);
-	std::cin.tie(nullptr);
 
 	int n;
 	std::cin >> n;
-	std::vector<int> d(n);
-	for (int &height : d) { std::cin >> height; }
+	std::vector<int> d(n + 1);
+	for (int i = 1; i <= n; i++) { std::cin >> d[i]; }
 
 	int q;
 	std::cin >> q;
@@ -89,9 +87,9 @@ int main() {
 		int k;
 		std::cin >> k;
 
-		std::vector<int> dp(n);
-		std::deque<int> candidates{0};  // tree indices, best at the front
-		for (int i = 1; i < n; i++) {
+		std::vector<int> dp(n + 1);
+		std::deque<int> candidates{1};  // tree indices, best at the front
+		for (int i = 2; i <= n; i++) {
 			// at most one tree goes out of reach at each step
 			if (candidates.front() < i - k) { candidates.pop_front(); }
 
@@ -109,7 +107,7 @@ int main() {
 			candidates.push_back(i);
 		}
 
-		std::cout << dp[n - 1] << '\n';
+		std::cout << dp[n] << '\n';
 	}
 }
 ```
