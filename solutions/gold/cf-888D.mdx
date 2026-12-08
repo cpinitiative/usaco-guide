@@ -29,12 +29,10 @@ We can add the number of valid permutations multiplied by the number of ways to 
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(NK)$
-
 <LanguageSection>
 
 <CPPSection>
-
+**Time Complexity:** $\mathcal{O}(NK)$
 
 ```cpp
 #include <bits/stdc++.h>
@@ -81,11 +79,10 @@ int main() {
 
 </CPPSection>
 
-
 <PySection>
+**Time Complexity:** $\mathcal{O}(N+K)$
 
 ```py
-
 n , k = map(int , input().split())
 
 fac = [1]*(n+1)
@@ -93,18 +90,20 @@ for i in range(2,n+1):
     fac[i] = fac[i-1]*i 
 
 
-dp = [1]*(n+1)
-dp[1] = 0
+derangements = [1]*(n+1)
+derangements[1] = 0
 # De Arrangements
 for i in range(2,n+1):
-    dp[i] = (i-1) * (dp[i - 1] + dp[i - 2]) 
+    derangements[i] = (i-1) * (derangements[i - 1] + derangements[i - 2]) 
 
 ans = 0
 for i in range(k+1):
-    cur = (fac[n] // fac[n-i] ) // fac[i] 
-    ans += cur * dp[i]
+    cur = (fac[n] // fac[n-i] ) // fac[i]
+    ans += cur * derangements[i]
 
 print(ans)
+# Time Complexity : O(N+K)
+# Space Complexity: O(N)
 ```
 </PySection>
 </LanguageSection>
