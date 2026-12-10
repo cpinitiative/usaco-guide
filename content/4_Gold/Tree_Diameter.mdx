@@ -23,7 +23,175 @@ frequency: 0
 
 <FocusProblem problem="diaSam" />
 
-<IncompleteSection />
+### Solution
+
+First, pick an arbitrary start node and use a graph traversal algorithm (e.g., [DFS](/silver/graph-traversal#dfs)) to calculate the distance from the start to every other node. Among all nodes furthest away from the start, select any one of them. It may be proven that there is a longest path with the selected node as an endpoint. Thus, we can finish by calculating distances from the selected node to every other node and taking the maximum.
+
+For more information, see [Approach 2](/CPH.pdf#page=146) of CPH 14.2.
+
+### Implementation
+
+**Time Complexity:** $\mathcal{O}(N)$
+
+<LanguageSection>
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+vector<int> dist;
+vector<vector<int>> adj;
+
+void dfs(int curr, int parent) {
+	if (parent != -1) { dist[curr] = dist[parent] + 1; }
+	for (int next : adj[curr]) {
+		if (next != parent) { dfs(next, curr); }
+	}
+}
+
+int main() {
+	int n;
+	cin >> n;
+	dist.resize(n);
+	adj.resize(n);
+	for (int i = 0; i < n - 1; i++) {
+		int a, b;
+		cin >> a >> b;
+		adj[--a].push_back(--b);
+		adj[b].push_back(a);
+	}
+
+	// first DFS to find furthest node from node 0
+	dfs(0, -1);
+
+	int start = -1, maxDist = -1;
+	for (int i = 0; i < n; i++) {
+		if (dist[i] > maxDist) {
+			maxDist = dist[i];
+			start = i;
+		}
+	}
+
+	// second DFS to find other endpoint of diameter
+	fill(dist.begin(), dist.end(), 0);
+	dfs(start, -1);
+
+	maxDist = -1;
+	for (int i = 0; i < n; i++) { maxDist = max(maxDist, dist[i]); }
+	cout << maxDist << "\n";
+}
+```
+
+</CPPSection>
+<JavaSection>
+
+```java
+import java.io.*;
+import java.util.*;
+
+public class TreeDiameter {
+	public static void main(String[] args) throws IOException {
+		BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+
+		int n = Integer.parseInt(br.readLine());
+		int[] dist = new int[n];
+		ArrayList<Integer>[] adj = new ArrayList[n];
+		for (int i = 0; i < n; i++) { adj[i] = new ArrayList<>(); }
+		for (int i = 0; i < n - 1; i++) {
+			StringTokenizer st = new StringTokenizer(br.readLine());
+			int a = Integer.parseInt(st.nextToken()) - 1;
+			int b = Integer.parseInt(st.nextToken()) - 1;
+			adj[a].add(b);
+			adj[b].add(a);
+		}
+
+		// First DFS from node 0
+		Arrays.fill(dist, -1);
+		dist[0] = 0;
+		Deque<Integer> stack = new ArrayDeque<>();
+		stack.push(0);
+		while (!stack.isEmpty()) {
+			int curr = stack.pop();
+			for (int next : adj[curr]) {
+				if (dist[next] == -1) {
+					dist[next] = dist[curr] + 1;
+					stack.push(next);
+				}
+			}
+		}
+
+		int start = 0;
+		for (int i = 0; i < n; i++) {
+			if (dist[i] > dist[start]) start = i;
+		}
+
+		// Second DFS from farthest node
+		Arrays.fill(dist, -1);
+		dist[start] = 0;
+		stack.push(start);
+		while (!stack.isEmpty()) {
+			int curr = stack.pop();
+			for (int next : adj[curr]) {
+				if (dist[next] == -1) {
+					dist[next] = dist[curr] + 1;
+					stack.push(next);
+				}
+			}
+		}
+
+		int maxDist = -1;
+		for (int i = 0; i < n; i++) { maxDist = Math.max(maxDist, dist[i]); }
+
+		System.out.println(maxDist);
+	}
+}
+```
+
+</JavaSection>
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline  # redefine input for performance reasons
+sys.setrecursionlimit(10**7)
+
+
+# iterative DFS necessary in order to AC; recursive TLEs
+def iterative_dfs(start):
+	dist = [-1] * n
+	stack = [start]
+	dist[start] = 0
+	while stack:
+		curr = stack.pop()
+		for nxt in adj[curr]:
+			if dist[nxt] == -1:
+				dist[nxt] = dist[curr] + 1
+				stack.append(nxt)
+	return dist
+
+
+n = int(input())
+adj = [[] for _ in range(n)]
+for _ in range(n - 1):
+	a, b = map(int, input().split())
+	a -= 1
+	b -= 1
+	adj[a].append(b)
+	adj[b].append(a)
+
+# dfs from node 0 to find endpoint of diameter
+dist = iterative_dfs(0)
+start = max(range(n), key=lambda i: dist[i])
+
+# dfs from endpoint of diameter to find other endpoint
+dist = iterative_dfs(start)
+print(max(dist))
+```
+
+</PySection>
+</LanguageSection>
 
 ## Problems
 
