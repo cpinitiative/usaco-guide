@@ -4,7 +4,7 @@ source: CF
 title: Kefa and Dishes
 ---
 
-## Solution
+## Explanation
 
 We use bitmask DP to track which dishes have already been selected and
 the last dish in the sequence.
@@ -12,7 +12,7 @@ the last dish in the sequence.
 Let $\texttt{dp}[mask][i]$ represent the maximum satisfaction obtainable
 by selecting the dishes in `mask`, with dish $i$ selected last.
 
-Initially:
+Initially, selecting only dish $i$ gives:
 
 $$
 \texttt{dp}[2^i][i] = a_i
@@ -21,12 +21,7 @@ $$
 From a state $(mask, i)$, append any dish $j$ not already selected:
 
 $$
-\texttt{dp}[mask \cup \{j\}][j]
-=
-\max\left(
-\texttt{dp}[mask \cup \{j\}][j],
-\texttt{dp}[mask][i] + a_j + bonus[i][j]
-\right)
+\texttt{dp}[mask \cup \{j\}][j] = \max(\texttt{dp}[mask \cup \{j\}][j], \texttt{dp}[mask][i] + a_j + bonus[i][j])
 $$
 
 We only need states containing at most $m$ dishes. The answer is the
@@ -34,12 +29,74 @@ maximum DP value among states containing exactly $m$ dishes.
 
 ## Implementation
 
-<LanguageSection>
-
-<PySection>
-
 **Time Complexity:** $\mathcal{O}(2^N \cdot N^2)$
 
 **Space Complexity:** $\mathcal{O}(2^N \cdot N)$
 
+<LanguageSection>
+<PySection>
+
 ```py
+n, m, k = map(int, input().split())
+a = list(map(int, input().split()))
+
+bonus = [[0] * n for _ in range(n)]
+
+for _ in range(k):
+	x, y, c = map(int, input().split())
+	bonus[x - 1][y - 1] = c
+
+size = 1 << n
+full = size - 1
+
+dp = [-1] * (size * n)
+
+for i in range(n):
+	dp[(1 << i) * n + i] = a[i]
+
+res = 0
+
+for mask in range(1, size):
+	cnt = mask.bit_count()
+	base = mask * n
+
+	if cnt == m:
+		bits = mask
+		while bits:
+			bit = bits & -bits
+			i = bit.bit_length() - 1
+			res = max(res, dp[base + i])
+			bits ^= bit
+		continue
+
+	if cnt > m:
+		continue
+
+	bits = mask
+	rem = full ^ mask
+
+	while bits:
+		bit = bits & -bits
+		i = bit.bit_length() - 1
+		cur = dp[base + i]
+
+		if cur != -1:
+			choices = rem
+			while choices:
+				nxt = choices & -choices
+				j = nxt.bit_length() - 1
+				idx = (mask | nxt) * n + j
+				val = cur + a[j] + bonus[i][j]
+
+				if val > dp[idx]:
+					dp[idx] = val
+
+				choices ^= nxt
+
+		bits ^= bit
+
+print(res)
+```
+
+</PySection>
+</LanguageSection>
