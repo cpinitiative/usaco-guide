@@ -128,7 +128,10 @@ int main() {
 
 ## Solution 3
 
-First, compute prefix hashes for every spotted and plain cow so that the hash of any substring can be retrieved in $\mathcal{O}(1)$ time. Since any substring length greater than a valid distinguishing length is also valid, we can binary search on the minimum valid substring length $L$. For a fixed length $L$, we iterate over all possible starting positions $i$ ($0 \le i \le M - L$), store the substring hashes of all spotted cows in a map, and check if any plain cow shares a hash in that map. If at least one starting position has no collisions between the two groups, length $L$ is valid.
+Notice that if there is a substring of length $L$ that distinguishes the two types of cows, any size greater than $L$ can also distinguish them, since the window of length $L$ can just be extended to create a new distinguishing window. Since this condition is monotonic, we can binary search for the minimum possible length $L$.
+
+To check whether a candidate $L$ is valid, we test each possible starting position $i$ ($0 \le i \le M - L$). A starting position is valid if the set of length-$L$ substrings appearing in the spotted cows has no overlap with the set of length-$L$ substrings appearing in the plain cows. Instead of comparing raw strings, hashing allows comparisons between any substrings in $\mathcal{O}(1)$ time after precomputing prefix hashes with polynomial rolling hashes. Also, storing the spotted cows' hashes in a set or a map allows us to test for overlap across all cows in $\mathcal{O}(NM \log N)$ time for all starting positions. Combining the comparison optimization and the binary search allows the problem to be solved easily under the constraints.
+
 **Time Complexity:** $\mathcal{O}(NM\log N\log M)$ solution:
 
 ## Implementation
