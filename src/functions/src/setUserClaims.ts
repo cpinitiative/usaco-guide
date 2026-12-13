@@ -1,33 +1,42 @@
-import admin from 'firebase-admin';
-import * as functions from 'firebase-functions';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
-if (admin.apps.length === 0) {
-  admin.initializeApp();
+if (getApps().length === 0) {
+  initializeApp();
 }
 
-export default functions.https.onCall(async (data, context) => {
-  const { target, claims, merge } = data as {
-    target: string;
-    // default true
-    merge?: boolean;
-    claims: Record<string, any>;
-  };
-  const callerUid = context.auth?.uid;
+interface SetUserClaimsRequest {
+  target: string;
+  // default true
+  merge?: boolean;
+  claims: Record<string, any>;
+}
 
-  const caller = await admin.auth().getUser(callerUid);
+export default onCall<SetUserClaimsRequest>(async request => {
+  const { target, claims, merge } = request.data ?? {};
+  const callerUid = request.auth?.uid;
+
+  if (!callerUid) {
+    throw new HttpsError('unauthenticated', 'Caller must be logged in.');
+  }
+
+  const auth = getAuth();
+  const caller = await auth.getUser(callerUid);
+
   if (
-    !caller.customClaims.isAdmin &&
+    !caller.customClaims?.isAdmin &&
     !['BKFOe33Ym7Pc7aQuET57MiljpF03', '7G0y8xGyv4gkowb33Vmn478znod2'].includes(
       callerUid
     )
   ) {
-    throw new functions.https.HttpsError('permission-denied', 'Not an admin!');
+    throw new HttpsError('permission-denied', 'Not an admin!');
   }
 
-  let newClaims;
+  let newClaims: Record<string, any>;
   if (merge !== false) {
-    const targetUser = await admin.auth().getUser(target);
-    const oldClaims = targetUser.customClaims;
+    const targetUser = await auth.getUser(target);
+    const oldClaims = targetUser.customClaims ?? {};
     newClaims = {
       ...oldClaims,
       ...claims,
@@ -35,5 +44,6 @@ export default functions.https.onCall(async (data, context) => {
   } else {
     newClaims = claims;
   }
-  await admin.auth().setCustomUserClaims(target, newClaims);
+
+  await auth.setCustomUserClaims(target, newClaims);
 });
