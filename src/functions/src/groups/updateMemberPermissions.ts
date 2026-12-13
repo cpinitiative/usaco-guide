@@ -1,22 +1,27 @@
-import admin from 'firebase-admin';
-import * as functions from 'firebase-functions';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { GroupData } from '../../../models/groups/groups';
 import getMembershipKey from './utils/getMembershipKey';
 import getPermissionLevel from './utils/getPermissionLevel';
+
 interface UpdateMemberPermissionsArgs {
   groupId: string;
   targetUid: string;
   newPermissionLevel: 'OWNER' | 'ADMIN' | 'MEMBER';
 }
 
-if (admin.apps.length === 0) {
-  admin.initializeApp();
+if (getApps().length === 0) {
+  initializeApp();
 }
 
-export default functions.https.onCall(async (data, context) => {
-  const { groupId, targetUid, newPermissionLevel } =
-    data as UpdateMemberPermissionsArgs;
-  const callerUid = context.auth?.uid;
+export default onCall<UpdateMemberPermissionsArgs>(async request => {
+  const { groupId, targetUid, newPermissionLevel } = request.data ?? {};
+  const callerUid = request.auth?.uid;
+
+  if (!callerUid) {
+    throw new HttpsError('unauthenticated', 'Caller must be logged in.');
+  }
 
   if (targetUid === callerUid) {
     return {
@@ -30,17 +35,17 @@ export default functions.https.onCall(async (data, context) => {
     };
   }
 
-  const groupDataSnapshot = await admin
-    .firestore()
-    .collection('groups')
-    .doc(groupId)
-    .get();
+  const db = getFirestore();
+  const groupRef = db.collection('groups').doc(groupId);
+  const groupDataSnapshot = await groupRef.get();
+
   if (!groupDataSnapshot.exists) {
     return {
       success: false,
       errorCode: 'GROUP_NOT_FOUND',
     };
   }
+
   const groupData = groupDataSnapshot.data() as GroupData;
   const permissionLevel = getPermissionLevel(callerUid, groupData);
 
@@ -70,17 +75,12 @@ export default functions.https.onCall(async (data, context) => {
     };
   }
 
-  await admin
-    .firestore()
-    .collection('groups')
-    .doc(groupId)
-    .update({
-      [getMembershipKey(targetPermissionLevel)]:
-        admin.firestore.FieldValue.arrayRemove(targetUid),
-
-      [getMembershipKey(newPermissionLevel)]:
-        admin.firestore.FieldValue.arrayUnion(targetUid),
-    });
+  await groupRef.update({
+    [getMembershipKey(targetPermissionLevel)]:
+      FieldValue.arrayRemove(targetUid),
+    [getMembershipKey(newPermissionLevel)]:
+      FieldValue.arrayUnion(targetUid),
+  });
 
   return { success: true };
 });

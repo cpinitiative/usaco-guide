@@ -1,6 +1,7 @@
 import axios from 'axios';
-import * as admin from 'firebase-admin';
-import * as functions from 'firebase-functions';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import prettier from 'prettier';
 import {
   autoGenerateSolutionMetadata,
@@ -20,22 +21,37 @@ const problemSuggestionReviewers = {
   adv: [],
 };
 
-if (admin.apps.length === 0) {
-  admin.initializeApp();
+if (getApps().length === 0) {
+  initializeApp();
 }
 
-const submitProblemSuggestion = functions
-  .runWith({ secrets: [githubIssueToken] })
-  .https.onCall(async (data, context) => {
-    if (!context.auth?.uid) {
-      throw new functions.https.HttpsError(
+interface SubmitProblemSuggestionRequest {
+  name: string;
+  moduleName: string;
+  link: string;
+  difficulty: string;
+  tags: string;
+  additionalNotes?: string;
+  problemTableLink: string;
+  section: string;
+  problemListName: string;
+  source: string;
+  filePath: string;
+}
+
+const submitProblemSuggestion = onCall<SubmitProblemSuggestionRequest>(
+  { secrets: [githubIssueToken] },
+  async request => {
+    const callerUid = request.auth?.uid;
+    if (!callerUid) {
+      throw new HttpsError(
         'permission-denied',
         'You must be logged in to suggest a problem!'
       );
     }
-    const _submitterName = await admin
-      .auth()
-      .getUser(context.auth.uid)
+
+    const _submitterName = await getAuth()
+      .getUser(callerUid)
       .then(userRecord => userRecord.displayName);
 
     const {
@@ -50,19 +66,8 @@ const submitProblemSuggestion = functions
       problemListName,
       source,
       filePath,
-    } = data as {
-      name: string;
-      moduleName: string;
-      link: string;
-      difficulty: string;
-      tags: string;
-      additionalNotes?: string;
-      problemTableLink: string;
-      section: string;
-      problemListName: string;
-      source: string;
-      filePath: string;
-    };
+    } = request.data ?? {};
+
     if (
       !name ||
       !moduleName ||
@@ -71,7 +76,7 @@ const submitProblemSuggestion = functions
       !section ||
       !filePath
     ) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         'invalid-argument',
         'One or more required arguments were not passed.'
       );
@@ -79,12 +84,13 @@ const submitProblemSuggestion = functions
 
     // TODO: increase validation?
     if (filePath.indexOf('..') > -1) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         'invalid-argument',
         'The filePath argument contained an unexpected value.'
       );
     }
-    const tagsArr = tags
+
+    const tagsArr = (tags ?? '')
       .split(',')
       .map(tag => tag.trim())
       .filter(tag => tag.length > 0);
@@ -103,7 +109,7 @@ const submitProblemSuggestion = functions
     };
 
     const body =
-      `User \`${context.auth?.uid}\` suggested adding the problem [${name}](${link}) ` +
+      `User \`${callerUid}\` suggested adding the problem [${name}](${link}) ` +
       `to the \`${problemListName}\` table of the module [${moduleName}](${problemTableLink}).\n\n` +
       `**Automatically Generated JSON:**\n` +
       '```json\n' +
@@ -116,6 +122,7 @@ const submitProblemSuggestion = functions
         ? `**Warning: The source of this problem is currently set to \`other\`. You must correct the problem source and the solution before merging.**\n`
         : '') +
       `*This PR was automatically generated from a user-submitted problem suggestion on the USACO guide.*`;
+
     const key = githubIssueToken.value();
     const githubAPI = axios.create({
       baseURL: 'https://api.github.com',
@@ -151,11 +158,12 @@ const submitProblemSuggestion = functions
       }
     }
     if (!foundEmptyBranch) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         'already-exists',
         'More than five suggestions with the same generated problem ID already exist.'
       );
     }
+
     const branchName =
       branchNameBase + (increment === 0 ? '' : '-' + increment);
     await githubAPI.post('/repos/cpinitiative/usaco-guide/git/refs', {
@@ -275,5 +283,7 @@ const submitProblemSuggestion = functions
     );
 
     return createdPullRequestReq.data.html_url;
-  });
+  }
+);
+
 export default submitProblemSuggestion;
