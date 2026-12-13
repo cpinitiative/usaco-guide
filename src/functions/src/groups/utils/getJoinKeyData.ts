@@ -6,10 +6,7 @@ export default async function getJoinKeyData(
   key: string
 ): Promise<JoinGroupLink> {
   if (!key) {
-    throw new HttpsError(
-      'invalid-argument',
-      'The caller is not logged in.'
-    );
+    throw new HttpsError('invalid-argument', 'The caller is not logged in.');
   }
 
   const keyData = await getFirestore()
