@@ -1,30 +1,36 @@
 import axios from 'axios';
-import * as admin from 'firebase-admin';
-import * as functions from 'firebase-functions';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { githubIssueToken } from './secrets';
 
-if (admin.apps.length === 0) {
-  admin.initializeApp();
+if (getApps().length === 0) {
+  initializeApp();
 }
 
-const submitContactForm = functions
-  .runWith({ secrets: [githubIssueToken] })
-  .https.onCall(async data => {
-    const { name, email, moduleName, url, lang, topic, message } = data as {
-      name: string;
-      email: string;
-      moduleName?: string;
-      url?: string;
-      lang?: string;
-      topic: string;
-      message: string;
-    };
+interface SubmitContactFormRequest {
+  name: string;
+  email: string;
+  moduleName?: string;
+  url?: string;
+  lang?: string;
+  topic: string;
+  message: string;
+}
+
+const submitContactForm = onCall<SubmitContactFormRequest>(
+  { secrets: [githubIssueToken] },
+  async request => {
+    const { name, email, moduleName, url, lang, topic, message } =
+      request.data ?? {};
+
     if (!name || !topic || !message || !email) {
-      throw new functions.https.HttpsError(
+      throw new HttpsError(
         'invalid-argument',
         'One or more required arguments were not passed.'
       );
     }
+
     const body =
       `Someone submitted the contact form!\n\n` +
       `**URL**: ${url}\n` +
@@ -40,44 +46,49 @@ const submitContactForm = functions
         password: key,
       },
     });
-    const labels = [];
+
+    const labels: string[] = [];
     if (
       topic.includes('Mistake') ||
       topic.includes('Unclear Explanation') ||
       topic.includes('Request')
     ) {
-      labels.push('content');
-      labels.push('good first issue');
+      labels.push('content', 'good first issue');
     }
     if (topic.includes('Website Bug')) {
-      labels.push('website');
-      labels.push('bug');
+      labels.push('website', 'bug');
     }
-    if (topic.includes('Suggestion')) labels.push('enhancement');
+    if (topic.includes('Suggestion')) {
+      labels.push('enhancement');
+    }
+
     let title = `Contact Form Submission - ${topic}`;
     if (moduleName) {
       title += ` (${moduleName})`;
     }
+
     const createdIssue = await githubAPI.post(
       '/repos/cpinitiative/usaco-guide/issues',
       {
-        title: title,
-        body: body,
-        labels: labels,
+        title,
+        body,
+        labels,
       }
     );
 
-    await admin.firestore().collection('contactFormSubmissions').add({
-      name: name,
-      email: email,
-      moduleName: moduleName,
-      url: url,
-      lang: lang,
-      topic: topic,
-      message: message,
+    await getFirestore().collection('contactFormSubmissions').add({
+      name,
+      email,
+      moduleName,
+      url,
+      lang,
+      topic,
+      message,
       issueNumber: createdIssue.data.number,
     });
 
     return createdIssue.data.html_url;
-  });
+  }
+);
+
 export default submitContactForm;

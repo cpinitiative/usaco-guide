@@ -1,20 +1,26 @@
-import admin from 'firebase-admin';
-import * as functions from 'firebase-functions';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { GroupData } from '../../../models/groups/groups';
 import getMembershipKey from './utils/getMembershipKey';
 import getPermissionLevel from './utils/getPermissionLevel';
+
 interface RemoveFromGroupArgs {
   groupId: string;
   targetUid: string;
 }
 
-if (admin.apps.length === 0) {
-  admin.initializeApp();
+if (getApps().length === 0) {
+  initializeApp();
 }
 
-export default functions.https.onCall(async (data, context) => {
-  const { groupId, targetUid } = data as RemoveFromGroupArgs;
-  const callerUid = context.auth?.uid;
+export default onCall<RemoveFromGroupArgs>(async request => {
+  const { groupId, targetUid } = request.data ?? {};
+  const callerUid = request.auth?.uid;
+
+  if (!callerUid) {
+    throw new HttpsError('unauthenticated', 'Caller must be logged in.');
+  }
 
   if (targetUid === callerUid) {
     return {
@@ -22,17 +28,18 @@ export default functions.https.onCall(async (data, context) => {
       errorCode: 'REMOVING_SELF',
     };
   }
-  const groupDataSnapshot = await admin
-    .firestore()
-    .collection('groups')
-    .doc(groupId)
-    .get();
+
+  const db = getFirestore();
+  const groupRef = db.collection('groups').doc(groupId);
+  const groupDataSnapshot = await groupRef.get();
+
   if (!groupDataSnapshot.exists) {
     return {
       success: false,
       errorCode: 'GROUP_NOT_FOUND',
     };
   }
+
   const groupData = groupDataSnapshot.data() as GroupData;
   const permissionLevel = getPermissionLevel(callerUid, groupData);
 
@@ -42,6 +49,7 @@ export default functions.https.onCall(async (data, context) => {
       errorCode: 'GROUP_NOT_FOUND',
     };
   }
+
   if (permissionLevel !== 'OWNER') {
     return {
       success: false,
@@ -57,19 +65,12 @@ export default functions.https.onCall(async (data, context) => {
     };
   }
 
-  const batch = admin.firestore().batch();
-  batch.update(admin.firestore().collection('groups').doc(groupId), {
+  const batch = db.batch();
+  batch.update(groupRef, {
     [getMembershipKey(targetPermissionLevel)]:
-      admin.firestore.FieldValue.arrayRemove(targetUid),
+      FieldValue.arrayRemove(targetUid),
   });
-  batch.delete(
-    admin
-      .firestore()
-      .collection('groups')
-      .doc(groupId)
-      .collection('leaderboard')
-      .doc(targetUid)
-  );
+  batch.delete(groupRef.collection('leaderboard').doc(targetUid));
 
   await batch.commit();
 
