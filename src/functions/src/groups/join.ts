@@ -57,7 +57,7 @@ export default onCall<submitToProblemArgs>(async request => {
     };
   }
 
-  if (keyData.allowedEmails != null) {
+  if (keyData.allowedEmails !== null) {
     const callerEmail = request.auth?.token.email?.toLowerCase();
     const allowedEmails = keyData.allowedEmails.map(email =>
       email.trim().toLowerCase()
