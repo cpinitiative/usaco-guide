@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import { onCall, HttpsError } from 'firebase-functions/v2/https';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { githubIssueToken } from './secrets';
 
 if (getApps().length === 0) {

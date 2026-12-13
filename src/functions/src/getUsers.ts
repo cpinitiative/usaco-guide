@@ -6,7 +6,7 @@ import {
   UserRecord,
 } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
-import { onCall, HttpsError } from 'firebase-functions/v2/https';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
 if (getApps().length === 0) {
   initializeApp();

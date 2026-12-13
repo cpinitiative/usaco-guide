@@ -78,8 +78,7 @@ export default onCall<UpdateMemberPermissionsArgs>(async request => {
   await groupRef.update({
     [getMembershipKey(targetPermissionLevel)]:
       FieldValue.arrayRemove(targetUid),
-    [getMembershipKey(newPermissionLevel)]:
-      FieldValue.arrayUnion(targetUid),
+    [getMembershipKey(newPermissionLevel)]: FieldValue.arrayUnion(targetUid),
   });
 
   return { success: true };
