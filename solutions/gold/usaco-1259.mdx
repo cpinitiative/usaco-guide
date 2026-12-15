@@ -18,7 +18,7 @@ To optimize pruning you can keep every node in a set sorted by degree. Then you 
 
 Make sure you decrement the degree of all nodes connected to the one you remove, to do this with a set I decided to erase old and insert again with `degree-1`.
 #### Largest Component
-To optimize finding the largest component a DSU can be used. Because the operations are removals, this needs to be done in reverse order. 
+To optimize finding the largest component a DSU can be used. Because the operations are removals, this needs to be done in reverse order.
 
 This could be done by storing events whenever you prune a node, or query for largest component and save the answer. After storing the events, reverse them and process with a DSU treating removals as insertions.
 
@@ -38,7 +38,7 @@ using ll = long long;
 
 struct Node {
 	int index, degree;
-	bool operator<(const Node& other) const {
+	bool operator<(const Node &other) const {
 		if (degree == other.degree) return index < other.index;
 		return degree < other.degree;
 	}
@@ -49,20 +49,21 @@ struct Event {
 };
 
 class dsu {
-public:
+  public:
 	vector<int> parent;
 	vector<int> sizes;
 	int largestSize;
-	dsu(int n){
-		parent = vector<int>(n); iota(parent.begin(), parent.end(), 0);
+	dsu(int n) {
+		parent = vector<int>(n);
+		iota(parent.begin(), parent.end(), 0);
 		sizes = vector<int>(n, 1);
-		largestSize = 0; 
+		largestSize = 0;
 	};
-	int find(int x){
+	int find(int x) {
 		if (x == parent[x]) return x;
-		return parent[x] = find(parent[x]);	
+		return parent[x] = find(parent[x]);
 	}
-	void unite(int x, int y){
+	void unite(int x, int y) {
 		int rx = find(x), ry = find(y);
 		if (rx == ry) return;
 		if (sizes[rx] < sizes[ry]) swap(rx, ry);
@@ -75,11 +76,15 @@ int main() {
 	ios::sync_with_stdio(false);
 	cin.tie(nullptr);
 
-	int n, m; cin >> n >> m;
+	int n, m;
+	cin >> n >> m;
 	vector<vector<int>> edges(n);
 	vector<int> degree(n);
-	for (int i = 0; i < m; i++){
-		int x, y; cin >> x >> y; x--; y--;
+	for (int i = 0; i < m; i++) {
+		int x, y;
+		cin >> x >> y;
+		x--;
+		y--;
 		edges[x].push_back(y);
 		edges[y].push_back(x);
 
@@ -90,14 +95,15 @@ int main() {
 	// Use greedy algorithm in O(N) to convert into events
 	vector<bool> removed(n, false);
 	vector<Event> events;
-	set<Node> nodes; for (int i = 0; i < n; i++) nodes.insert(Node{i, degree[i]});
-	for (int minDegree = 0; minDegree < n; minDegree++){
-		while (!nodes.empty() && (*nodes.begin()).degree < minDegree){
+	set<Node> nodes;
+	for (int i = 0; i < n; i++) nodes.insert(Node{i, degree[i]});
+	for (int minDegree = 0; minDegree < n; minDegree++) {
+		while (!nodes.empty() && (*nodes.begin()).degree < minDegree) {
 			int node = (*nodes.begin()).index;
-			events.push_back({node, false}); // remove node
+			events.push_back({node, false});  // remove node
 			nodes.erase({node, degree[node]});
 			removed[node] = true;
-			for (int connected : edges[node]){
+			for (int connected : edges[node]) {
 				if (removed[connected]) continue;
 				nodes.erase({connected, degree[connected]});
 				degree[connected]--;
@@ -112,12 +118,12 @@ int main() {
 	reverse(events.begin(), events.end());
 
 	dsu graph(n);
-	for (Event event : events){
+	for (Event event : events) {
 		if (event.query) {
 			ans = max(ans, event.value * graph.largestSize);
 		} else {
 			removed[event.value] = false;
-			for (int to : edges[event.value]){
+			for (int to : edges[event.value]) {
 				if (removed[to]) continue;
 				graph.unite(event.value, to);
 			}
