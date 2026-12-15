@@ -19,6 +19,8 @@ import { useUserPermissions } from '../context/UserDataContext/UserPermissionsCo
 import useUserProblemSolutionActions from '../hooks/useUserProblemSolutionActions';
 import useUserSolutionsForProblem from '../hooks/useUserSolutionsForProblem';
 import { ShortProblemInfo } from '../models/problem';
+import { ClientOnly } from './ClientOnly';
+import LanguageSelector from './elements/LanguageSelector';
 import CodeBlock from './markdown/CodeBlock/CodeBlock';
 
 export default function ProblemSolutions({
@@ -41,15 +43,8 @@ export default function ProblemSolutions({
   const canModerate = useUserPermissions().canModerate;
   const isDarkMode = useDarkMode();
   const filter = new Filter();
-  const langArr: ('cpp' | 'java' | 'py')[] = ['cpp', 'java', 'py'];
-  langArr.sort(function (first, second) {
-    if (first === lang && second !== lang) {
-      return -1;
-    } else if (first !== lang && second === lang) {
-      return 1;
-    }
-    return 0;
-  });
+  const langArr: ('cpp' | 'java' | 'py')[] =
+    lang === 'showAll' ? ['cpp', 'java', 'py'] : [lang];
 
   const publicSolutions = (solutions ?? []).filter(
     submission => submission.userID !== firebaseUser?.uid
@@ -83,8 +78,15 @@ export default function ProblemSolutions({
         </p>
 
         <div className="mt-4 rounded-md bg-gray-50 px-4 py-5 sm:p-6 dark:bg-gray-900">
+          <div className="flex items-center justify-between">
+            <ClientOnly>
+              <LanguageSelector />
+            </ClientOnly>
+          </div>
+
           {moduleHeaderLinks?.length > 0 && (
             <div>
+              <div className="h-4 sm:h-6" />
               <h3 className="my-0 text-sm leading-5 font-medium text-gray-800 dark:text-gray-200">
                 Appears In
               </h3>
@@ -191,19 +193,19 @@ export default function ProblemSolutions({
           ))}
           {currentUserSolutions?.length === 0 && <span>No solutions yet!</span>}
         </div>
-        {langArr.map(lang => {
+        {langArr.map(sectionLang  => {
           const filteredSubmissions = publicSolutions.filter(submission => {
             return (
-              submission.language == lang &&
+              submission.language == sectionLang &&
               !filter.isProfane(submission.solutionCode) &&
               !filter.isProfane(submission.userName ?? 'Unknown User')
             );
           });
           return (
-            <React.Fragment key={lang}>
+            <React.Fragment key={sectionLang}>
               <div className="h-8" />
               <h4 className="mb-4 border-b border-gray-200 pb-2 text-lg font-semibold dark:border-gray-800">
-                Public {LANGUAGE_LABELS[lang]} Solutions (
+                Public {LANGUAGE_LABELS[sectionLang]} Solutions (
                 {filteredSubmissions.length})
               </h4>
               <div className="space-y-6">
