@@ -193,7 +193,7 @@ export default function ProblemSolutions({
           ))}
           {currentUserSolutions?.length === 0 && <span>No solutions yet!</span>}
         </div>
-        {langArr.map(sectionLang  => {
+        {langArr.map(sectionLang => {
           const filteredSubmissions = publicSolutions.filter(submission => {
             return (
               submission.language == sectionLang &&
