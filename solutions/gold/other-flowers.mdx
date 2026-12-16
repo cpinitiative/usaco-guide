@@ -1,0 +1,131 @@
+---
+id: other-flowers
+source: IIOT 2017-18 International Round
+title: Flowers
+author: suryar113
+---
+
+## Explanation
+
+Different flower types don't interact, so we can solve the problem separately for each of the
+$26$ letters. Fix a letter and let $w_v$ be the tons of that flower grown at plantation $v$
+(or $0$ if plantation $v$ grows a different flower). If we gather everything at plantation $x$,
+the cost is
+
+$$
+\sum_v w_v \cdot \text{dist}(v, x).
+$$
+
+We want the $x$ that minimizes this. This is a weighted version of finding the median of a tree.
+
+Let $W$ be the total weight. Root the tree anywhere. For a road, let $s$ be the tons of
+flowers on one side of it, so there are $W - s$ tons on the other side.
+
+- If $x$ is on the side with $s$ tons, all $W - s$ tons on the other side must cross the road.
+- If $x$ is on the side with $W-s$ tons, all $s$ tons must cross the road.
+
+So the road contributes at least $\min(s, W-s)$ times its length to the cost, no matter where
+$x$ is. We can make every road achieve this lower bound at once by choosing $x$ to be a
+_weighted centroid_: a plantation such that every component left after removing it has at most
+$W/2$ tons of flowers. One always exists (start at any plantation and, while some neighboring
+component has more than $W/2$ tons, move into it; two components can't both have more than half
+of the weight, so we never walk back and this must stop). Every road's side away from $x$ lies inside one of these components, so it holds at most
+$W/2$ tons.
+
+So for this $x$, the side of every road not containing $x$ is the lighter side, and
+
+$$
+\text{answer} = \sum_{\text{roads}} \text{length} \cdot \min(s, W-s).
+$$
+
+We never have to find $x$ itself. We only need $s$ for each road, which is the sum of $w_v$ over
+the subtree below the road when the tree is rooted at plantation $1$. This is computed by
+processing the plantations from the leaves up. Doing so once for each of the $26$ letters gives
+the answers for all flower types. If a letter doesn't appear, $W = 0$ and its answer is $0$.
+
+Computing the cost at plantation $1$ and shifting it from plantation to plantation would also
+work, but the intermediate costs can be much larger than the answer and overflow `long long`.
+The formula above only ever adds up terms that are part of the final answer.
+
+## Implementation
+
+The memory limit is tight ($32$ MB), so we store the tree in compressed adjacency lists and
+traverse it with a BFS order instead of recursion.
+
+**Time Complexity:** $\mathcal{O}(\sigma N)$, where $\sigma = 26$ is the number of flower types.
+
+<LanguageSection>
+<CPPSection>
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+using namespace std;
+
+using ll = long long;
+
+int main() {
+	ios::sync_with_stdio(false);
+	cin.tie(nullptr);
+
+	int n;
+	cin >> n;
+	vector<char> type(n);
+	vector<ll> tons(n);
+	for (char &c : type) { cin >> c; }
+	for (ll &t : tons) { cin >> t; }
+
+	// Store the tree in compressed adjacency lists to stay under the memory limit
+	vector<int> eu(n - 1), ev(n - 1), ed(n - 1), start(n + 1, 0);
+	for (int i = 0; i < n - 1; i++) {
+		cin >> eu[i] >> ev[i] >> ed[i];
+		eu[i]--, ev[i]--;
+		start[eu[i] + 1]++, start[ev[i] + 1]++;
+	}
+	for (int i = 0; i < n; i++) { start[i + 1] += start[i]; }
+	vector<int> to(2 * (n - 1)), len(2 * (n - 1)), pos(start.begin(), start.end() - 1);
+	for (int i = 0; i < n - 1; i++) {
+		to[pos[eu[i]]] = ev[i], len[pos[eu[i]]++] = ed[i];
+		to[pos[ev[i]]] = eu[i], len[pos[ev[i]]++] = ed[i];
+	}
+
+	// Root the tree at plantation 0 and record a BFS order, as well as the
+	// parent of each plantation and the length of the road to it.
+	vector<int> order{0}, parent(n, -1), parent_len(n, 0);
+	for (int i = 0; i < (int)order.size(); i++) {
+		int cur = order[i];
+		for (int j = start[cur]; j < start[cur + 1]; j++) {
+			int next = to[j];
+			if (next == parent[cur]) { continue; }
+			parent[next] = cur;
+			parent_len[next] = len[j];
+			order.push_back(next);
+		}
+	}
+
+	vector<ll> subtree(n);
+	for (char flower = 'a'; flower <= 'z'; flower++) {
+		ll total = 0;
+		for (int i = 0; i < n; i++) {
+			subtree[i] = type[i] == flower ? tons[i] : 0;
+			total += subtree[i];
+		}
+		// Sum up the tons in each subtree, children before parents
+		for (int i = n - 1; i > 0; i--) {
+			subtree[parent[order[i]]] += subtree[order[i]];
+		}
+		// Every road is crossed by the flowers on its lighter side
+		ll ans = 0;
+		for (int i = 1; i < n; i++) {
+			int cur = order[i];
+			ans += parent_len[cur] * min(subtree[cur], total - subtree[cur]);
+		}
+		cout << ans << (flower == 'z' ? '\n' : ' ');
+	}
+}
+```
+
+</CPPSection>
+</LanguageSection>
