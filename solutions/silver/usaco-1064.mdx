@@ -180,5 +180,68 @@ public class StuckInARut {
 ```
 
 </JavaSection>
+<PySection>
+
+```py
+n = int(input())
+
+x_coordinates = [0] * n
+y_coordinates = [0] * n
+east_cows = []
+north_cows = []
+
+for i in range(n):
+	direction, x, y = input().split()
+	x_coordinates[i] = int(x)
+	y_coordinates[i] = int(y)
+	if direction == "E":
+		east_cows.append(i)
+	else:
+		north_cows.append(i)
+
+# sort the east cows by y-coordinate
+east_cows.sort(key=lambda i: y_coordinates[i])
+# sort the north cows by x-coordinate
+north_cows.sort(key=lambda i: x_coordinates[i])
+
+stopped = [False] * n
+amount_stopped = [0] * n
+for j in east_cows:  # loop through all pairs of cows
+	for k in north_cows:
+		# make sure that both the east and north cows
+		# are not stopped. a collision is only possible
+		# if the x of the north cow is greater
+		# than the x of east cow and the y of the east
+		# cow is greater than the y of the north cow
+		if (
+			not stopped[j]
+			and not stopped[k]
+			and x_coordinates[k] > x_coordinates[j]
+			and y_coordinates[j] > y_coordinates[k]
+		):
+			x_diff = x_coordinates[k] - x_coordinates[j]
+			y_diff = y_coordinates[j] - y_coordinates[k]
+			if x_diff > y_diff:
+				# the north cow stops the east cow
+				# mark the east cow as stopped
+				stopped[j] = True
+
+				# add number of cows that the east cow stops + 1
+				amount_stopped[k] += 1 + amount_stopped[j]
+			elif x_diff < y_diff:
+				# the east cow stops the north cow
+				# mark the north cow as stopped
+				stopped[k] = True
+
+				# add number of cows that the north cow stops + 1
+				amount_stopped[j] += 1 + amount_stopped[k]
+			# if difference in x and difference in y is equal,
+			# let the cows continue as stated in the problem
+
+for i in range(n):
+	print(amount_stopped[i])
+```
+
+</PySection>
 
 </LanguageSection>

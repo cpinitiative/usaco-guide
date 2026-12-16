@@ -232,6 +232,48 @@ public class RPasture {
 ```
 
 </JavaSection>
+<PySection>
+
+```py
+from itertools import accumulate
+
+cow_num = int(input())
+cows = [tuple(map(int, input().split())) for _ in range(cow_num)]
+
+# we do a little coordinate compression
+cows.sort()  # sort by x
+reduced_x = {x: c for c, (x, y) in enumerate(cows)}
+cows.sort(key=lambda cow: cow[1])  # sort by y
+reduced_y = {y: c for c, (x, y) in enumerate(cows)}
+
+# sort by x again
+cows = sorted((reduced_x[x], reduced_y[y]) for x, y in cows)
+
+# make our prefix sums for the y-lines
+lt_y = [[] for _ in range(cow_num)]
+gt_y = [[] for _ in range(cow_num)]
+for _, curr_y in cows:
+	lt_y[curr_y] = list(accumulate((y < curr_y for _, y in cows), initial=0))
+	gt_y[curr_y] = list(accumulate((y > curr_y for _, y in cows), initial=0))
+
+total = 0
+for c1 in range(cow_num):
+	for c2 in range(c1 + 1, cow_num):
+		bottom = min(cows[c1][1], cows[c2][1])
+		top = max(cows[c1][1], cows[c2][1])
+
+		bottom_total = 1 + lt_y[bottom][c2 + 1] - lt_y[bottom][c1]
+		top_total = 1 + gt_y[top][c2 + 1] - gt_y[top][c1]
+		total += bottom_total * top_total
+
+# we didn't count the boxes where fj just contains
+# either a single cow or none at all
+total += cow_num + 1
+
+print(total)
+```
+
+</PySection>
 </LanguageSection>
 
 # Solution 2
@@ -320,4 +362,58 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
+
+```py
+def rect_sum(grid, r1, r2, c1, c2):
+	return grid[r2][c2] - grid[r2][c1 - 1] - grid[r1 - 1][c2] + grid[r1 - 1][c1 - 1]
+
+
+n = int(input())
+nums = [list(map(int, input().split())) for _ in range(n)]
+
+# coordinate compress X
+nums.sort(key=lambda p: p[0])
+for i in range(n):
+	nums[i][0] = i + 1
+
+# coordinate compress Y
+nums.sort(key=lambda p: p[1])
+for i in range(n):
+	nums[i][1] = i + 1
+
+# grid is n+1 by n+1 because locations are 1 indexed
+grid = [[0] * (n + 1) for _ in range(n + 1)]
+
+# add points to grid and compute 2D prefix sums
+for x, y in nums:
+	grid[x][y] = 1
+
+for i in range(1, n + 1):
+	for j in range(1, n + 1):
+		grid[i][j] += grid[i - 1][j] + grid[i][j - 1] - grid[i - 1][j - 1]
+
+# choose two points, count rectangles
+nums.sort(key=lambda p: p[0])
+res = 0
+
+for i in range(n):
+	for j in range(i + 1, n):
+		r1 = nums[i][0]
+		r2 = nums[j][0]
+		c1 = min(nums[i][1], nums[j][1])
+		c2 = max(nums[i][1], nums[j][1])
+
+		above = rect_sum(grid, 1, r1 - 1, c1, c2)
+		below = rect_sum(grid, r2 + 1, n, c1, c2)
+
+		res += (above + 1) * (below + 1)
+
+# add results for single or no cow
+res += n + 1
+
+print(res)
+```
+
+</PySection>
 </LanguageSection>
