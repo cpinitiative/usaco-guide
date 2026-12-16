@@ -1,0 +1,144 @@
+---
+id: cses-2074
+source: CSES
+title: Reversals and Sums
+author: suryar113
+---
+
+## Explanation
+
+We need to reverse a subarray and compute the sum of a subarray, both many times. Both operations
+can be done with an **implicit treap**: a treap where the key of a node is not stored but
+given by its position in the in-order traversal (the number of nodes before it).
+See [the Treaps module](/adv/treaps) for the basics.
+
+Every node stores the sum of the values in its subtree, so the sum of a whole treap is
+available at its root. To handle an operation on the range $[a, b]$:
+
+1. Split the treap into three parts: the first $a - 1$ elements, the elements $a, \dots, b$, and the rest.
+2. For a sum query, print the sum stored at the root of the middle part. For a reversal, toggle
+   a lazy `reversed` flag on the root of the middle part.
+3. Merge the three parts back together.
+
+A node with the flag set still has its children in the old order. Whenever we are about to look at a
+node's children (in `split` and `merge`), we first `push` the flag down: swap the two children and
+flip the flag on both of them. Reversing a sequence doesn't change its sum, so the stored sums stay correct.
+
+The sums can reach about $2 \cdot 10^5 \cdot 10^9$, so they need `long long`.
+
+## Implementation
+
+**Time Complexity:** $\mathcal{O}((N + M) \log N)$ expected
+
+<LanguageSection>
+
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+using ll = long long;
+
+mt19937 rng(chrono::steady_clock::now().time_since_epoch().count());
+
+struct Node {
+	int left = 0, right = 0;  // indices into the node pool, 0 means "no child"
+	int size = 1;
+	unsigned priority = rng();
+	ll value, sum;
+	bool reversed = false;  // lazy flag: the whole subtree still has to be reversed
+};
+
+const int MAXN = 2e5 + 5;
+Node pool[MAXN];
+int pool_size = 0;
+
+int new_node(ll value) {
+	int id = ++pool_size;
+	pool[id].value = pool[id].sum = value;
+	return id;
+}
+
+void apply_reverse(int t) {
+	if (t) pool[t].reversed ^= true;
+}
+
+void push(int t) {
+	if (!pool[t].reversed) return;
+	swap(pool[t].left, pool[t].right);
+	apply_reverse(pool[t].left);
+	apply_reverse(pool[t].right);
+	pool[t].reversed = false;
+}
+
+void pull(int t) {
+	int l = pool[t].left, r = pool[t].right;
+	pool[t].size = pool[l].size + pool[r].size + 1;
+	pool[t].sum = pool[l].sum + pool[r].sum + pool[t].value;
+}
+
+// splits t into the first k elements (l) and the rest (r)
+void split(int t, int k, int &l, int &r) {
+	if (!t) {
+		l = r = 0;
+		return;
+	}
+	push(t);
+	if (pool[pool[t].left].size >= k) {
+		r = t;
+		split(pool[t].left, k, l, pool[t].left);
+	} else {
+		l = t;
+		split(pool[t].right, k - pool[pool[t].left].size - 1, pool[t].right, r);
+	}
+	pull(t);
+}
+
+int merge(int l, int r) {
+	if (!l || !r) return l ? l : r;
+	if (pool[l].priority > pool[r].priority) {
+		push(l);
+		pool[l].right = merge(pool[l].right, r);
+		pull(l);
+		return l;
+	} else {
+		push(r);
+		pool[r].left = merge(l, pool[r].left);
+		pull(r);
+		return r;
+	}
+}
+
+int main() {
+	cin.tie(nullptr)->sync_with_stdio(false);
+	pool[0].size = 0;  // node 0 is the empty tree
+	pool[0].sum = 0;
+	int n, m;
+	cin >> n >> m;
+	int root = 0;
+	for (int i = 0; i < n; i++) {
+		ll x;
+		cin >> x;
+		root = merge(root, new_node(x));
+	}
+	while (m--) {
+		int type, a, b;
+		cin >> type >> a >> b;
+		// cut out the elements a..b (1-indexed) as the middle treap
+		int left, middle, right;
+		split(root, a - 1, left, middle);
+		split(middle, b - a + 1, middle, right);
+		if (type == 1) {
+			apply_reverse(middle);
+		} else {
+			cout << pool[middle].sum << "\n";
+		}
+		root = merge(merge(left, middle), right);
+	}
+}
+```
+
+</CPPSection>
+
+</LanguageSection>
