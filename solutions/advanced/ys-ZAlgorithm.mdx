@@ -1,0 +1,57 @@
+---
+id: ys-ZAlgorithm
+source: YS
+title: Z Algorithm
+author: suryar113
+---
+
+## Explanation
+
+This is the definition of the Z-function from the [Z Algorithm section](/adv/string-search#z-algorithm) of the module: $z_i$ is the length of the longest common prefix
+of $S$ and the suffix starting at $i$ (and $z_0 = N$).
+
+We go through $i$ from left to right and keep the segment $[l, r)$ that ends furthest to the right among the
+segments $[j, j + z_j)$ found so far. If $i < r$, then $S[i, r)$ is equal to $S[i - l, r - l)$, so $z_i$ is at least
+$\min(r - i, z_{i - l})$ and we don't need to compare those characters again. After that we extend the match
+character by character, and update $[l, r)$ if we got further to the right.
+The pointer $r$ only moves right, which makes the total number of character comparisons linear.
+
+## Implementation
+
+**Time Complexity:** $\mathcal{O}(N)$
+
+<LanguageSection>
+
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+	cin.tie(nullptr)->sync_with_stdio(false);
+	string s;
+	cin >> s;
+	int n = s.size();
+
+	// z[i] = length of the longest common prefix of s and s.substr(i)
+	vector<int> z(n);
+	z[0] = n;
+	int l = 0, r = 0;  // [l, r) is the right-most segment matching a prefix of s
+	for (int i = 1; i < n; i++) {
+		// inside [l, r) the string looks like a prefix, so we can reuse z[i - l]
+		if (i < r) z[i] = min(r - i, z[i - l]);
+		while (i + z[i] < n && s[z[i]] == s[i + z[i]]) z[i]++;
+		if (i + z[i] > r) {
+			l = i;
+			r = i + z[i];
+		}
+	}
+
+	for (int i = 0; i < n; i++) { cout << z[i] << " \n"[i == n - 1]; }
+}
+```
+
+</CPPSection>
+
+</LanguageSection>
