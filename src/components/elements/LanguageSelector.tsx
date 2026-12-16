@@ -9,22 +9,15 @@ import { ChevronDownIcon } from '@heroicons/react/24/solid';
 import classNames from 'classnames';
 import { Fragment } from 'react';
 import {
-  Language,
   LANGUAGE_LABELS,
   useSetUserLangSetting,
   useUserLangSetting,
 } from '../../context/UserDataContext/properties/simpleProperties';
 
-const DEFAULT_LANGUAGE_OPTIONS = ['cpp', 'java', 'py'] as const;
-
 /**
  * Dropdown menu for switching the user's preferred programming language.
  */
-export default function LanguageSelector({
-  options = DEFAULT_LANGUAGE_OPTIONS,
-}: {
-  options?: readonly Language[];
-} = {}): JSX.Element {
+export default function LanguageSelector(): JSX.Element {
   const lang = useUserLangSetting();
   const setLang = useSetUserLangSetting();
 
@@ -60,7 +53,7 @@ export default function LanguageSelector({
               className="absolute left-0 z-10 mt-2 w-56 origin-top-left rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-hidden dark:bg-gray-800"
             >
               <div className="py-1">
-                {options.map(option => (
+                {(['cpp', 'java', 'py'] as const).map(option => (
                   <MenuItem key={option}>
                     {({ active }) => (
                       <button

@@ -111,8 +111,6 @@ export const getStaticProps: GetStaticProps = async context => {
         if (problem?.url) break;
       }
     }
-    // For non-USACO problems or if USACO problem wasn't found, query from database
-    // problem = problem ? problem : await queryProblem(slug);
     if (!problem) {
       console.error('Problem not found:', slug);
       return {
