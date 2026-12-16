@@ -156,6 +156,57 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
+
+```py
+def solve():
+	m, k = map(int, input().split())
+	res = []
+
+	# the lowest-sum sequence with the right K uses 2^(2^i) - 1
+	# for every set bit i of K
+	tot = 0
+	for pos in range(k.bit_length()):
+		if (k >> pos) & 1:
+			to_add = (1 << (1 << pos)) - 1
+
+			res.append(to_add)
+			tot += to_add
+
+	# we work with the remaining sum
+	m -= tot
+
+	if m % 2 == 1:
+		if m == 1:
+			# adding one changes parity. we either make a one into
+			# two or don't do anything
+			if 1 in res:
+				res[res.index(1)] = 2
+			else:
+				m = -1  # impossible
+		else:
+			# make remaining sum even
+			res.append(1)
+			res.append(2)
+
+			m -= 3
+
+	if m < 0:
+		print(-1)
+		return
+
+	res.append(m // 2)
+	res.append(m // 2)
+
+	print(len(res))
+	print(*res)
+
+
+for _ in range(int(input())):
+	solve()
+```
+
+</PySection>
 </LanguageSection>
 
 </Spoiler>

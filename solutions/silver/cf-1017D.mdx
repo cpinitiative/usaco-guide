@@ -153,4 +153,60 @@ public class TheWu {
 ```
 
 </JavaSection>
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+MAX_K = 100
+
+n, m, q = map(int, input().split())
+w = list(map(int, input().split()))
+
+# precompute wu value for every subset
+wu = [0] * (1 << n)
+for i in range(1 << n):
+	for j in range(n):
+		if i & (1 << j):
+			wu[i] += w[j]
+
+
+def to_mask(s):
+	"""Converts a binary string to an integer."""
+	val = 0
+	for j in range(n):
+		if s[j] == "1":
+			val += 1 << j
+	return val
+
+
+# convert all strings to integers and store count
+str_count = [0] * (1 << n)
+for _ in range(m):
+	str_count[to_mask(input().strip())] += 1
+
+# precompute wu value every possible k for a string
+# pref_wu[i][j] stores prefix of count up to k = j for string i
+all_same = (1 << n) - 1
+pref_wu = [[0] * (MAX_K + 1) for _ in range(1 << n)]
+for i in range(1 << n):
+	for j in range(1 << n):
+		diff = i ^ j
+		wu_value = wu[all_same] - wu[diff]
+		if wu_value <= MAX_K:
+			pref_wu[i][wu_value] += str_count[j]
+	# accumulate prefix sums of count
+	for j in range(1, MAX_K + 1):
+		pref_wu[i][j] += pref_wu[i][j - 1]
+
+out = []
+for _ in range(q):
+	t, k = input().split()
+	out.append(pref_wu[to_mask(t)][int(k)])
+print("\n".join(map(str, out)))
+```
+
+</PySection>
 </LanguageSection>
