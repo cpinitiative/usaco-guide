@@ -208,4 +208,48 @@ int main() {
 
 </CPPSection>
 
+<PySection>
+
+```py
+t, _k = map(int, input().split())  # k can be ignored since we always output the optimal answer
+
+for _ in range(t):
+	n = int(input())
+	s = input().strip()
+
+	# Odd size, no solution
+	if n % 2 != 0:
+		print(-1)
+		continue
+
+	ans = [1] * (n * 3)
+
+	if s[: len(s) // 2] == s[len(s) // 2 :]:
+		# M = 1
+		solution = 1
+	else:
+		solution = 2
+		i = 0
+		j = (n * 3) // 2
+		while j < n * 3:
+			# The case where both substrings are the same can be ignored since
+			# by default they will both go to operation 1.
+
+			if s[i] == s[j + 1]:
+				# first & second are same, ex: COW & WCO
+				ans[i] = ans[i + 1] = 2
+				ans[j + 1] = ans[j + 2] = 2
+			elif s[i + 1] == s[j]:
+				# second & first are same, ex: OWC & WCO
+				ans[i + 1] = ans[i + 2] = 2
+				ans[j] = ans[j + 1] = 2
+
+			i += 3
+			j += 3
+
+	print(solution)
+	print(*ans)
+```
+
+</PySection>
 </LanguageSection>

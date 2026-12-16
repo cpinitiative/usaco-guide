@@ -57,4 +57,38 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+n, k = map(int, input().split())
+q = int(input())
+
+values = [[0] * n for _ in range(n)]
+sums = [[0] * n for _ in range(n)]
+
+answer = 0
+out = []
+for _ in range(q):
+	r, c, v = map(int, input().split())
+	r -= 1
+	c -= 1
+
+	diff = v - values[r][c]
+	values[r][c] = v
+	# only the pictures that contain the updated cow change
+	for i in range(max(0, r - k + 1), min(r, n - k) + 1):
+		for j in range(max(0, c - k + 1), min(c, n - k) + 1):
+			sums[i][j] += diff
+			answer = max(answer, sums[i][j])
+
+	out.append(answer)
+
+print("\n".join(map(str, out)))
+```
+
+</PySection>
 </LanguageSection>
