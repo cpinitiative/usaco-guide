@@ -1,0 +1,97 @@
+---
+id: spoj-mkthnum
+source: SPOJ
+title: K-th Number
+author: suryar113
+---
+
+## Explanation
+
+We use a [persistent segment tree](/adv/persistent) over the sorted distinct values of the array.
+Version $i$ of the tree contains the first $i$ elements of the array: it is built from version $i - 1$ by
+increasing the count at the leaf of $a_i$, which creates $\mathcal{O}(\log N)$ new nodes
+and shares everything else with the previous version.
+
+For a query $(i, j, k)$, the elements of $a_i, \dots, a_j$ are exactly the elements of version $j$ that are not in
+version $i - 1$. So for any range of values, the number of elements of $a_i, \dots, a_j$ in it is the difference of
+the counts stored in the corresponding nodes of the two versions. We walk down both trees at once:
+if the left child contains at least $k$ elements of the segment, go left; otherwise subtract that
+count from $k$ and go right. The leaf we reach is the rank of the $k$-th smallest value.
+
+Values can be negative or as large as $10^9$ in absolute value, so we compress them first.
+
+## Implementation
+
+**Time Complexity:** $\mathcal{O}((N + M) \log N)$
+
+<LanguageSection>
+
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+const int MAXN = 100005;
+
+int n, m;
+int a[MAXN];
+vector<int> values;  // sorted distinct values
+
+// persistent segment tree over value ranks, storing how many elements fall in each
+// range
+struct Node {
+	int left = 0, right = 0, count = 0;
+};
+Node tree[MAXN * 20];
+int tree_size = 0;
+int roots[MAXN];  // roots[i]: version containing the first i elements
+
+int insert(int prev, int lo, int hi, int pos) {
+	int cur = ++tree_size;
+	tree[cur] = tree[prev];
+	tree[cur].count++;
+	if (hi - lo > 1) {
+		int mid = (lo + hi) / 2;
+		if (pos < mid) tree[cur].left = insert(tree[prev].left, lo, mid, pos);
+		else tree[cur].right = insert(tree[prev].right, mid, hi, pos);
+	}
+	return cur;
+}
+
+// k-th smallest (1-indexed) among the elements in version `r` but not in version `l`
+int kth(int l, int r, int lo, int hi, int k) {
+	if (hi - lo == 1) return lo;
+	int mid = (lo + hi) / 2;
+	int in_left = tree[tree[r].left].count - tree[tree[l].left].count;
+	if (k <= in_left) return kth(tree[l].left, tree[r].left, lo, mid, k);
+	return kth(tree[l].right, tree[r].right, mid, hi, k - in_left);
+}
+
+int main() {
+	cin.tie(nullptr)->sync_with_stdio(false);
+	cin >> n >> m;
+	for (int i = 1; i <= n; i++) {
+		cin >> a[i];
+		values.push_back(a[i]);
+	}
+	sort(values.begin(), values.end());
+	values.erase(unique(values.begin(), values.end()), values.end());
+	int num_values = values.size();
+
+	for (int i = 1; i <= n; i++) {
+		int rank = lower_bound(values.begin(), values.end(), a[i]) - values.begin();
+		roots[i] = insert(roots[i - 1], 0, num_values, rank);
+	}
+
+	while (m--) {
+		int i, j, k;
+		cin >> i >> j >> k;
+		cout << values[kth(roots[i - 1], roots[j], 0, num_values, k)] << "\n";
+	}
+}
+```
+
+</CPPSection>
+
+</LanguageSection>
