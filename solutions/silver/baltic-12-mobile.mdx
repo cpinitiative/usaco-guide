@@ -66,6 +66,9 @@ complexity is $\mathcal{O}(N \log L)$, which is good enough for 100 points.
 
 ## Implementation
 
+<LanguageSection>
+<CPPSection>
+
 ```cpp
 #include <bits/stdc++.h>
 #define x first
@@ -98,6 +101,37 @@ int main() {
 	return 0;
 }
 ```
+
+</CPPSection>
+<PySection>
+
+```py
+from math import sqrt
+
+n, length = map(int, input().split())
+stations = [tuple(map(int, input().split())) for _ in range(n)]
+
+lo, hi = 0, 2.5e9
+while hi - lo > 1e-3:
+	mid = (lo + hi) / 2
+	curr = 0
+	for x, y in stations:
+		if mid < abs(y):  # this circle doesn't reach the highway
+			continue
+		delta = sqrt(mid * mid - y * y)
+		if x - delta <= curr:
+			curr = max(curr, x + delta)
+
+	if curr >= length:
+		hi = mid
+	else:
+		lo = mid
+
+print(f"{lo:.4f}")
+```
+
+</PySection>
+</LanguageSection>
 
 ---
 
@@ -236,6 +270,72 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
+
+```py
+from collections import deque
+
+
+def max_point(a, b):
+	"""
+	Returns the intersection of the perpendicular line that crosses the
+	midpoint of points a & b with the highway
+	"""
+	return (b[0] ** 2 + b[1] ** 2 - a[0] ** 2 - a[1] ** 2) / (2 * b[0] - 2 * a[0])
+
+
+def dist(a, b):
+	return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+
+
+n, l = map(int, input().split())
+
+needed = deque()
+for _ in range(n):
+	x, y = map(int, input().split())
+	cur = (x, abs(y))
+
+	# always take the one with the lowest y coord
+	if needed and needed[-1][0] == cur[0]:
+		if cur[1] >= needed[-1][1]:
+			continue
+		needed.pop()
+
+	# find "crosses"
+	while len(needed) > 1 and max_point(needed[-2], needed[-1]) > max_point(
+		needed[-1], cur
+	):
+		needed.pop()
+
+	needed.append(cur)
+
+# out of bounds
+while len(needed) > 1 and max_point(needed[0], needed[1]) < 0:
+	needed.popleft()
+
+while len(needed) > 1 and max_point(needed[-2], needed[-1]) > l:
+	needed.pop()
+
+ans = 0
+for i in range(len(needed)):
+	# get critical points needed[i] is in charge of
+	left = (0, 0)
+	right = (l, 0)
+
+	if i > 0:
+		left = (max_point(needed[i], needed[i - 1]), 0)
+	if i < len(needed) - 1:
+		right = (max_point(needed[i], needed[i + 1]), 0)
+
+	if left[0] < 0 or right[0] > l or right[0] < 0 or left[0] > l:
+		continue
+
+	ans = max(ans, dist(needed[i], left), dist(needed[i], right))
+
+print(f"{ans:.6f}")
+```
+
+</PySection>
 </LanguageSection>
 
 </Spoiler>

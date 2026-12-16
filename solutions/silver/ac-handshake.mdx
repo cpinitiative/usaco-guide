@@ -140,4 +140,38 @@ public class Main {
 ```
 
 </JavaSection>
+<PySection>
+
+```py
+n, m = map(int, input().split())
+a = sorted(map(int, input().split()), reverse=True)
+pref = [0] * (n + 1)
+for i in range(n):
+	pref[i + 1] = pref[i] + a[i]
+
+MAXV = 200000
+lo, hi = 0, MAXV
+res = 0
+
+while lo <= hi:
+	count = benefit = 0
+	k = (lo + hi) // 2
+
+	j = 0
+	for i in range(n - 1, -1, -1):
+		while j < n and a[i] + a[j] >= k:
+			j += 1
+		count += j
+		benefit += j * a[i] + pref[j]
+
+	if count >= m:
+		lo = k + 1
+		res = benefit - (count - m) * k
+	else:
+		hi = k - 1
+
+print(res)
+```
+
+</PySection>
 </LanguageSection>
