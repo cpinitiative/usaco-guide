@@ -115,3 +115,97 @@ int main() {
 
 </CPPSection>
 </LanguageSection>
+
+## Alternative Solution
+
+The solution above divides by $d_i - 1$, so it needs a modular inverse and a
+special case for when $d_i \equiv 1 \pmod{10^9+7}$. We can avoid division
+entirely, which also means the same idea works for an arbitrary modulus.
+
+For a prime $p$ and an exponent $e$, let $\texttt{geo}(p, e)$ be the pair
+$(p^e,\; 1 + p + \dots + p^{e-1})$. Two such pairs combine like this:
+
+$$
+(p^{a}, S_a) \cdot (p^{b}, S_b) = (p^{a+b},\; S_a + p^{a} S_b),
+$$
+
+since the terms of the second sum are the terms $p^a, p^{a+1}, \dots, p^{a+b-1}$,
+which are $p^a$ times the terms of $S_b$. This operation is associative, so we can
+compute $\texttt{geo}(p, e)$ with binary exponentiation (halving $e$ when it is even,
+otherwise peeling off one factor of $p$).
+
+Let $p^e$ be the largest power of $p$ dividing $A$. We need
+$1 + p + \dots + p^{eB}$. Group the terms $p^1, \dots, p^{eB}$ into $B$ blocks of $e$
+consecutive terms. Then
+
+$$
+1 + p\cdot(1 + p + \dots + p^{eB-1}) = 1 + p \cdot (1 + p + \dots + p^{e-1}) \cdot (1 + p^e + p^{2e} + \dots + p^{e(B-1)}).
+$$
+
+The middle factor is the second entry of $\texttt{geo}(p, e)$, and the last factor is
+the second entry of $\texttt{geo}(p^e, B)$. Neither requires dividing, and since we
+never compute $eB$ directly, nothing overflows even when $B$ is $10^{18}$.
+
+## Implementation
+
+**Time Complexity:** $\mathcal{O}(\sqrt{A}+\log A\cdot \log B)$
+
+<LanguageSection>
+<CPPSection>
+
+```cpp
+#include <fstream>
+#include <utility>
+
+using namespace std;
+
+using ll = long long;
+using P = pair<ll, ll>;
+
+const ll MOD = 1e9 + 7;
+
+// Appends the terms described by r after the terms described by l.
+P operator*(P l, P r) {
+	return {l.first * r.first % MOD, (l.second + l.first * r.second) % MOD};
+}
+
+// Returns {p^e, 1 + p + ... + p^(e-1)} modulo MOD, using no division.
+P geo_seq(ll p, ll e) {
+	if (e == 0) return {1, 0};
+	if (e & 1) return geo_seq(p, e - 1) * P{p % MOD, 1};
+	P half = geo_seq(p, e / 2);
+	return half * half;
+}
+
+// Sum of 1 + p + ... + p^(e*b) modulo MOD
+ll prime_power_sum(ll p, ll e, ll b) {
+	auto [pe, sum_pe] = geo_seq(p, e);      // p^e, 1 + ... + p^(e-1)
+	ll sum_blocks = geo_seq(pe, b).second;  // 1 + p^e + ... + p^(e*(b-1))
+	// 1 + p * (1 + ... + p^(e*b-1)) = 1 + p * sum_pe * sum_blocks
+	return (1 + p % MOD * sum_pe % MOD * sum_blocks) % MOD;
+}
+
+int main() {
+	ifstream fin("sumdiv.in");
+	ll a, b;
+	fin >> a >> b;
+
+	ll ans = 1;
+	for (ll p = 2; p * p <= a; p++) {
+		if (a % p != 0) continue;
+		ll e = 0;
+		while (a % p == 0) {
+			a /= p;
+			e++;
+		}
+		ans = ans * prime_power_sum(p, e, b) % MOD;
+	}
+	if (a > 1) { ans = ans * prime_power_sum(a, 1, b) % MOD; }
+
+	ofstream fout("sumdiv.out");
+	fout << ans << '\n';
+}
+```
+
+</CPPSection>
+</LanguageSection>
