@@ -19,6 +19,7 @@ const userData = {
   hideDifficulty: false,
   hideModules: false,
   showIgnored: true,
+  wrapCode: true,
   divisionTableQuery: { division: '', season: '' },
   lang: 'cpp' as const,
   lastViewedModule: '',
