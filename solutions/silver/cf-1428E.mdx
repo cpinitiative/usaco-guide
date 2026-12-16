@@ -101,6 +101,42 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
+
+```py
+import heapq
+
+n, k = map(int, input().split())
+lengths = list(map(int, input().split()))
+
+
+# Calculate the cost given length of carrot and number of cuts.
+def cost(length, cuts):
+	avg = length // cuts
+	return avg * avg * (cuts - length % cuts) + (avg + 1) * (avg + 1) * (length % cuts)
+
+
+# The heap elements are in the form of (-diff, length, cuts), where diff is the
+# difference in time if cuts is increased by 1. We negate diff because heapq
+# is a min-heap.
+carrots = []
+ans = 0
+for length in lengths:
+	ans += length * length
+	carrots.append((cost(length, 2) - cost(length, 1), length, 1))
+heapq.heapify(carrots)
+
+for _ in range(k - n):
+	neg_diff, length, cuts = heapq.heappop(carrots)
+	ans += neg_diff
+	heapq.heappush(
+		carrots, (cost(length, cuts + 2) - cost(length, cuts + 1), length, cuts + 1)
+	)
+
+print(ans)
+```
+
+</PySection>
 </LanguageSection>
 
 </Spoiler>

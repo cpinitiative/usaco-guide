@@ -314,4 +314,64 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
+
+```py
+import heapq
+
+with open("measurement.in", "r") as read:
+	n, g = map(int, read.readline().split())
+	log = []
+	cows = {}
+	for _ in range(n):
+		day, cow, change = map(int, read.readline().split())
+		log.append((day, cow, change))
+		cows[cow] = g
+log.sort()
+
+milk_prod = {g: n}
+# heapq is a min-heap, so we store negated outputs to get the maximum
+possible_maxes = [-g]
+
+
+def query_max():
+	# discard outputs that no cow has anymore
+	while -possible_maxes[0] not in milk_prod:
+		heapq.heappop(possible_maxes)
+	return -possible_maxes[0]
+
+
+change_amt = 0
+for day, cow, change in log:
+	milk_amt = cows[cow]
+	was_top = milk_amt == query_max()
+	prev_count = milk_prod[milk_amt]
+	# remove the previous milk production number
+	milk_prod[milk_amt] -= 1
+	if milk_prod[milk_amt] == 0:
+		del milk_prod[milk_amt]
+
+	# update the milk production amounts
+	milk_amt += change
+	cows[cow] = milk_amt
+	milk_prod[milk_amt] = milk_prod.get(milk_amt, 0) + 1
+	heapq.heappush(possible_maxes, -milk_amt)
+
+	is_top = milk_amt == query_max()
+	curr_count = milk_prod[milk_amt]
+	if was_top:
+		if is_top and curr_count == prev_count:
+			continue
+		# if it was the highest and now it's not or there are now
+		# multiple highest cows, then FJ needs to change the portrait
+		change_amt += 1
+	elif is_top:
+		# if it wasn't at the highest but now it is,
+		# then FJ needs to change the portrait also
+		change_amt += 1
+
+print(change_amt, file=open("measurement.out", "w"))
+```
+
+</PySection>
 </LanguageSection>
