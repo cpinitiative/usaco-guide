@@ -228,4 +228,41 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
+
+```py
+from bisect import bisect_left
+
+n, m, k = map(int, input().split())
+# the desired apartment sizes of the applicants, sorted. Python has no multiset,
+# so instead of erasing a value we mark it as used by pointing it to the next
+# index (like a DSU), so we can always jump to the next unused applicant.
+desired = sorted(map(int, input().split()))
+apartments = sorted(map(int, input().split()))
+
+nxt = list(range(n + 1))  # nxt[i] = the first unused index >= i
+
+
+def first_unused(i):
+	root = i
+	while nxt[root] != root:
+		root = nxt[root]
+	while nxt[i] != root:
+		nxt[i], i = root, nxt[i]
+	return root
+
+
+res = 0
+for e in apartments:
+	# find an applicant in the range
+	lower = first_unused(bisect_left(desired, e - k))
+
+	if lower < n and desired[lower] <= e + k:
+		res += 1
+		nxt[lower] = lower + 1  # erase it
+
+print(res)
+```
+
+</PySection>
 </LanguageSection>

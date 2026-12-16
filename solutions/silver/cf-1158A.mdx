@@ -143,4 +143,27 @@ public class ThePartyAndSweets {
 
 </JavaSection>
 
+<PySection>
+
+```py
+n, m = map(int, input().split())
+b = sorted(map(int, input().split()))
+g = sorted(map(int, input().split()))
+
+# Initial lower bound on answer
+res = sum(b) * m
+
+# If it's impossible to satisfy the constraints
+if b[-1] > g[0]:
+	print(-1)
+else:
+	res += sum(g[1:]) - (m - 1) * b[-1]
+
+	if g[0] != b[-1]:
+		res += g[0] - b[-2]
+
+	print(res)
+```
+
+</PySection>
 </LanguageSection>

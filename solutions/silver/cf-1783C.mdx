@@ -108,4 +108,53 @@ int main() {
 ```
 </CPPSection>
 
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+for _ in range(int(input())):
+	n, m = map(int, input().split())
+
+	a = [0] + list(map(int, input().split()))
+	sorted_a = sorted(a[1:])
+
+	# prefix[i] = sum of i cheapest opponents
+	prefix = [0] * (n + 1)
+	for i in range(n):
+		prefix[i + 1] = prefix[i] + sorted_a[i]
+
+	ans = n + 1
+
+	for k in range(n + 1):
+		if prefix[k] > m:
+			break
+
+		# case 1: if we can beat any k opponents, our place is at least n - k + 1.
+		ans = min(ans, n - k + 1)
+
+		# case 2: if we can also beat opponent k+1, our place improves to n - k.
+		if k + 1 > n:
+			continue
+
+		if k == 0:
+			cost_with = a[k + 1]
+		else:
+			# cheapest k-1 after removing opponent k+1, plus a[k+1]
+			if a[k + 1] <= sorted_a[k - 1]:
+				excl = prefix[k] - a[k + 1]
+			else:
+				excl = prefix[k - 1]
+
+			cost_with = excl + a[k + 1]
+
+		if cost_with <= m:
+			ans = min(ans, n - k)
+
+	print(ans)
+```
+
+</PySection>
 </LanguageSection>

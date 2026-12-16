@@ -100,6 +100,43 @@ int main() {
 ```
 </CPPSection>
 
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+usb_ports, ps2_ports, universal_ports = map(int, input().split())
+
+m = int(input())
+
+usb_costs, ps2_costs = [], []
+for _ in range(m):
+	cost, kind = input().split()
+	if kind == "USB":
+		usb_costs.append(int(cost))
+	else:
+		ps2_costs.append(int(cost))
+
+usb_costs.sort()
+ps2_costs.sort()
+
+# Fill USB-only ports and PS/2-only ports with the cheapest mice
+total_mice = min(len(usb_costs), usb_ports) + min(len(ps2_costs), ps2_ports)
+total_cost = sum(usb_costs[:usb_ports]) + sum(ps2_costs[:ps2_ports])
+
+# The remaining mice can only go in universal ports
+remaining = sorted(usb_costs[usb_ports:] + ps2_costs[ps2_ports:])
+
+# Use universal ports
+total_mice += min(len(remaining), universal_ports)
+total_cost += sum(remaining[:universal_ports])
+
+print(total_mice, total_cost)
+```
+
+</PySection>
 </LanguageSection>
 
 # Solution 2 (Two Pointers)
@@ -192,4 +229,70 @@ int main() {
 
 </CPPSection>
 
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+# A = USB ports, B = PS/2 ports, C = universal ports
+a, b, c = map(int, input().split())
+
+m = int(input())
+
+usb, ps2 = [], []
+
+# Separate mice by type
+for _ in range(m):
+	cost, kind = input().split()
+	if kind == "USB":
+		usb.append(int(cost))
+	else:
+		ps2.append(int(cost))
+
+# Sort costs so we always take cheapest first
+usb.sort()
+ps2.sort()
+
+r = len(ps2)  # current number of PS/2 mice taken
+total = sum(ps2)  # Initially take all PS/2 mice
+
+# (number of mice, negative cost) for lexicographic max
+ans = (0, 0)
+
+# Try taking l USB mice
+for l in range(len(usb) + 1):
+	# Add the next USB mouse (if l > 0)
+	if l > 0:
+		total += usb[l - 1]
+
+	# Check if current (l, r) fits in available ports
+	def can_form():
+		return (
+			l <= a + c  # USB + universal can handle USB mice
+			and r <= b + c  # PS/2 + universal can handle PS/2 mice
+			and l + r <= a + b + c  # total ports constraint
+		)
+
+	bad = False
+
+	# If not feasible, reduce r (drop most expensive PS/2 mice)
+	while not can_form():
+		if r == 0:
+			bad = True
+			break
+		r -= 1
+		total -= ps2[r]  # remove largest remaining PS/2 cost
+
+	if bad:
+		break
+
+	# Maximize number of mice, then minimize cost
+	ans = max(ans, (l + r, -total))
+
+print(ans[0], -ans[1])
+```
+
+</PySection>
 </LanguageSection>
