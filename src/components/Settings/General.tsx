@@ -6,8 +6,10 @@ import {
   useSetHideModulesSetting,
   useSetShowIgnoredSetting,
   useSetShowTagsSetting,
+  useSetWrapCodeSetting,
   useShowIgnoredSetting,
   useShowTagsSetting,
+  useWrapCodeSetting,
 } from '../../context/UserDataContext/properties/simpleProperties';
 import Switch from '../elements/Switch';
 
@@ -21,6 +23,8 @@ export default function General(): JSX.Element {
   const setHideDifficulty = useSetHideDifficultySetting();
   const hideModules = useHideModulesSetting();
   const setHideModules = useSetHideModulesSetting();
+  const wrapCode = useWrapCodeSetting();
+  const setWrapCode = useSetWrapCodeSetting();
   const [isLongPolling, setIsLongPolling] = React.useState<boolean>(false);
   /**
    * For people behind proxies or with terrible internet - behold the power of long polling!
@@ -86,6 +90,17 @@ export default function General(): JSX.Element {
               </p>
             </div>
             <Switch checked={hideModules} onChange={b => setHideModules(b)} />
+          </li>
+          <li className="flex items-center justify-between py-4">
+            <div className="flex flex-col">
+              <p
+                className="text-sm font-medium text-gray-500 dark:text-gray-300"
+                id="wrap-code-label"
+              >
+                Code Blocks: Wrap Long Lines
+              </p>
+            </div>
+            <Switch checked={wrapCode} onChange={b => setWrapCode(b)} />
           </li>
           <li className="flex items-center justify-between py-4">
             <div className="flex flex-col">

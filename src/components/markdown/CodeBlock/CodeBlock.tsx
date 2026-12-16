@@ -5,6 +5,7 @@
 import clsx from 'clsx';
 import { themes } from 'prism-react-renderer';
 import * as React from 'react';
+import { useWrapCodeSetting } from '../../../context/UserDataContext/properties/simpleProperties';
 import { SpoilerContext } from '../Spoiler';
 import Highlight from './SyntaxHighlighting/Highlight.js';
 import Prism from './SyntaxHighlighting/prism';
@@ -97,12 +98,13 @@ const CodeSnipButton = ({
   );
 };
 
-class CodeBlock extends React.Component<
+class CodeBlockImpl extends React.Component<
   {
     children: string;
     className: string | undefined;
     isDarkMode: boolean;
     copyButton?: boolean;
+    wrapCode: boolean;
   },
   {
     collapsed: boolean;
@@ -294,13 +296,22 @@ class CodeBlock extends React.Component<
       !(this.context as React.ContextType<typeof SpoilerContext>)
         .expandCodeBlock && linesOfCode > 15;
     const isDarkMode = this.props.isDarkMode;
+    // when not wrapping, long lines scroll horizontally inside the code block
+    const wrapClassName = this.props.wrapCode
+      ? 'break-all whitespace-pre-wrap'
+      : 'overflow-x-auto whitespace-pre';
 
     let language = className?.replace(/language-/, '');
     if (language == 'py') language = 'python';
     if (!['cpp', 'java', 'python'].includes(language ?? '')) {
       // no styling, just a regular pre tag
       return (
-        <pre className="-mx-4 mb-4 bg-gray-100 p-4 break-all whitespace-pre-wrap sm:-mx-6 md:mx-0 md:rounded-sm dark:bg-gray-900">
+        <pre
+          className={clsx(
+            '-mx-4 mb-4 bg-gray-100 p-4 sm:-mx-6 md:mx-0 md:rounded-sm dark:bg-gray-900',
+            wrapClassName
+          )}
+        >
           {code}
         </pre>
       );
@@ -351,10 +362,11 @@ class CodeBlock extends React.Component<
               data-language={language}
             >
               <pre
-                className={
-                  'relative -mx-4 mb-4 p-4 break-all whitespace-pre-wrap sm:-mx-6 md:mx-0 md:rounded-sm ' +
+                className={clsx(
+                  'relative -mx-4 mb-4 p-4 sm:-mx-6 md:mx-0 md:rounded-sm',
+                  wrapClassName,
                   className
-                }
+                )}
                 style={{
                   ...style,
                   ...(!isDarkMode && { backgroundColor: 'rgb(249, 250, 251)' }),
@@ -428,5 +440,17 @@ class CodeBlock extends React.Component<
     );
   }
 }
+
+type CodeBlockProps = {
+  children: string;
+  className: string | undefined;
+  isDarkMode: boolean;
+  copyButton?: boolean;
+};
+
+const CodeBlock = (props: CodeBlockProps): JSX.Element => {
+  const wrapCode = useWrapCodeSetting();
+  return <CodeBlockImpl {...props} wrapCode={wrapCode} />;
+};
 
 export default CodeBlock;
