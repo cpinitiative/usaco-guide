@@ -80,9 +80,24 @@ const activeItems: ActiveItem[] = [
 ];
 
 const cows = [
-  { name: 'First cow', src: '/content/team/images/cow.png' },
-  { name: 'Second cow', src: '/content/team/images/cow.png' },
-  { name: 'Third cow', src: '/content/team/images/cow.png' },
+  {
+    name: 'First cow',
+    src: '/content/team/images/cow.png',
+    width: 348,
+    height: 145,
+  },
+  {
+    name: 'Second cow',
+    src: '/content/team/images/cow.png',
+    width: 348,
+    height: 145,
+  },
+  {
+    name: 'Third cow',
+    src: '/content/team/images/cow.png',
+    width: 348,
+    height: 145,
+  },
 ];
 
 function UserDataProvider({ children }: { children: React.ReactNode }) {
