@@ -76,4 +76,50 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+n = int(input())
+graph = [[] for _ in range(n + 1)]
+for _ in range(n - 1):
+	a, b = map(int, input().split())
+	graph[a].append(b)
+	graph[b].append(a)
+
+# dfs1: find the sum of distances from node 1 and the size of each subtree
+# (an iterative DFS, so deep trees don't hit Python's recursion limit)
+parent = [0] * (n + 1)
+depth = [0] * (n + 1)
+order = []  # nodes in the order we visit them
+stack = [1]
+while stack:
+	node = stack.pop()
+	order.append(node)
+	for i in graph[node]:
+		if i != parent[node]:
+			parent[i] = node
+			depth[i] = depth[node] + 1
+			stack.append(i)
+
+dp = [1] * (n + 1)  # dp[i] = size of the subtree of node i
+for node in reversed(order):
+	dp[parent[node]] += dp[node]
+
+ans = [0] * (n + 1)
+ans[1] = sum(depth)
+
+# dfs2: reroot the tree at each node's child. The depths of the nodes in the
+# child's subtree decrease by 1 and all other depths increase by 1.
+for node in order:
+	if node != 1:
+		ans[node] = ans[parent[node]] + n - 2 * dp[node]
+
+print(*ans[1:])
+```
+
+</PySection>
 </LanguageSection>

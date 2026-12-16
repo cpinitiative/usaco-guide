@@ -135,6 +135,56 @@ public class WizardTour {
 ```
 
 </JavaSection>
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+n, m = map(int, input().split())
+adj = [[] for _ in range(n + 1)]
+for _ in range(m):
+	a, b = map(int, input().split())
+	adj[a].append(b)
+	adj[b].append(a)
+
+ans = []
+
+# curr[x] holds the children of x whose edge to x is still unpaired. The
+# function dfs(x, pre) from above is written iteratively: idx[x] is the next
+# neighbor of x to look at and the stack holds (x, pre).
+curr = [[] for _ in range(n + 1)]
+idx = [0] * (n + 1)
+stack = [(1, -1)]
+while stack:
+	x, pre = stack[-1]
+	if idx[x] < len(adj[x]):
+		i = adj[x][idx[x]]
+		idx[x] += 1
+		if i != pre:
+			stack.append((i, x))
+		continue
+
+	# we've visited every child of x, so pair up the edges to the children
+	stack.pop()
+	c = curr[x]
+	for i in range(len(c) // 2):
+		ans.append((c[2 * i], x, c[2 * i + 1]))
+
+	# the edge connecting x and pre is unpaired if x has an even number of
+	# unpaired children, otherwise pair it with the last child
+	unpaired = len(c) % 2 == 0
+	if not unpaired and pre != -1:
+		ans.append((c[-1], x, pre))
+	if pre != -1 and unpaired:
+		curr[pre].append(x)
+
+print(len(ans))
+print("\n".join(f"{a} {b} {c}" for a, b, c in ans))
+```
+
+</PySection>
 </LanguageSection>
 
 </Spoiler>
@@ -275,6 +325,67 @@ public class WizardTour {
 ```
 
 </JavaSection>
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+n, m = map(int, input().split())
+adj = [[] for _ in range(n + 1)]
+for _ in range(m):
+	a, b = map(int, input().split())
+	adj[a].append(b)
+	adj[b].append(a)
+
+visited = [False] * (n + 1)
+ans = []
+
+# curr[x] holds the neighbors of x whose edge to x is still unpaired. The
+# function dfs(x, pre) from above is written iteratively: idx[x] is the next
+# neighbor of x to look at and the stack holds (x, pre).
+curr = [[] for _ in range(n + 1)]
+idx = [0] * (n + 1)
+for root in range(1, n + 1):
+	if visited[root]:
+		continue
+
+	visited[root] = True
+	stack = [(root, -1)]
+	while stack:
+		x, pre = stack[-1]
+		if idx[x] < len(adj[x]):
+			i = adj[x][idx[x]]
+			idx[x] += 1
+			if i != pre:
+				if visited[i]:  # non spanning tree edge
+					if x < i:
+						curr[x].append(i)
+				else:
+					visited[i] = True
+					stack.append((i, x))
+			continue
+
+		# we've visited every neighbor of x, so pair up the unpaired edges
+		stack.pop()
+		c = curr[x]
+		for i in range(len(c) // 2):
+			ans.append((c[2 * i], x, c[2 * i + 1]))
+
+		# the edge connecting x and pre is unpaired if x has an even number of
+		# unpaired edges, otherwise pair it with the last one
+		unpaired = len(c) % 2 == 0
+		if not unpaired and pre != -1:
+			ans.append((c[-1], x, pre))
+		if pre != -1 and unpaired:
+			curr[pre].append(x)  # spanning tree edge
+
+print(len(ans))
+print("\n".join(f"{a} {b} {c}" for a, b, c in ans))
+```
+
+</PySection>
 </LanguageSection>
 
 </Spoiler>

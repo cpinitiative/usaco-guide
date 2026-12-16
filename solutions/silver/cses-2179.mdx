@@ -169,4 +169,66 @@ public class Main {
 ```
 
 </JavaSection>
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+n, m = map(int, input().split())
+graph = [[] for _ in range(n + 1)]
+for _ in range(m):
+	u, v = map(int, input().split())
+	graph[u].append(v)
+	graph[v].append(u)
+
+visited = [0] * (n + 1)  # the order in which the nodes were visited
+odd = [0] * (n + 1)
+timer = 1
+ans = []
+
+# An iterative DFS, so long paths don't hit Python's recursion limit.
+# The stack holds (node, parent) and idx[node] is the next neighbor to look at.
+idx = [0] * (n + 1)
+for root in range(1, n + 1):
+	if visited[root]:
+		continue
+	visited[root] = timer
+	timer += 1
+	stack = [(root, 0)]
+	while stack:
+		node, parent = stack[-1]
+		if idx[node] < len(graph[node]):
+			i = graph[node][idx[node]]
+			idx[node] += 1
+			if i == parent:
+				continue
+			if not visited[i]:
+				visited[i] = timer
+				timer += 1
+				stack.append((i, node))
+			elif visited[node] > visited[i]:
+				# a back edge: direct it upwards
+				ans.append((node, i))
+				odd[node] ^= 1
+		else:
+			# we've processed all of node's neighbors, so now we can decide
+			# the direction of the edge between node and its parent
+			stack.pop()
+			if stack:
+				if odd[node]:
+					ans.append((node, parent))
+					odd[node] = 0
+				else:
+					ans.append((parent, node))
+					odd[parent] ^= 1
+
+if sum(odd):
+	print("IMPOSSIBLE")
+else:
+	print("\n".join(f"{a} {b}" for a, b in ans))
+```
+
+</PySection>
 </LanguageSection>

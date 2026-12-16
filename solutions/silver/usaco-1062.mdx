@@ -300,4 +300,43 @@ public class Cowntagion {
 ```
 </JavaSection>
 
+<PySection>
+
+```py
+n = int(input())
+adj = [[] for _ in range(n)]
+for _ in range(n - 1):
+	a, b = [int(i) - 1 for i in input().split()]
+	adj[a].append(b)
+	adj[b].append(a)
+
+ans = 0
+# an iterative DFS: the stack holds (farm, parent)
+stack = [(0, -1)]
+while stack:
+	start, parent = stack.pop()
+
+	cows = len(adj[start])
+	if parent == -1:
+		# parent node is currently root node
+		cows += 1
+
+	# count the number of superspreader events needed
+	curr_cows = 1
+	days = 0
+	while curr_cows < cows:
+		days += 1
+		curr_cows *= 2
+	# send one cow to each adjacent farm without a sick cow
+	ans += days
+
+	for nxt in adj[start]:
+		if nxt != parent:
+			ans += 1
+			stack.append((nxt, start))
+
+print(ans)
+```
+
+</PySection>
 </LanguageSection>
