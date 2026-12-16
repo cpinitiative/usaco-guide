@@ -131,5 +131,32 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
 
+```py
+LETTERS = 26
+
+s = input()
+
+# pref[i][j] = number of occurrences of letter j in the first i characters of s
+pref = [[0] * LETTERS for _ in range(len(s) + 1)]
+for i in range(1, len(s) + 1):
+	pref[i] = pref[i - 1][:]
+	pref[i][ord(s[i - 1]) - ord("a")] += 1
+
+for _ in range(int(input())):
+	a, b = map(int, input().split())
+
+	num_diff = 0
+	for i in range(LETTERS):
+		if pref[b][i] - pref[a - 1][i] > 0:
+			num_diff += 1
+
+	if a == b or num_diff >= 3 or s[a - 1] != s[b - 1]:
+		print("Yes")
+	else:
+		print("No")
+```
+
+</PySection>
 </LanguageSection>
