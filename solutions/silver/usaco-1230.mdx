@@ -186,4 +186,70 @@ public class Visits {
 }
 ```
 </JavaSection>
+<PySection>
+
+```py
+n = int(input())
+# cow i wants to visit cow a[i] and gets v[i] points
+a, v = [0] * n, [0] * n
+# reversed_graph[i] stores the cows that want to go to farm i
+reversed_graph = [[] for _ in range(n)]
+max_moos = 0
+for i in range(n):
+	a[i], v[i] = map(int, input().split())
+	a[i] -= 1
+	# cow i wants to visit farm a[i]
+	reversed_graph[a[i]].append(i)
+	max_moos += v[i]
+
+# marks cows as visited once we have processed them
+visited = [False] * n
+
+
+def mark(start):
+	"""Marks start and the other cows in its connected component as visited."""
+	stack = [start]
+	visited[start] = True
+	while stack:
+		cur = stack.pop()
+		for c in reversed_graph[cur]:
+			if not visited[c]:
+				visited[c] = True
+				stack.append(c)
+
+
+def min_in_cycle(curr):
+	"""
+	Applies Floyd's algorithm to detect the cycle and returns the minimum v
+	value in this cycle.
+	"""
+	y = a[curr]
+	z = a[y]
+	while y != z:
+		y = a[y]
+		z = a[a[z]]
+	# y is now an element that is in the cycle
+	min_v = v[y]
+	y = a[y]
+
+	# traverse the cycle to find the cow with the minimum v_i value
+	while y != z:
+		min_v = min(min_v, v[y])
+		y = a[y]
+	# mark every node in this connected component as visited
+	mark(y)
+	return min_v
+
+
+for i in range(n):
+	# For each unvisited connected component with exactly one cycle, you can
+	# visit all except one cow. We make this cow the one with the lowest v_i
+	# and subtract it.
+	if not visited[i]:
+		max_moos -= min_in_cycle(i)
+
+print(max_moos)
+```
+
+</PySection>
 </LanguageSection>
