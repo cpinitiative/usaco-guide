@@ -1,0 +1,104 @@
+---
+id: cses-1135
+source: CSES
+title: Distance Queries
+author: suryar113
+---
+
+## Explanation
+
+The distance between $a$ and $b$ is
+$\text{depth}(a) + \text{depth}(b) - 2 \cdot \text{depth}(\text{lca}(a, b))$,
+so all we need is the depth of the lowest common ancestor (LCA).
+
+We use the Euler tour idea from the [LCA module](/gold/lca-euler). Run a DFS from node $1$
+and write down the depth of the current node every time we enter a node and every time
+we return to it from one of its children. This gives a sequence of $2N - 1$ depths.
+
+Let $l \le r$ be the first positions in the sequence at which $a$ and $b$ appear. Between these two positions the walk goes up
+from one node to the LCA and then down to the other, and it never leaves the subtree of
+the LCA. So the smallest depth in positions $[l, r]$ is exactly $\text{depth}(\text{lca}(a, b))$.
+
+This is a static range minimum query, which a sparse table answers in $\mathcal{O}(1)$ after
+$\mathcal{O}(N \log N)$ preprocessing. The DFS is written iteratively so that a tree
+shaped like a path doesn't overflow the call stack.
+
+## Implementation
+
+**Time Complexity:** $\mathcal{O}(N \log N + Q)$
+
+<LanguageSection>
+
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+const int MAXN = 2e5 + 5;
+const int LOG = 19;  // 2^LOG > 2N - 1
+
+int n, q;
+vector<int> adj[MAXN];
+int depth[MAXN], first_visit[MAXN];
+vector<int> tour;  // depth of the node at every step of the Euler tour
+int sparse[LOG][2 * MAXN];
+
+int main() {
+	cin.tie(nullptr)->sync_with_stdio(false);
+	cin >> n >> q;
+	for (int i = 0; i < n - 1; i++) {
+		int a, b;
+		cin >> a >> b;
+		adj[a].push_back(b);
+		adj[b].push_back(a);
+	}
+
+	// Iterative DFS (a recursive one may overflow the stack on a path graph).
+	// We append the depth of a node every time we enter it and every time we come
+	// back to it from one of its children.
+	vector<int> parent(n + 1, 0), next_child(n + 1, 0);
+	vector<int> dfs_stack = {1};
+	first_visit[1] = 0;
+	tour.push_back(0);
+	while (!dfs_stack.empty()) {
+		int cur = dfs_stack.back();
+		if (next_child[cur] < (int)adj[cur].size()) {
+			int child = adj[cur][next_child[cur]++];
+			if (child == parent[cur]) continue;
+			parent[child] = cur;
+			depth[child] = depth[cur] + 1;
+			first_visit[child] = tour.size();
+			tour.push_back(depth[child]);
+			dfs_stack.push_back(child);
+		} else {
+			dfs_stack.pop_back();
+			if (!dfs_stack.empty()) tour.push_back(depth[dfs_stack.back()]);
+		}
+	}
+
+	// sparse table for range minimum over the depths
+	int m = tour.size();
+	copy(tour.begin(), tour.end(), sparse[0]);
+	for (int j = 1; (1 << j) <= m; j++) {
+		for (int i = 0; i + (1 << j) <= m; i++) {
+			sparse[j][i] = min(sparse[j - 1][i], sparse[j - 1][i + (1 << (j - 1))]);
+		}
+	}
+
+	while (q--) {
+		int a, b;
+		cin >> a >> b;
+		int l = min(first_visit[a], first_visit[b]);
+		int r = max(first_visit[a], first_visit[b]);
+		int j = 31 - __builtin_clz(r - l + 1);
+		// the shallowest node between the two visits is their LCA
+		int lca_depth = min(sparse[j][l], sparse[j][r - (1 << j) + 1]);
+		cout << depth[a] + depth[b] - 2 * lca_depth << "\n";
+	}
+}
+```
+
+</CPPSection>
+
+</LanguageSection>
