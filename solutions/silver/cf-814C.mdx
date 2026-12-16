@@ -105,6 +105,43 @@ public class Garland {
 ```
 
 </JavaSection>
+<PySection>
+
+<Warning>
+
+Due to Python's constant factor, the below code will TLE on the largest test
+cases despite having the correct time complexity.
+
+</Warning>
+
+```py
+garland_len = int(input())
+garland = input()
+query_num = int(input())
+
+for _ in range(query_num):
+	max_repaint, color = input().split()
+	max_repaint = int(max_repaint)
+
+	l = 0
+	r = 0
+	koyomity = 0
+	while l < garland_len and r < garland_len:
+		while r < garland_len:
+			if garland[r] != color:
+				if max_repaint == 0:
+					break
+				max_repaint -= 1
+			r += 1
+		koyomity = max(koyomity, r - l)
+		if garland[l] != color:
+			max_repaint += 1
+		l += 1
+
+	print(koyomity)
+```
+
+</PySection>
 </LanguageSection>
 
 # Solution 2 - Two Pointers with Prefix Sums
@@ -221,6 +258,49 @@ public class Garland {
 ```
 
 </JavaSection>
+<PySection>
+
+<Warning>
+
+Due to Python's constant factor, the below code will TLE on the largest test
+cases despite having the correct time complexity.
+
+</Warning>
+
+```py
+garland_len = int(input())
+garland = input()
+
+# dp[color][i] = number of occurrences of the color in the first i letters
+dp = [[0] * (garland_len + 1) for _ in range(26)]
+for i in range(1, garland_len + 1):
+	dp[ord(garland[i - 1]) - ord("a")][i] += 1
+
+for i in range(26):
+	for j in range(1, garland_len + 1):
+		dp[i][j] += dp[i][j - 1]
+
+query_num = int(input())
+for _ in range(query_num):
+	max_repaint, color = input().split()
+	max_repaint = int(max_repaint)
+	color = ord(color) - ord("a")
+
+	l = 1
+	r = 1
+	koyomity = 1
+	while r <= garland_len:
+		c_count = dp[color][r] - dp[color][l - 1] + max_repaint
+		if c_count < r - l + 1:
+			l += 1
+		else:
+			koyomity = max(koyomity, r - l + 1)
+			r += 1
+
+	print(koyomity)
+```
+
+</PySection>
 </LanguageSection>
 
 # Solution 3 - Dynamic Programming
