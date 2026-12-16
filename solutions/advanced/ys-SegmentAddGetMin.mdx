@@ -1,0 +1,147 @@
+---
+id: ys-SegmentAddGetMin
+source: YS
+title: Segment Add Get Min
+author: suryar113
+---
+
+## Explanation
+
+Now every line only exists on an interval $[l, r)$, so a plain [LineContainer](/adv/line-container) doesn't work, since it can't tell which
+lines are active at the query point. We use a **Li Chao tree** over the query points instead (see the
+[cp-algo article](https://cp-algo.com/geometry/convex_hull_trick.html#li-chao-tree)), and read all the input first so that we know which points can be queried.
+
+Sort the distinct query points $x_0 < x_1 < \dots < x_{m-1}$ and build a segment tree over their indices. Every node stores one line, which is the best line at the middle point of the node among the lines inserted into this node.
+Inserting a line $f$ into a node whose current line is $g$:
+
+1. Keep whichever of $f, g$ is smaller at the middle point of the node, and let the other one be $h$.
+2. Two different lines cross at most once, so $h$ can only be smaller than the kept line on one side of the middle point. We check
+   the endpoints of the node's range to find that side, and insert $h$ into the child that covers it (or stop if there is none).
+
+This takes $\mathcal{O}(\log N)$.
+
+To add a segment $[l, r)$, find the range of query points inside it with binary search, and split the range into $\mathcal{O}(\log N)$ segment tree nodes as in a normal range update. Insert the line
+into each of these nodes. To answer a query at $x_i$, take the minimum over the lines stored in the nodes on the path from the root to the leaf of $x_i$.
+If no line is stored on this path, there is no segment above $x_i$ and the answer is `INFINITY`.
+
+Every value is at most $2 \cdot 10^{18}$ in absolute value, so we can use `LLONG_MAX` as the value of a missing line.
+
+## Implementation
+
+**Time Complexity:** $\mathcal{O}(N \log^2 N + Q \log N)$, where $N$ is the number of segments
+
+<LanguageSection>
+
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+using ll = long long;
+
+const ll INF = LLONG_MAX;  // value of "no line here"; real values are at most 2 * 10^18
+
+struct Line {
+	ll a = 0, b = INF;
+	ll eval(ll x) const { return a * x + b; }
+};
+
+int m;          // number of distinct query points
+vector<ll> xs;  // sorted distinct query points
+vector<Line> tree;
+
+// Li Chao insertion restricted to the node covering xs[lo, hi)
+void insert_line(int node, int lo, int hi, Line line) {
+	int mid = (lo + hi) / 2;
+	// keep the line that is better at the midpoint in this node
+	if (line.eval(xs[mid]) < tree[node].eval(xs[mid])) swap(line, tree[node]);
+	if (hi - lo == 1 || line.b == INF) return;
+	// the loser can only be better on one side
+	if (line.eval(xs[lo]) < tree[node].eval(xs[lo]))
+		insert_line(2 * node, lo, mid, line);
+	else if (line.eval(xs[hi - 1]) < tree[node].eval(xs[hi - 1]))
+		insert_line(2 * node + 1, mid, hi, line);
+}
+
+// add the line to every point with index in [l, r)
+void add_segment(int node, int lo, int hi, int l, int r, const Line &line) {
+	if (r <= lo || hi <= l) return;
+	if (l <= lo && hi <= r) {
+		insert_line(node, lo, hi, line);
+		return;
+	}
+	int mid = (lo + hi) / 2;
+	add_segment(2 * node, lo, mid, l, r, line);
+	add_segment(2 * node + 1, mid, hi, l, r, line);
+}
+
+// minimum over all lines on the path from the root to the leaf of point idx
+ll query(int idx) {
+	ll res = INF;
+	int node = 1, lo = 0, hi = m;
+	while (true) {
+		res = min(res, tree[node].eval(xs[idx]));
+		if (hi - lo == 1) break;
+		int mid = (lo + hi) / 2;
+		if (idx < mid) node = 2 * node, hi = mid;
+		else node = 2 * node + 1, lo = mid;
+	}
+	return res;
+}
+
+int main() {
+	cin.tie(nullptr)->sync_with_stdio(false);
+	int n, q;
+	cin >> n >> q;
+	// The points we will ever ask about are known after reading the input,
+	// so store all the operations first.
+	struct Op {
+		int type;
+		ll l, r, a, b;
+	};
+	vector<Op> ops;
+	for (int i = 0; i < n; i++) {
+		ll l, r, a, b;
+		cin >> l >> r >> a >> b;
+		ops.push_back({0, l, r, a, b});
+	}
+	for (int i = 0; i < q; i++) {
+		int type;
+		cin >> type;
+		if (type == 0) {
+			ll l, r, a, b;
+			cin >> l >> r >> a >> b;
+			ops.push_back({0, l, r, a, b});
+		} else {
+			ll p;
+			cin >> p;
+			ops.push_back({1, p, 0, 0, 0});
+			xs.push_back(p);
+		}
+	}
+	sort(xs.begin(), xs.end());
+	xs.erase(unique(xs.begin(), xs.end()), xs.end());
+	m = xs.size();
+	if (m == 0) return 0;
+	tree.assign(4 * m, Line());
+
+	for (const Op &op : ops) {
+		if (op.type == 0) {
+			// indices of the query points inside [l, r)
+			int l = lower_bound(xs.begin(), xs.end(), op.l) - xs.begin();
+			int r = lower_bound(xs.begin(), xs.end(), op.r) - xs.begin();
+			add_segment(1, 0, m, l, r, {op.a, op.b});
+		} else {
+			int idx = lower_bound(xs.begin(), xs.end(), op.l) - xs.begin();
+			ll res = query(idx);
+			if (res == INF) cout << "INFINITY\n";
+			else cout << res << "\n";
+		}
+	}
+}
+```
+
+</CPPSection>
+
+</LanguageSection>
