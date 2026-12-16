@@ -92,6 +92,48 @@ int main() {
 }
 ```
 </CPPSection>
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+n, m = map(int, input().split())
+adj = [set() for _ in range(n)]
+for _ in range(m):
+	a, b = map(int, input().split())
+	adj[a - 1].add(b - 1)
+	adj[b - 1].add(a - 1)
+
+unvis = list(range(n))  # the list of nodes that have not been visited
+sizes = []  # sizes[i] = size of the ith connected component
+
+while unvis:
+	# start a new component from any node that hasn't been visited yet
+	stack = [unvis.pop()]
+	size = 0
+	while stack:
+		x = stack.pop()
+		size += 1
+		# nodes with an edge to x can't be reached from x, so they stay in
+		# unvis. Every other node is connected to x, so we visit it. Each
+		# node that stays is paid for by an edge, so this is O(N + M) total.
+		still_unvis = []
+		for node in unvis:
+			if node in adj[x]:
+				still_unvis.append(node)
+			else:
+				stack.append(node)
+		unvis = still_unvis
+	sizes.append(size)
+
+sizes.sort()
+print(len(sizes))
+print(*sizes)
+```
+
+</PySection>
 </LanguageSection>
 
 ## Solution 2 - Selective DFS
@@ -212,4 +254,76 @@ int main() {
 ```
 </CPPSection>
 
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+n, m = map(int, input().split())
+adj = [set() for _ in range(n)]
+for _ in range(m):
+	a, b = map(int, input().split())
+	adj[a - 1].add(b - 1)
+	adj[b - 1].add(a - 1)
+
+# group[i] = the group of the ith node
+# group[i] = 0 if the ith node hasn't been assigned a group yet
+group = [0] * n
+vis = [False] * n
+# sz[i] = size of group i
+sz = [0] * (n + 2)
+
+cur = 1  # current number of groups + 1
+for i in range(n):
+	# if any two nodes have degree+1 > n/2, they are part of the same component
+	if n - len(adj[i]) > n // 2:
+		group[i] = 1  # assign ith node to component 1
+		sz[1] += 1  # increase the size of component 1
+
+		cur = 2  # there is at least one group
+
+
+def dfs(start):
+	"""Returns the nodes in start's component, and whether it reaches group 1."""
+	component = []  # the nodes in the current component
+	reaches_group_one = False
+	vis[start] = True
+	stack = [start]
+	while stack:
+		x = stack.pop()
+		# if x can be reached, it is part of the current component
+		component.append(x)
+		for i in range(n):
+			# if there is no non-edge between x and i, i can be visited
+			if x != i and i not in adj[x]:
+				# if we can visit a node from group one, every node in the
+				# current component can visit group 1 and we don't have to
+				# create a new component
+				if group[i] == 1:
+					reaches_group_one = True
+				elif not vis[i]:
+					vis[i] = True
+					stack.append(i)
+	return component, reaches_group_one
+
+
+for i in range(n):
+	if not group[i]:
+		component, reaches_group_one = dfs(i)
+		# curgroup's default is cur
+		curgroup = 1 if reaches_group_one else cur
+		for j in component:
+			group[j] = curgroup
+			sz[curgroup] += 1
+		# if a new group has been created, e.g. curgroup = cur, increase cur
+		if curgroup == cur:
+			cur += 1
+
+print(cur - 1)
+print(*sorted(sz[1:cur]))
+```
+
+</PySection>
 </LanguageSection>

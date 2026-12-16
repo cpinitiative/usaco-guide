@@ -193,4 +193,59 @@ public class Revegetate {
 ```
 
 </JavaSection>
+<PySection>
+
+```py
+from collections import deque
+
+with open("revegetate.in") as read:
+	n, m = map(int, read.readline().split())
+
+	adj = [[] for _ in range(n)]
+	for _ in range(m):
+		kind, u, v = read.readline().split()
+		u, v = int(u) - 1, int(v) - 1
+		# True if the two pastures must have the same grass type
+		same = kind == "S"
+		adj[u].append((v, same))
+		adj[v].append((u, same))
+
+component_num = 0
+impossible = False
+color = [-1] * n
+
+for i in range(n):
+	# haven't visited this node yet.
+	if color[i] == -1:
+		component_num += 1
+
+		todo = deque([(i, True)])
+		while todo:
+			# process next node
+			node, grass = todo.popleft()
+
+			# set grass type for node
+			color[node] = grass
+
+			# iterate through adjacent nodes
+			for nxt, same in adj[node]:
+				typ = grass if same else not grass
+
+				# haven't visited
+				if color[nxt] == -1:
+					todo.append((nxt, typ))
+				# creates a contradiction
+				elif color[nxt] != typ:
+					impossible = True
+					break
+
+with open("revegetate.out", "w") as write:
+	if impossible:
+		print(0, file=write)
+	else:
+		# 2^component_num in binary is 1, followed by component_num zeros.
+		print("1" + "0" * component_num, file=write)
+```
+
+</PySection>
 </LanguageSection>

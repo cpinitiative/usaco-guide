@@ -76,6 +76,7 @@ int main() {
 			while (a < start_component.size() - 1 &&
 			       abs(start_component[a + 1] - i) < dist) {
 				a++;
+				dist = abs(start_component[a] - i);
 			}
 			dist1[vis[i]] = min(dist1[vis[i]], dist);
 		}
@@ -87,6 +88,7 @@ int main() {
 			while (b < end_component.size() - 1 &&
 			       abs(end_component[b + 1] - i) < dist) {
 				b++;
+				dist = abs(end_component[b] - i);
 			}
 			dist2[vis[i]] = min(dist2[vis[i]], dist);
 		}
@@ -185,6 +187,7 @@ public class ConnectingTwoBarns {
 				    barn1Index < barn1.size() - 1 &&
 				    Math.abs(barn1.get(barn1Index + 1) - i) < dist) {
 					barn1Index++;
+					dist = Math.abs(barn1.get(barn1Index) - i);
 				}
 
 				/*
@@ -205,6 +208,7 @@ public class ConnectingTwoBarns {
 				while (barn2Index < barn2.size() - 1 &&
 				       Math.abs(barn2.get(barn2Index + 1) - i) < dist) {
 					barn2Index++;
+					dist = Math.abs(barn2.get(barn2Index) - i);
 				}
 				dist2[visited[i]] = Math.min(dist, dist2[visited[i]]);
 			}
@@ -226,6 +230,80 @@ public class ConnectingTwoBarns {
 
 </JavaSection>
 
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+for _ in range(int(input())):
+	n, m = map(int, input().split())
+
+	adj = [[] for _ in range(n)]
+	for _ in range(m):
+		u, v = map(int, input().split())
+		adj[u - 1].append(v - 1)
+		adj[v - 1].append(u - 1)
+
+	# vis[i] stores the component label for node i
+	vis = [-1] * n
+	num_components = 0
+
+	# Identify connected components using DFS
+	for i in range(n):
+		if vis[i] != -1:
+			continue
+		# DFS using a stack
+		stack = [i]
+		while stack:
+			u = stack.pop()
+			if vis[u] != -1:
+				continue
+			vis[u] = num_components
+			for v in adj[u]:
+				if vis[v] == -1:
+					stack.append(v)
+		num_components += 1
+
+	# components[i] stores all nodes with component label i
+	# (each list is in sorted order since we iterate from 0 to n - 1)
+	components = [[] for _ in range(num_components)]
+	for i in range(n):
+		components[vis[i]].append(i)
+
+	# Components containing the start (0) and end (n-1) barns
+	start_component = components[vis[0]]
+	end_component = components[vis[n - 1]]
+
+	# Initialize distance lists with infinity
+	dist1 = [float("inf")] * num_components
+	dist2 = [float("inf")] * num_components
+
+	# Calculate minimum distances to start_component
+	a = 0
+	for i in range(n):
+		dist = abs(start_component[a] - i)
+		while a < len(start_component) - 1 and abs(start_component[a + 1] - i) < dist:
+			a += 1
+			dist = abs(start_component[a] - i)
+		dist1[vis[i]] = min(dist1[vis[i]], dist)
+
+	# Calculate minimum distances to end_component
+	b = 0
+	for i in range(n):
+		dist = abs(end_component[b] - i)
+		while b < len(end_component) - 1 and abs(end_component[b + 1] - i) < dist:
+			b += 1
+			dist = abs(end_component[b] - i)
+		dist2[vis[i]] = min(dist2[vis[i]], dist)
+
+	# Compute the result by finding the minimum sum of squared distances
+	res = min(d1 * d1 + d2 * d2 for d1, d2 in zip(dist1, dist2))
+	print(res)
+```
+
+</PySection>
 </LanguageSection>
 
 ## Alternative Implementation - DFS + Binary Search
@@ -324,7 +402,7 @@ void solve() {
 	 * the same connected component.
 	 */
 	ll res = cost(comp[0], comp[n - 1]);
-	for (int c = 1; c < cur; c++) {
+	for (int c = 1; c <= cur; c++) {
 		// Minimize the cost of building two paths
 		res = min(res, cost(c, comp[0]) + cost(c, comp[n - 1]));
 	}
@@ -339,4 +417,76 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
+
+```py
+import sys
+from bisect import bisect_left
+
+input = sys.stdin.readline
+
+MAX_N = 10**5
+
+
+def cost(a, b):
+	dist = MAX_N
+	for u in comps[a]:
+		# Finds the closest field in b's connected component to field u and
+		# updates the minimum distance. The closest field is found by binary
+		# searching on a sorted array (b's connected component).
+		i = bisect_left(comps[b], u)
+		if i > 0:
+			dist = min(dist, abs(comps[b][i - 1] - u))
+		if i < len(comps[b]):
+			dist = min(dist, abs(comps[b][i] - u))
+	# Returns the minimum cost of building a path between the two components
+	# (aka dist^2)
+	return dist * dist
+
+
+for _ in range(int(input())):
+	n, m = map(int, input().split())
+
+	adj = [[] for _ in range(n)]
+	for _ in range(m):
+		a, b = map(int, input().split())
+		adj[a - 1].append(b - 1)
+		adj[b - 1].append(a - 1)
+
+	# comp[i] is the index of the component that node i belongs to
+	comp = [-1] * n
+	# Stores the number of connected components
+	# (set to -1 so that we don't overcount)
+	cur = -1
+	# Uses DFS to find each connected component
+	for i in range(n):
+		if comp[i] == -1:
+			cur += 1
+			comp[i] = cur
+			stack = [i]
+			while stack:
+				u = stack.pop()
+				for v in adj[u]:
+					if comp[v] == -1:
+						comp[v] = cur
+						stack.append(v)
+
+	# Add each field to its connected component.
+	# Since we're iterating from 0...n-1, each connected component is
+	# guaranteed to be in sorted order
+	comps = [[] for _ in range(cur + 1)]
+	for i in range(n):
+		comps[comp[i]].append(i)
+
+	# The initial answer is set to the cost of building a direct path between
+	# fields 1 and N. This also takes care of the case when fields 1 and N
+	# are in the same connected component.
+	res = cost(comp[0], comp[n - 1])
+	for c in range(1, cur + 1):
+		# Minimize the cost of building two paths
+		res = min(res, cost(c, comp[0]) + cost(c, comp[n - 1]))
+	print(res)
+```
+
+</PySection>
 </LanguageSection>

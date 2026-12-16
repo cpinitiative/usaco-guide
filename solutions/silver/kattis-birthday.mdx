@@ -197,4 +197,62 @@ public class BirthdayParty {
 
 </JavaSection>
 
+<PySection>
+
+```py
+import sys
+
+tokens = iter(sys.stdin.read().split())
+
+
+def dfs():
+	"""Returns a bitmask of every node reachable from node 0."""
+	vis = 1
+	stack = [0]
+	while stack:
+		v = stack.pop()
+		new = adj[v] & ~vis  # neighbors of v we haven't visited yet
+		vis |= new
+		while new:
+			low = new & -new  # lowest set bit
+			stack.append(low.bit_length() - 1)
+			new ^= low
+	return vis
+
+
+while True:
+	n, m = int(next(tokens)), int(next(tokens))
+	if n == 0 and m == 0:
+		break
+
+	# Adjacency matrix, where adj[a] is a bitmask: bit b is set if a and b
+	# are connected. Since n is small this lets us visit nodes quickly.
+	adj = [0] * n
+	edges = []
+	for _ in range(m):
+		u, v = int(next(tokens)), int(next(tokens))
+		adj[u] |= 1 << v
+		adj[v] |= 1 << u
+		edges.append((u, v))
+
+	answer = "No"
+	for u, v in edges:
+		# Remove the current edge we're looking at from the graph
+		adj[u] &= ~(1 << v)
+		adj[v] &= ~(1 << u)
+
+		# If a node wasn't visited after the dfs, that means that the nodes
+		# aren't all in one connected component
+		if dfs() != (1 << n) - 1:
+			answer = "Yes"
+			break
+
+		# Add the edge back to the graph
+		adj[u] |= 1 << v
+		adj[v] |= 1 << u
+
+	print(answer)
+```
+
+</PySection>
 </LanguageSection>

@@ -112,4 +112,74 @@ int main() {
 }
 ```
 </CPPSection>
+<PySection>
+
+```py
+n = int(input())
+
+# The graph contains the cow i's preferred gifts (and itself).
+# revgraph is the same graph with all of its edges reversed
+graph = [[] for _ in range(n + 1)]
+revgraph = [[] for _ in range(n + 1)]
+for i in range(1, n + 1):
+	prefs = list(map(int, input().split()))
+	# We don't want edges to non-preferred gifts,
+	# so we remove all gifts after its original assignment.
+	graph[i] = prefs[: prefs.index(i) + 1]
+	for j in graph[i]:
+		revgraph[j].append(i)
+
+vis = [False] * (n + 1)
+vis2 = [False] * (n + 1)
+path = []
+
+# comp[i] = True if i is in the component currently being processed
+comp = [False] * (n + 1)
+
+
+# DFS functions for Kosaraju's
+def dfs(node):
+	vis[node] = True
+	for i in graph[node]:
+		if not vis[i]:
+			dfs(i)
+	path.append(node)
+
+
+def dfs2(node, comp_nodes):
+	vis2[node] = True
+	for i in revgraph[node]:
+		if not vis2[i]:
+			dfs2(i, comp_nodes)
+	comp[node] = True
+	comp_nodes.append(node)
+
+
+# classic kosaraju implementation
+for i in range(1, n + 1):
+	if not vis[i]:
+		dfs(i)
+
+path.reverse()
+
+ans = [0] * (n + 1)
+for i in path:
+	if not vis2[i]:
+		comp_nodes = []
+		dfs2(i, comp_nodes)
+		# Loop over all cows in the SCC and its preference list.
+		# If a gift is found in its preference and also in the SCC,
+		# just assign it to the cow.
+		for j in comp_nodes:
+			for k in graph[j]:
+				if comp[k]:
+					ans[j] = k
+					break
+		for j in comp_nodes:
+			comp[j] = False
+
+print(*ans[1:], sep="\n")
+```
+
+</PySection>
 </LanguageSection>

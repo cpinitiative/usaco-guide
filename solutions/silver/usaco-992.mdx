@@ -188,6 +188,62 @@ public class WormSort {
 ```
 
 </JavaSection>
+<PySection>
+
+<Warning>
+
+Due to Python's relatively slow speed, the below solution will often TLE on some test cases.
+
+</Warning>
+
+```py
+with open("wormsort.in") as read:
+	cow_num, wormhole_num = map(int, read.readline().split())
+	# make the cows 0-indexed
+	cows = [int(c) - 1 for c in read.readline().split()]
+
+	max_width = 0
+	neighbors = [[] for _ in range(cow_num)]
+	for _ in range(wormhole_num):
+		c1, c2, width = map(int, read.readline().split())
+		c1 -= 1
+		c2 -= 1
+		neighbors[c1].append((c2, width))
+		neighbors[c2].append((c1, width))
+		max_width = max(max_width, width)
+
+lo = 0
+hi = max_width + 1
+valid = -1
+while lo <= hi:
+	mid = (lo + hi) // 2
+
+	component = [-1] * cow_num
+	curr_comp = 0
+	for c in range(cow_num):
+		if component[c] != -1:
+			continue
+		frontier = [c]
+		while frontier:
+			curr = frontier.pop()
+			component[curr] = curr_comp
+			for n, w in neighbors[curr]:
+				if component[n] == -1 and w >= mid:
+					frontier.append(n)
+		curr_comp += 1
+
+	sortable = all(component[c] == component[cows[c]] for c in range(cow_num))
+
+	if sortable:
+		valid = mid
+		lo = mid + 1
+	else:
+		hi = mid - 1
+
+print(-1 if valid == max_width + 1 else valid, file=open("wormsort.out", "w"))
+```
+
+</PySection>
 </LanguageSection>
 
 ## Solution 2 - Binary Search and DSU
@@ -383,6 +439,73 @@ class DSU {
 ```
 
 </JavaSection>
+<PySection>
+
+```py
+# BeginCodeSnip{DSU}
+class DSU:
+	def __init__(self, size):
+		self.parent = list(range(size))
+		self.size = [1] * size
+
+	def get_top(self, n):
+		# find the root, then compress the path
+		root = n
+		while self.parent[root] != root:
+			root = self.parent[root]
+		while self.parent[n] != root:
+			self.parent[n], n = root, self.parent[n]
+		return root
+
+	def link(self, n1, n2):
+		n1 = self.get_top(n1)
+		n2 = self.get_top(n2)
+		if n1 == n2:
+			return False
+		if self.size[n2] > self.size[n1]:
+			n1, n2 = n2, n1
+		self.parent[n2] = n1
+		self.size[n1] += self.size[n2]
+		return True
+
+
+# EndCodeSnip
+
+with open("wormsort.in") as read:
+	cow_num, wormhole_num = map(int, read.readline().split())
+	# make the cows 0-indexed
+	cows = [int(c) - 1 for c in read.readline().split()]
+
+	max_width = 0
+	wormholes = []
+	for _ in range(wormhole_num):
+		c1, c2, width = map(int, read.readline().split())
+		wormholes.append((c1 - 1, c2 - 1, width))
+		max_width = max(max_width, width)
+
+lo = 0
+hi = max_width + 1
+valid = -1
+while lo <= hi:
+	mid = (lo + hi) // 2
+
+	dsu = DSU(cow_num)
+	for c1, c2, width in wormholes:
+		if width >= mid:
+			dsu.link(c1, c2)
+
+	sortable = all(dsu.get_top(c) == dsu.get_top(cows[c]) for c in range(cow_num))
+
+	if sortable:
+		valid = mid
+		lo = mid + 1
+	else:
+		hi = mid - 1
+
+print(-1 if valid == max_width + 1 else valid, file=open("wormsort.out", "w"))
+```
+
+</PySection>
 </LanguageSection>
 
 ## Solution 3 - DSU

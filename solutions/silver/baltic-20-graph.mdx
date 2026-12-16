@@ -424,4 +424,105 @@ public class Graph {
 ```
 
 </JavaSection>
+<PySection>
+
+```py
+import sys
+from collections import deque
+
+input = sys.stdin.readline
+
+INF = 10**18
+
+n, m = map(int, input().split())
+adj = [[] for _ in range(n)]
+for _ in range(m):
+	a, b, c = map(int, input().split())
+	adj[a - 1].append((b - 1, c))
+	adj[b - 1].append((a - 1, c))
+
+# each node value is represented as ax + b (stored as a pair (a, b))
+coeffs = [None] * n
+components = []
+component_vals = []
+impossible = False
+
+# find all connected components
+for i in range(n):
+	if coeffs[i] is not None:
+		continue
+
+	coeffs[i] = (1, 0)  # let first node = x
+	component = [i]
+	queue = deque([i])
+	while queue:
+		u = queue.popleft()
+		for v, w in adj[u]:
+			if coeffs[v] is None:
+				# compute neighbor's value based on edge: v = w - u
+				coeffs[v] = (-coeffs[u][0], w - coeffs[u][1])
+				component.append(v)
+				queue.append(v)
+
+	# every edge now either gave a node its value or closes a cycle:
+	# check consistency or solve for x
+	current_val = INF
+	for u in component:
+		for v, w in adj[u]:
+			a = coeffs[u][0] + coeffs[v][0]
+			b = coeffs[u][1] + coeffs[v][1]
+			if a == 0:
+				# x terms cancel -> check if constants match
+				if b != w:
+					impossible = True
+			else:
+				# can solve for x
+				expected = w - b if a == 2 else b - w
+				if current_val == INF:
+					current_val = expected
+				elif current_val != expected:
+					# contradiction with previously determined x
+					impossible = True
+
+	components.append(component)
+	component_vals.append(current_val)
+
+if impossible:
+	print("NO")
+	sys.exit()
+
+print("YES")
+
+
+def find_median(comp):
+	# optimal x minimizes sum of |ax+b|, which occurs at median of roots
+	roots = sorted(-coeffs[v][1] if coeffs[v][0] == 1 else coeffs[v][1] for v in comp)
+	return (roots[(len(roots) - 1) // 2] + roots[len(roots) // 2]) / 2
+
+
+ans = [0.0] * n
+for component, val in zip(components, component_vals):
+	start = component[0]
+	if val == INF:
+		# x not fixed -> use median for optimal sum
+		ans[start] = find_median(component)
+	else:
+		# x was determined by a cycle
+		ans[start] = val / 2
+
+	# once x is known, propagate actual values through component
+	visited = {start}
+	queue = deque([start])
+	while queue:
+		u = queue.popleft()
+		for v, w in adj[u]:
+			if v not in visited:
+				visited.add(v)
+				ans[v] = w - ans[u]
+				queue.append(v)
+
+print(*(f"{x:.1f}" for x in ans))
+```
+
+</PySection>
 </LanguageSection>
