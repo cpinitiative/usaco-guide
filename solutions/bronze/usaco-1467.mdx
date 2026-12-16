@@ -286,4 +286,66 @@ int main() {
 ```
 </CPPSection>
 
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+for _ in range(int(input())):
+	n, a, b = map(int, input().split())
+	superimposed = [input().strip() for _ in range(n)]
+
+	all_stars = sum(row.count("G") + row.count("B") for row in superimposed)
+
+	if a == 0 and b == 0:
+		# just return how many stars
+		stars = all_stars
+	else:
+		# a star at (row, col) moves to (row + b, col + a)
+		# First pass ignore all "directed" stars
+		image2 = [[False] * n for _ in range(n)]
+
+		for r in range(n):
+			for c in range(n):
+				if superimposed[r][c] == "W" or image2[r][c]:
+					continue
+
+				nr, nc = r + b, c + a
+
+				# otherwise it has been deleted
+				if nr < n and nc < n and superimposed[nr][nc] != "W":
+					# do not ignore B cells
+					if superimposed[nr][nc] != "B":
+						image2[nr][nc] = True
+
+		# Second pass, handle all black stars
+		invalid = False
+		for r in range(n):
+			for c in range(n):
+				if superimposed[r][c] != "B":
+					continue
+
+				pr, pc = r - b, c - a
+
+				# Not possible that nothing led to this
+				if pr < 0 or pc < 0 or superimposed[pr][pc] == "W":
+					invalid = True
+					break
+
+				# whoever led to us could not have been image2, they were
+				# removed
+				image2[pr][pc] = False
+			if invalid:
+				break
+
+		# Count how many stars in image 2
+		image2_num_stars = sum(map(sum, image2))
+
+		stars = -1 if invalid else all_stars - image2_num_stars
+	print(stars)
+```
+
+</PySection>
 </LanguageSection>
