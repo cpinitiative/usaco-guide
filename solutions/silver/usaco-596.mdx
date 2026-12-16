@@ -231,6 +231,72 @@ public class BuildGates {
 ```
 
 </JavaSection>
+<PySection>
+
+```py
+SIZE = 4003
+ORIGIN = 2001
+
+with open("gates.in") as read:
+	n = int(read.readline())
+	path = read.readline().strip()
+
+fence = [bytearray(SIZE) for _ in range(SIZE)]
+visited = [bytearray(SIZE) for _ in range(SIZE)]
+DIRS = {"N": (-1, 0), "S": (1, 0), "E": (0, 1), "W": (0, -1)}
+
+x = y = ORIGIN
+min_x = max_x = min_y = max_y = ORIGIN
+# mark fences, scaling so they are 2 units instead of 1
+for c in path:
+	dx, dy = DIRS[c]
+	fence[x + dx][y + dy] = 1
+	fence[x + 2 * dx][y + 2 * dy] = 1
+	x += 2 * dx
+	y += 2 * dy
+	min_x = min(min_x, x)
+	max_x = max(max_x, x)
+	min_y = min(min_y, y)
+	max_y = max(max_y, y)
+
+# expand the farm to include area outside the fences
+min_x -= 1
+max_x += 1
+min_y -= 1
+max_y += 1
+
+
+def floodfill(start_x, start_y):
+	# iterative so we don't hit Python's recursion limit
+	stack = [(start_x, start_y)]
+	visited[start_x][start_y] = 1
+	while stack:
+		cx, cy = stack.pop()
+		for dx, dy in DIRS.values():
+			nx, ny = cx + dx, cy + dy
+			if (
+				min_x <= nx <= max_x
+				and min_y <= ny <= max_y
+				and not visited[nx][ny]
+				and not fence[nx][ny]
+			):
+				visited[nx][ny] = 1
+				stack.append((nx, ny))
+
+
+regions = 0
+# floodfill the farm to find the number of regions the farm is broken into
+for i in range(min_x, max_x + 1):
+	for j in range(min_y, max_y + 1):
+		if not visited[i][j] and not fence[i][j]:
+			floodfill(i, j)
+			regions += 1
+
+# answer is regions - 1 because each gate merges two regions
+print(regions - 1, file=open("gates.out", "w"))
+```
+
+</PySection>
 </LanguageSection>
 
 ## Alternate Faster Solution

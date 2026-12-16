@@ -778,4 +778,47 @@ int main() {
 
 </CPPSection>
 
+<PySection>
+
+```py
+with open("pails.in") as read:
+	x, y, k, m = map(int, read.readline().split())
+
+# f[i][j][l] = if (i, j) cup amounts in l steps is possible
+f = [[[False] * (k + 1) for _ in range(y + 1)] for _ in range(x + 1)]
+
+# base state: no milk in 0 steps
+f[0][0][0] = True
+
+# use each DP layer to calculate the next
+for l in range(k):
+	for i in range(x + 1):
+		for j in range(y + 1):
+			if f[i][j][l]:
+				f[i][0][l + 1] = True
+				f[0][j][l + 1] = True
+				f[i][y][l + 1] = True
+				f[x][j][l + 1] = True
+
+				# Pour from i into j
+				amount_poured = min(y - j, i)
+				f[i - amount_poured][j + amount_poured][l + 1] = True
+
+				# Pour from j into i
+				amount_poured = min(x - i, j)
+				f[i + amount_poured][j - amount_poured][l + 1] = True
+
+# Go over all true states and compute answer.
+ans = min(
+	abs(i + j - m)
+	for l in range(k + 1)
+	for i in range(x + 1)
+	for j in range(y + 1)
+	if f[i][j][l]
+)
+
+print(ans, file=open("pails.out", "w"))
+```
+
+</PySection>
 </LanguageSection>

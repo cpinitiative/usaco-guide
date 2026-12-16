@@ -122,4 +122,81 @@ int main() {
 }
 ```
 </CPPSection>
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+n, q = map(int, input().split())
+good_amt = 0
+
+grid = [["?"] * n for _ in range(n)]
+good = [[False] * n for _ in range(n)]
+queries = []
+for _ in range(q):
+	r, c, t = input().split()
+	r, c = int(r) - 1, int(c) - 1
+	queries.append((r, c))
+	grid[r][c] = t
+queries.reverse()
+
+
+def is_valid(r, c):
+	return 0 <= r < n and 0 <= c < n
+
+
+def is_border(r, c):
+	return r == 0 or c == 0 or r == n - 1 or c == n - 1
+
+
+def check_good(r, c):
+	"""Whether a conveyor in this cell can lead out of the grid."""
+	if grid[r][c] == "?" and is_border(r, c):
+		return True
+
+	# a cell is good if it points off the grid or into another good cell
+	for ch, nr, nc in (
+		("D", r + 1, c),
+		("U", r - 1, c),
+		("L", r, c - 1),
+		("R", r, c + 1),
+	):
+		if grid[r][c] in ("?", ch) and (not is_valid(nr, nc) or good[nr][nc]):
+			return True
+
+	return False
+
+
+def dfs(start_r, start_c):
+	global good_amt
+	# iterative so we don't hit Python's recursion limit
+	stack = [(start_r, start_c)]
+	while stack:
+		r, c = stack.pop()
+		if not is_valid(r, c) or good[r][c] or not check_good(r, c):
+			continue
+
+		good[r][c] = True
+		good_amt += 1
+
+		stack.extend(((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)))
+
+
+for i in range(n):
+	for j in range(n):
+		dfs(i, j)
+
+res = []
+for r, c in queries:
+	res.append(n * n - good_amt)
+
+	grid[r][c] = "?"
+	dfs(r, c)
+
+print("\n".join(map(str, reversed(res))))
+```
+
+</PySection>
 </LanguageSection>

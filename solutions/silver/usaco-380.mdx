@@ -238,5 +238,56 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
+
+```py
+from collections import deque
+
+with open("ccski.in") as read:
+	m, n = map(int, read.readline().split())
+	grid = [list(map(int, read.readline().split())) for _ in range(m)]
+	waypoints = [list(map(int, read.readline().split())) for _ in range(m)]
+
+# keep one of the waypoints as the starting point
+start = next((i, j) for i in range(m) for j in range(n) if waypoints[i][j] == 1)
+
+
+def reachable(d):
+	"""Checks if all waypoints are reachable within the given D"""
+	mark = [[False] * n for _ in range(m)]
+	mark[start[0]][start[1]] = True
+	queue = deque([start])
+
+	# floodfill all cells that can be reached given a value of D
+	while queue:
+		r, c = queue.popleft()
+		for nr, nc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
+			# if the target cell is not visited before and the elevation
+			# difference is within D, add the cell to the queue
+			if 0 <= nr < m and 0 <= nc < n and not mark[nr][nc]:
+				if abs(grid[r][c] - grid[nr][nc]) <= d:
+					mark[nr][nc] = True
+					queue.append((nr, nc))
+
+	# check if there are any unreachable waypoints
+	return all(
+		mark[i][j] for i in range(m) for j in range(n) if waypoints[i][j] == 1
+	)
+
+
+# binary search for the elevation difference
+lo = 0
+hi = max(map(max, grid)) - min(map(min, grid))
+while lo < hi:
+	d = (lo + hi) // 2
+	if reachable(d):
+		hi = d
+	else:
+		lo = d + 1
+
+print(lo, file=open("ccski.out", "w"))
+```
+
+</PySection>
 </LanguageSection>
 </Spoiler>
