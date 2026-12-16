@@ -1,0 +1,345 @@
+---
+id: gaussian-elimination
+title: 'Gaussian Elimination'
+author: suryar113
+description: 'Solving systems of linear equations, and computing ranks, determinants, and inverses.'
+prerequisites:
+  - modular
+frequency: 0
+---
+
+<Resources>
+	<Resource
+		source="cp-algo"
+		title="Gauss method for solving system of linear equations"
+		url="https://cp-algorithms.com/linear_algebra/linear-system-gauss.html"
+		starred
+	>
+		covers the same algorithm as below, including the case with many solutions
+	</Resource>
+	<Resource
+		source="cp-algo"
+		title="Finding the determinant of a matrix with Gauss"
+		url="https://cp-algorithms.com/linear_algebra/determinant-gauss.html"
+	/>
+	<Resource
+		source="cp-algo"
+		title="Rank of a matrix"
+		url="https://cp-algorithms.com/linear_algebra/rank-matrix.html"
+	/>
+</Resources>
+
+## Introduction
+
+A **system of linear equations** is a set of equations such as
+
+$$
+\begin{aligned}
+x + 2y &= 5 \\
+3x + 4y &= 6
+\end{aligned}
+$$
+
+where every unknown is only multiplied by a constant and added to other terms.
+In general, we have $N$ equations in $M$ unknowns $x_0, \dots, x_{M-1}$, which
+we can write as $Ax = b$ for an $N \times M$ matrix $A$ and a vector $b$ of
+length $N$. A system has no solution, exactly one solution, or many solutions.
+
+**Gaussian elimination** finds out which of the three cases we are in, and finds
+the solutions, in $\mathcal{O}(NM\min(N, M))$ operations (so $\mathcal{O}(N^3)$
+when $N = M$). It works over any field, so we can use it on real numbers,
+integers modulo a prime, or bits with XOR.
+
+## The Algorithm
+
+The key observation is that the following **row operations** do not change the
+set of solutions:
+
+1. swapping two equations,
+2. multiplying an equation by a nonzero constant,
+3. adding a multiple of one equation to another equation.
+
+We go through the unknowns from left to right and try to use these operations to
+make each unknown appear in exactly one equation:
+
+1. Look for an equation (not yet used) where the current unknown has a nonzero
+   coefficient. This equation is the **pivot**. If there is none, the unknown is
+   **free**, and we move on to the next one.
+2. Swap the pivot equation into the next unused position, and divide it by the
+   coefficient so that the coefficient becomes $1$.
+3. Subtract multiples of the pivot equation from every other equation so that
+   the current unknown disappears from all of them.
+
+When we are done, each pivot equation says "(pivot unknown) + (some free
+unknowns) = (constant)". Say that $r$ pivots were found; $r$ is the **rank** of
+$A$. Then the equations below the pivots read $0 = c$:
+
+- If any of these has $c \neq 0$, **there is no solution**.
+- Otherwise, we can choose the $M - r$ free unknowns arbitrarily and each pivot
+  unknown is then determined. So there is exactly one solution if $r = M$, and
+  there are $p^{M-r}$ solutions if we work modulo a prime $p$.
+
+Each of the $\min(N, M)$ pivots costs $\mathcal{O}(NM)$ to eliminate, which
+gives the time complexity above.
+
+## Solving Systems Modulo a Prime
+
+<FocusProblem problem="sample" />
+
+We are asked for a single solution together with a basis of the solutions of
+$Ax = 0$ (one basis vector for each free unknown, which has a $1$ in that unknown
+and $0$ in all other free unknowns). Any solution is then the sum of the single
+solution and some combination of the basis vectors.
+
+Because the modulus $998244353$ is prime, every nonzero number has an inverse,
+which we find with Fermat's little theorem (see [Modular Arithmetic](/gold/modular)).
+This is what lets us divide the pivot equation by its coefficient.
+
+<LanguageSection>
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+using ll = long long;
+
+const ll MOD = 998244353;
+
+ll power(ll base, ll exp) {
+	ll res = 1;
+	for (base %= MOD; exp > 0; exp >>= 1, base = base * base % MOD) {
+		if (exp & 1) { res = res * base % MOD; }
+	}
+	return res;
+}
+
+/**
+ * Solves A x = b modulo MOD, where a is the n x (m+1) augmented matrix [A | b].
+ * Returns false if there is no solution. Otherwise, x is one solution (every
+ * free variable is set to 0) and basis is a basis of the solutions of A x = 0,
+ * so the solutions are exactly x + (any combination of the basis vectors).
+ */
+bool gauss(vector<vector<ll>> a, int m, vector<ll> &x, vector<vector<ll>> &basis) {
+	int n = a.size(), rank = 0;
+	vector<int> where(m, -1);  // where[col] = row whose pivot is in column col
+	for (int col = 0; col < m && rank < n; col++) {
+		// Find a row (at or below `rank`) with a nonzero entry in this column
+		int pivot = rank;
+		while (pivot < n && a[pivot][col] == 0) { pivot++; }
+		if (pivot == n) { continue; }  // no pivot, so this is a free variable
+		swap(a[pivot], a[rank]);
+		where[col] = rank;
+
+		// Scale the pivot row so that the pivot becomes 1
+		ll inv = power(a[rank][col], MOD - 2);
+		for (int j = col; j <= m; j++) { a[rank][j] = a[rank][j] * inv % MOD; }
+
+		// Subtract multiples of the pivot row from every other row
+		for (int i = 0; i < n; i++) {
+			if (i == rank || a[i][col] == 0) { continue; }
+			ll factor = a[i][col];
+			for (int j = col; j <= m; j++) {
+				a[i][j] = ((a[i][j] - factor * a[rank][j]) % MOD + MOD) % MOD;
+			}
+		}
+		rank++;
+	}
+
+	// A row of the form 0 = c with c != 0 means there is no solution
+	for (int i = rank; i < n; i++) {
+		if (a[i][m] != 0) { return false; }
+	}
+
+	x.assign(m, 0);
+	for (int col = 0; col < m; col++) {
+		if (where[col] != -1) { x[col] = a[where[col]][m]; }
+	}
+
+	// Each free variable gives one basis vector: set it to 1, the other free
+	// variables to 0, and read off the pivot variables from the matrix
+	basis.clear();
+	for (int free = 0; free < m; free++) {
+		if (where[free] != -1) { continue; }
+		vector<ll> d(m, 0);
+		d[free] = 1;
+		for (int col = 0; col < m; col++) {
+			if (where[col] != -1) { d[col] = (MOD - a[where[col]][free]) % MOD; }
+		}
+		basis.push_back(d);
+	}
+	return true;
+}
+
+int main() {
+	int n, m;
+	cin >> n >> m;
+	vector<vector<ll>> a(n, vector<ll>(m + 1));
+	for (int i = 0; i < n; i++) {
+		for (int j = 0; j < m; j++) { cin >> a[i][j]; }
+	}
+	for (int i = 0; i < n; i++) { cin >> a[i][m]; }
+
+	vector<ll> x;
+	vector<vector<ll>> basis;
+	if (!gauss(a, m, x, basis)) {
+		cout << -1 << '\n';
+		return 0;
+	}
+	cout << basis.size() << '\n';
+	for (int j = 0; j < m; j++) { cout << x[j] << " \n"[j == m - 1]; }
+	for (const vector<ll> &d : basis) {
+		for (int j = 0; j < m; j++) { cout << d[j] << " \n"[j == m - 1]; }
+	}
+}
+```
+
+</CPPSection>
+</LanguageSection>
+
+## Real Numbers
+
+Over the real numbers, the algorithm is the same, but two things change:
+
+- We can no longer test whether a coefficient is zero with `== 0`, because
+  floating-point errors make a coefficient that should be $0$ come out as
+  something like $10^{-15}$. Instead, we treat anything with absolute value
+  below a small `EPS` (such as $10^{-9}$) as zero.
+- To keep errors small, we use **partial pivoting**: among the candidate rows, we
+  pick the one with the largest absolute value in the current column, instead of
+  the first nonzero one.
+
+Whenever a problem lets you do the computation modulo a prime instead, prefer
+that. It is exact.
+
+<LanguageSection>
+<CPPSection>
+
+```cpp
+const double EPS = 1e-9;
+
+/**
+ * Solves A x = b over the reals, where a is the n x (m+1) augmented matrix
+ * [A | b]. Returns the rank of A and stores one solution in x (every free
+ * variable is set to 0), or returns -1 if there is no solution.
+ */
+int gauss(vector<vector<double>> a, int m, vector<double> &x) {
+	int n = a.size(), rank = 0;
+	vector<int> where(m, -1);
+	for (int col = 0; col < m && rank < n; col++) {
+		// Use the row with the largest absolute value in this column
+		int pivot = rank;
+		for (int i = rank + 1; i < n; i++) {
+			if (abs(a[i][col]) > abs(a[pivot][col])) { pivot = i; }
+		}
+		if (abs(a[pivot][col]) < EPS) { continue; }
+		swap(a[pivot], a[rank]);
+		where[col] = rank;
+
+		for (int i = 0; i < n; i++) {
+			if (i == rank) { continue; }
+			double factor = a[i][col] / a[rank][col];
+			for (int j = col; j <= m; j++) { a[i][j] -= factor * a[rank][j]; }
+		}
+		rank++;
+	}
+
+	for (int i = rank; i < n; i++) {
+		if (abs(a[i][m]) > EPS) { return -1; }
+	}
+
+	x.assign(m, 0);
+	for (int col = 0; col < m; col++) {
+		if (where[col] != -1) { x[col] = a[where[col]][m] / a[where[col]][col]; }
+	}
+	return rank;
+}
+```
+
+</CPPSection>
+</LanguageSection>
+
+## XOR (Modulo 2)
+
+Many problems ask about equations where every unknown is a bit and addition is
+XOR (this is the field with two elements, written $\mathbb{F}_2$ or $GF(2)$).
+Here the only nonzero coefficient is $1$, so there is nothing to scale, and
+"subtract a multiple of the pivot equation" just becomes "XOR the pivot equation
+in". We can store each equation in a `bitset`, so that one XOR handles 64
+coefficients at once, and the time complexity improves to
+$\mathcal{O}(NM\min(N, M) / 64)$.
+
+<LanguageSection>
+<CPPSection>
+
+```cpp
+const int MAX_M = 1000;
+
+/**
+ * Solves A x = b modulo 2. Row i of a stores the coefficients in bits 0..m-1
+ * and the right-hand side in bit m. Returns the rank of A and stores one
+ * solution in x (every free variable is set to 0), or returns -1 if there is no
+ * solution.
+ */
+int gauss(vector<bitset<MAX_M + 1>> a, int m, bitset<MAX_M> &x) {
+	int n = a.size(), rank = 0;
+	vector<int> where(m, -1);
+	for (int col = 0; col < m && rank < n; col++) {
+		int pivot = rank;
+		while (pivot < n && !a[pivot][col]) { pivot++; }
+		if (pivot == n) { continue; }
+		swap(a[pivot], a[rank]);
+		where[col] = rank;
+
+		for (int i = 0; i < n; i++) {
+			if (i != rank && a[i][col]) { a[i] ^= a[rank]; }
+		}
+		rank++;
+	}
+
+	for (int i = rank; i < n; i++) {
+		if (a[i][m]) { return -1; }
+	}
+
+	x.reset();
+	for (int col = 0; col < m; col++) {
+		if (where[col] != -1) { x[col] = a[where[col]][m]; }
+	}
+	return rank;
+}
+```
+
+</CPPSection>
+</LanguageSection>
+
+This is closely related to an [XOR basis](/adv/xor-basis), which is what you get
+by running the same elimination on the numbers' bits.
+
+## Other Uses
+
+The same elimination, with small changes, answers several other questions.
+
+- **Rank.** The rank of a matrix is the number of pivots.
+- **Determinant** (of a square matrix). Adding a multiple of one row to another
+  does not change the determinant, swapping two rows negates it, and multiplying
+  a row by $c$ multiplies it by $c$. So if we reduce the matrix to a triangular
+  form, the determinant is $(-1)^{\text{swaps}}$ times the product of the pivots
+  (and $0$ if some column has no pivot). If you divide every pivot row by its
+  pivot as above, multiply the answer by each pivot you divided by.
+- **Inverse.** Write the identity matrix to the right of $A$ and reduce the
+  $N \times 2N$ matrix. If every column of $A$ gets a pivot, the right half
+  becomes $A^{-1}$. Otherwise $A$ is not invertible.
+- **Counting solutions.** A consistent system has $p^{M-r}$ solutions modulo a
+  prime $p$ (so $2^{M-r}$ solutions modulo $2$).
+- **Puzzles.** Problems where pressing a button changes a fixed set of cells
+  (like "Lights Out") are systems of linear equations modulo $2$ (or modulo
+  another prime, if each press adds $1$ and the values wrap around), with one
+  unknown per button.
+- **Expected values.** If the expected value at each state equals an average of
+  the expected values at neighboring states, plus constants, the expected values
+  form a system of linear equations. This is common when the states form a graph
+  with cycles, so that you can't just compute them in order.
+
+## Problems
+
+<Problems problems="general" />

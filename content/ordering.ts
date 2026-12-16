@@ -272,6 +272,7 @@ const MODULE_ORDERING: { [key in SectionID]: Chapter[] } = {
       items: [
         'extend-euclid',
         'catalan',
+        'gaussian-elimination',
         'xor-basis',
         'fracturing-search',
         'game-theory',
