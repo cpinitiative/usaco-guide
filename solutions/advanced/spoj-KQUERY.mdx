@@ -1,0 +1,102 @@
+---
+id: spoj-KQUERY
+source: SPOJ
+title: K-query
+author: suryar113
+---
+
+## Explanation
+
+The number of elements greater than $k$ in $a_i, \dots, a_j$ is
+$(j - i + 1)$ minus the number of elements that are at most $k$, that is, the number of
+elements that are less than $k + 1$. So we need to count the elements below a given value in a range of the array,
+which is what a [wavelet tree](/adv/wavelet) does.
+
+We use a wavelet matrix, which is a wavelet tree where all the nodes of a level are stored next to
+each other. Every value is below $2^{30}$, so there are $30$ levels. At the level of bit $b$ (from the highest bit to the lowest) we
+stably move all elements whose bit $b$ is $0$ in front of the elements whose bit $b$ is $1$, and store for every
+prefix how many zeros it has.
+
+To count the elements below $x$ in a range $[l, r)$, go through the bits of $x$ from the highest one. At bit $b$:
+
+- If $x$ has a $1$ there, all elements of the range with a $0$ at this bit are smaller than $x$, so we add their
+  number to the answer, and continue with the elements that have a $1$.
+- Otherwise, the elements with a $1$ are too large, so we only continue with the elements that have a $0$.
+
+Both cases are a lookup in the table of zero counts, which also gives the new range at the next level.
+
+## Implementation
+
+**Time Complexity:** $\mathcal{O}(N \log C + Q \log C)$, where $C = 10^9$ is the maximum value
+
+<LanguageSection>
+
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+const int LOG = 30;  // all values are at most 10^9 < 2^30
+const int MAXN = 30005;
+
+int n, q;
+int a[MAXN];
+int zeros_before[LOG][MAXN];  // zeros_before[b][i]: zeros at bit b among the first i
+                              // elements of level b
+int zeros_total[LOG];
+
+// Wavelet matrix: at every level (from the highest bit down), stably move the
+// elements with a 0 bit in front of the elements with a 1 bit.
+void build() {
+	vector<int> cur(a, a + n), next(n);
+	for (int b = LOG - 1; b >= 0; b--) {
+		for (int i = 0; i < n; i++) {
+			zeros_before[b][i + 1] = zeros_before[b][i] + !((cur[i] >> b) & 1);
+		}
+		zeros_total[b] = zeros_before[b][n];
+		int zero_pos = 0, one_pos = zeros_total[b];
+		for (int i = 0; i < n; i++) {
+			if ((cur[i] >> b) & 1) next[one_pos++] = cur[i];
+			else next[zero_pos++] = cur[i];
+		}
+		cur = next;
+	}
+}
+
+// number of elements with index in [l, r) and value < x (0 <= x < 2^LOG)
+int count_less(int l, int r, int x) {
+	int res = 0;
+	for (int b = LOG - 1; b >= 0; b--) {
+		int l0 = zeros_before[b][l], r0 = zeros_before[b][r];
+		if ((x >> b) & 1) {
+			res += r0 - l0;            // everything with a 0 bit here is smaller than x
+			l += zeros_total[b] - l0;  // continue with the elements that have a 1 bit
+			r += zeros_total[b] - r0;
+		} else {
+			l = l0;  // continue with the elements that have a 0 bit
+			r = r0;
+		}
+	}
+	return res;
+}
+
+int main() {
+	cin.tie(nullptr)->sync_with_stdio(false);
+	cin >> n;
+	for (int i = 0; i < n; i++) { cin >> a[i]; }
+	build();
+	cin >> q;
+	while (q--) {
+		int l, r, k;
+		cin >> l >> r >> k;
+		l--;  // convert to a half-open 0-indexed range [l, r)
+		// elements greater than k = all elements - elements less than k + 1
+		cout << (r - l) - count_less(l, r, k + 1) << "\n";
+	}
+}
+```
+
+</CPPSection>
+
+</LanguageSection>
