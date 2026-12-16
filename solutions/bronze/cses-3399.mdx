@@ -113,5 +113,48 @@ int main() {
 }
 ```
 </CPPSection>
+<PySection>
+
+```py
+def solve():
+	n, a, b = map(int, input().split())
+
+	draws = n - (a + b)
+
+	# Impossible if we need more draws than cards available
+	if draws < 0:
+		print("NO")
+		return
+
+	# Impossible if one player implies a total victory on non-draw cards
+	k = n - draws
+	if k > 0 and (a == 0 or b == 0):
+		print("NO")
+		return
+
+	print("YES")
+
+	# Player 1: Plays 1..k (winning/losing rounds), then k+1..n (draws)
+	print(*range(1, n + 1))
+
+	# Player 2: Cyclic shift for first k cards
+	player2 = []
+	for i in range(1, k + 1):
+		# Shift by a and wrap around
+		val = i + a
+		if val > k:
+			val -= k
+		player2.append(val)
+
+	# Player 2: Matches the draw cards exactly
+	player2.extend(range(k + 1, n + 1))
+	print(*player2)
+
+
+for _ in range(int(input())):
+	solve()
+```
+
+</PySection>
 </LanguageSection>
 </Spoiler>

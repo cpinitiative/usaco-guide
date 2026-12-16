@@ -160,4 +160,38 @@ public class GMO {
 
 </JavaSection>
 
+<PySection>
+
+```py
+dna = input().strip()
+gene = input().strip()
+
+# the insertion costs in the order A, C, G, T
+cost = dict(zip("ACGT", map(int, input().split())))
+
+n = len(dna)
+m = len(gene)
+
+# total = cost of inserting every character of the gene
+total = sum(cost[ch] for ch in gene)
+
+# best = the most insertion cost we can save by matching DNA to the gene
+best = 0
+for l in range(n):
+	# greedily extend the block dna[l..r] while it stays a subsequence
+	pos = 0  # the next gene position we are allowed to match
+	saved = 0
+	for r in range(l, n):
+		while pos < m and dna[r] != gene[pos]:
+			pos += 1
+		if pos == m:
+			break
+		saved += cost[dna[r]]
+		pos += 1
+	best = max(best, saved)
+
+print(total - best)
+```
+
+</PySection>
 </LanguageSection>
