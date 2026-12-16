@@ -1,0 +1,256 @@
+---
+id: joi-19-examination
+source: JOI 2019
+title: Examination
+author: suryar113
+---
+
+## Solution
+
+Each student is a point $(S_i, T_i)$ and a query $(X, Y, Z)$ asks for the number of
+points with $S_i \ge X$, $T_i \ge Y$ and $S_i + T_i \ge Z$. This is a
+three-dimensional dominance count (with $U_i = S_i + T_i$ as the third coordinate), so
+we want to get rid of one of the dimensions.
+
+### Solution 1 (Offline, $\mathcal{O}((N+Q)\log N)$)
+
+If $X + Y \ge Z$, then every student with $S_i \ge X$ and $T_i \ge Y$ automatically has
+$S_i + T_i \ge X + Y \ge Z$, so the third condition is redundant and we only have to
+count the points in a two-dimensional quadrant.
+
+Otherwise $X + Y < Z$. Start with all students satisfying $S_i + T_i \ge Z$ and
+subtract the ones that fail one of the other two conditions:
+
+- the students with $S_i < X$ and $S_i + T_i \ge Z$,
+- the students with $T_i < Y$ and $S_i + T_i \ge Z$.
+
+No student is in both groups: $S_i < X$ and $T_i < Y$ would give
+$S_i + T_i < X + Y < Z$. So nothing is subtracted twice. The first term is a binary search
+in the sorted list of sums, and each of the two subtracted terms is again a
+two-dimensional quadrant count.
+
+Each quadrant count "how many points $p$ have $p_1 \ge a$ and $p_2 \ge b$" can be answered
+offline. Sort the points and the queries by their first coordinate in decreasing order, sweep, and
+insert the second coordinates of the points seen so far into a Fenwick tree
+(after coordinate compression).
+
+**Time Complexity:** $\mathcal{O}((N+Q)\log N)$
+
+<LanguageSection>
+
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+using ll = long long;
+
+struct Query {
+	ll a, b;
+	int id, sign;
+};
+
+int n, q;
+vector<int> ans;
+
+// For every query, adds sign * (number of points p with p.first >= a and p.second >= b)
+// to ans[id]. Sweep a from large to small, inserting points into a Fenwick tree.
+void dominance(vector<pair<ll, ll>> pts, vector<Query> qs) {
+	sort(pts.rbegin(), pts.rend());
+	sort(qs.begin(), qs.end(),
+	     [](const Query &x, const Query &y) { return x.a > y.a; });
+
+	vector<ll> ys;
+	for (auto &p : pts) { ys.push_back(p.second); }
+	sort(ys.begin(), ys.end());
+	ys.erase(unique(ys.begin(), ys.end()), ys.end());
+
+	vector<int> bit(ys.size() + 1);
+	auto add = [&](int i) {
+		for (i++; i < (int)bit.size(); i += i & -i) { bit[i]++; }
+	};
+	auto prefix = [&](int i) {  // number of inserted points with rank < i
+		int s = 0;
+		for (; i > 0; i -= i & -i) { s += bit[i]; }
+		return s;
+	};
+
+	int ptr = 0;
+	for (const Query &qr : qs) {
+		while (ptr < (int)pts.size() && pts[ptr].first >= qr.a) {
+			add(lower_bound(ys.begin(), ys.end(), pts[ptr].second) - ys.begin());
+			ptr++;
+		}
+		int below = prefix(lower_bound(ys.begin(), ys.end(), qr.b) - ys.begin());
+		ans[qr.id] += qr.sign * (ptr - below);
+	}
+}
+
+int main() {
+	cin.tie(nullptr)->sync_with_stdio(false);
+	cin >> n >> q;
+	vector<ll> s(n), t(n);
+	for (int i = 0; i < n; i++) { cin >> s[i] >> t[i]; }
+	ans.assign(q, 0);
+
+	vector<ll> sums(n);
+	vector<pair<ll, ll>> st, ss, ts;
+	for (int i = 0; i < n; i++) {
+		sums[i] = s[i] + t[i];
+		st.push_back({s[i], t[i]});
+		ss.push_back({-s[i], sums[i]});  // -s >= -x + 1  <=>  s < x
+		ts.push_back({-t[i], sums[i]});
+	}
+	sort(sums.begin(), sums.end());
+
+	vector<Query> q1, q2, q3;
+	for (int i = 0; i < q; i++) {
+		ll x, y, z;
+		cin >> x >> y >> z;
+		if (x + y >= z) {
+			q1.push_back({x, y, i, 1});
+		} else {
+			// all students with s + t >= z ...
+			ans[i] += sums.end() - lower_bound(sums.begin(), sums.end(), z);
+			// ... except the ones with s < x, and the ones with t < y (disjoint)
+			q2.push_back({-x + 1, z, i, -1});
+			q3.push_back({-y + 1, z, i, -1});
+		}
+	}
+	dominance(st, q1);
+	dominance(ss, q2);
+	dominance(ts, q3);
+
+	for (int i = 0; i < q; i++) { cout << ans[i] << "\n"; }
+}
+```
+
+</CPPSection>
+
+</LanguageSection>
+
+### Solution 2 (Square Root Decomposition)
+
+Sort the students by $S_i$ in decreasing order and the queries by $X$ in decreasing
+order. When we answer a query, we insert all students with $S_i \ge X$ first, so the
+first condition holds for exactly the students that have been inserted. What is left is
+an online structure over the points $(T_i, U_i)$ with $U_i = S_i + T_i$ that supports
+
+- inserting a point, and
+- counting the inserted points with $T_i \ge Y$ and $U_i \ge Z$.
+
+Replace $T_i$ and $U_i$ by their ranks (ties broken arbitrarily), so that the ranks
+are two permutations of $0, \dots, N-1$, and split each rank range into blocks of size
+$B \approx \sqrt{N}$. Let $\texttt{suf}[a][b]$ be the number of inserted points in
+$T$-block $a$ whose $U$-block is at least $b$. Inserting a point changes at most
+$N/B$ entries of one row of this table.
+
+For a query, let $A$ and $C$ be the blocks that contain the first rank with $T_i \ge Y$
+and the first rank with $U_i \ge Z$. Every point we want is in exactly one of these
+groups:
+
+1. $T$-block greater than $A$ and $U$-block greater than $C$: we add up
+   $\texttt{suf}[a][C+1]$ for all $a > A$, which takes $N/B$ steps.
+2. $T$-block $A$: there are at most $B$ points, so we check each of them.
+3. $T$-block greater than $A$ and $U$-block $C$: there are at most $B$ points in
+   $U$-block $C$, so we check each of them.
+
+With $B = \sqrt{N}$ both the updates and the queries take $\mathcal{O}(\sqrt{N})$ time.
+
+**Time Complexity:** $\mathcal{O}((N+Q)\sqrt{N})$
+
+<LanguageSection>
+
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+const int MAXN = 100'000;
+const int B = 316;  // block size; there are at most MAXN / B + 1 = 317 blocks
+const int NB = MAXN / B + 2;
+
+int n, q;
+int rt[MAXN], ru[MAXN];  // rank of each student by t and by s + t
+vector<int> byT[NB], byU[NB];
+bool inserted[MAXN];
+int suf[NB][NB + 1];  // suf[a][b]: inserted students in t-block a with u-block >= b
+
+int main() {
+	cin.tie(nullptr)->sync_with_stdio(false);
+	cin >> n >> q;
+	vector<long long> s(n), t(n), u(n);
+	for (int i = 0; i < n; i++) {
+		cin >> s[i] >> t[i];
+		u[i] = s[i] + t[i];
+	}
+
+	// rank students by t and by s + t, so that ranks are a permutation of 0..n-1
+	vector<int> ord(n);
+	vector<long long> sortedT(n), sortedU(n);
+	iota(ord.begin(), ord.end(), 0);
+	sort(ord.begin(), ord.end(), [&](int i, int j) { return t[i] < t[j]; });
+	for (int r = 0; r < n; r++) {
+		rt[ord[r]] = r;
+		sortedT[r] = t[ord[r]];
+		byT[r / B].push_back(ord[r]);
+	}
+	sort(ord.begin(), ord.end(), [&](int i, int j) { return u[i] < u[j]; });
+	for (int r = 0; r < n; r++) {
+		ru[ord[r]] = r;
+		sortedU[r] = u[ord[r]];
+		byU[r / B].push_back(ord[r]);
+	}
+
+	// process students in decreasing order of s, queries in decreasing order of x
+	vector<int> bySDesc(n);
+	iota(bySDesc.begin(), bySDesc.end(), 0);
+	sort(bySDesc.begin(), bySDesc.end(), [&](int i, int j) { return s[i] > s[j]; });
+
+	struct Query {
+		long long x, y, z;
+		int id;
+	};
+	vector<Query> qs(q);
+	for (int i = 0; i < q; i++) {
+		cin >> qs[i].x >> qs[i].y >> qs[i].z;
+		qs[i].id = i;
+	}
+	sort(qs.begin(), qs.end(),
+	     [](const Query &a, const Query &b) { return a.x > b.x; });
+
+	vector<int> ans(q);
+	int ptr = 0;
+	for (const Query &qr : qs) {
+		while (ptr < n && s[bySDesc[ptr]] >= qr.x) {
+			int i = bySDesc[ptr++];
+			inserted[i] = true;
+			int a = rt[i] / B, b = ru[i] / B;
+			for (int j = 0; j <= b; j++) { suf[a][j]++; }
+		}
+		// students with rank >= pt in t and rank >= pu in s + t are the ones we want
+		int pt = lower_bound(sortedT.begin(), sortedT.end(), qr.y) - sortedT.begin();
+		int pu = lower_bound(sortedU.begin(), sortedU.end(), qr.z) - sortedU.begin();
+		int A = pt / B, C = pu / B;
+		int res = 0;
+		// t-blocks strictly after A, u-blocks strictly after C: precomputed
+		for (int a = A + 1; a * B < n; a++) { res += suf[a][C + 1]; }
+		// t-block A itself: check each student
+		if (pt < n) {
+			for (int i : byT[A]) { res += inserted[i] && rt[i] >= pt && ru[i] >= pu; }
+		}
+		// u-block C, but only the t-blocks strictly after A
+		if (pu < n) {
+			for (int i : byU[C]) { res += inserted[i] && rt[i] / B > A && ru[i] >= pu; }
+		}
+		ans[qr.id] = res;
+	}
+	for (int i = 0; i < q; i++) { cout << ans[i] << "\n"; }
+}
+```
+
+</CPPSection>
+
+</LanguageSection>
