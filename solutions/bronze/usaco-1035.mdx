@@ -56,7 +56,7 @@ pair<int, int> get_largest_zeros(string stalls) {
 		if (stalls[i] == '0' && zeros_start == -1) { zeros_start = i; }
 
 		// hit a '1' & we have counted some zeros, or we have reached the end
-		if ((stalls[i] == '1' && zeros_start != -1) || i == stalls.size() - 1) {
+		if (zeros_start != -1 && (stalls[i] == '1' || i == stalls.size() - 1)) {
 			// insert the zero sequence
 			pair<int, int> zero = {zeros_start, i};
 			if ((zero.second - zero.first) > (largestZero.second - largestZero.first)) {
@@ -144,4 +144,103 @@ int main() {
 ```
 </CPPSection>
 
+<PySection>
+
+```py
+def compute_d(stalls):
+	d = float("inf")
+	last1 = -1
+
+	for i, stall in enumerate(stalls):
+		if stall == "1":
+			if last1 != -1:
+				d = min(d, i - last1)
+			last1 = i
+
+	return d
+
+
+def get_largest_zeros(stalls):
+	# we can then get the two with maximum (end-start)
+	largest_zero = (-1, -1)
+
+	# get sizes
+	zeros_start = -1
+	for i, stall in enumerate(stalls):
+		# if entered a '0' and not already counting, start counting
+		if stall == "0" and zeros_start == -1:
+			zeros_start = i
+
+		# hit a '1' & we have counted some zeros, or we have reached the end
+		if zeros_start != -1 and (stall == "1" or i == len(stalls) - 1):
+			# insert the zero sequence
+			zero = (zeros_start, i)
+			if zero[1] - zero[0] > largest_zero[1] - largest_zero[0]:
+				largest_zero = zero
+			zeros_start = -1
+
+	return largest_zero
+
+
+def place(stalls, *positions):
+	"""Returns the stalls with a cow placed at each of the positions."""
+	c = list(stalls)
+	for pos in positions:
+		c[pos] = "1"
+	return "".join(c)
+
+
+with open("socdist1.in") as read:
+	n = int(read.readline())
+	stalls = read.readline().strip()
+
+largest = get_largest_zeros(stalls)
+
+d = 0
+if largest[0] != -1:
+	# 100010001
+	# place at the most spaced locations
+	c = place(stalls, (largest[0] + largest[1]) // 2)
+
+	next_largest = get_largest_zeros(c)
+	c = place(c, (next_largest[0] + next_largest[1]) // 2)
+
+	d = max(d, compute_d(c))
+
+	# 100000001
+	# place one at 1/3 and one at 2/3
+	gap = largest[1] - largest[0]
+	c = place(stalls, largest[0] + gap // 3, largest[0] + (gap * 2) // 3)
+
+	d = max(d, compute_d(c))
+
+if stalls[0] == "0" and stalls[-1] == "0":
+	# 000010000
+	# place at two edges
+	d = max(d, compute_d(place(stalls, 0, len(stalls) - 1)))
+
+if stalls[0] == "0":
+	# 00010001
+	# place at furthest point & within largest zero
+	c = place(stalls, 0)
+
+	next_largest = get_largest_zeros(c)
+	c = place(c, (next_largest[0] + next_largest[1]) // 2)
+
+	d = max(d, compute_d(c))
+
+if stalls[-1] == "0":
+	# 10010000
+	# place at furthest point & within largest zero
+	c = place(stalls, len(stalls) - 1)
+
+	next_largest = get_largest_zeros(c)
+	c = place(c, (next_largest[0] + next_largest[1]) // 2)
+
+	d = max(d, compute_d(c))
+
+print(d, file=open("socdist1.out", "w"))
+```
+
+</PySection>
 </LanguageSection>
