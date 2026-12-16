@@ -1,0 +1,93 @@
+---
+id: ys-LineAddGetMin
+source: YS
+title: Line Add Get Min
+author: suryar113
+---
+
+## Explanation
+
+We need to insert lines and ask for the minimum value at a point, with the lines and queries mixed in any order.
+This is exactly what a [LineContainer](/adv/line-container) maintains: the set of lines that appear on the
+lower (or, for the KACTL version below, upper) envelope, ordered by slope, together with the points where the best line changes.
+Inserting a line removes the lines that stop being on the envelope, and a query is a binary search for the line that is best at $x$.
+
+The container below answers maximum queries, so we negate everything: to get the minimum of $ax + b$ we store the line
+$-ax - b$ and negate the answer.
+
+All intermediate values fit in a `long long`: $|a|, |p| \le 10^9$ and $|b| \le 10^{18}$, so $|ax + b| \le 2 \cdot 10^{18}$.
+
+## Implementation
+
+**Time Complexity:** $\mathcal{O}((N + Q) \log N)$
+
+<LanguageSection>
+
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+using ll = long long;
+
+// Maximum LineContainer from KACTL,
+// https://github.com/kth-competitive-programming/kactl
+struct Line {
+	mutable ll k, m, p;  // y = kx + m, and the line is the maximum up to x = p
+	bool operator<(const Line &o) const { return k < o.k; }
+	bool operator<(ll x) const { return p < x; }
+};
+
+struct LineContainer : multiset<Line, less<>> {
+	static const ll inf = LLONG_MAX;
+	ll div(ll a, ll b) { return a / b - ((a ^ b) < 0 && a % b); }  // floored division
+	bool isect(iterator x, iterator y) {
+		if (y == end()) return x->p = inf, false;
+		if (x->k == y->k) x->p = x->m > y->m ? inf : -inf;
+		else x->p = div(y->m - x->m, x->k - y->k);
+		return x->p >= y->p;
+	}
+	void add(ll k, ll m) {
+		auto z = insert({k, m, 0}), y = z++, x = y;
+		while (isect(y, z)) z = erase(z);
+		if (x != begin() && isect(--x, y)) isect(x, y = erase(y));
+		while ((y = x) != begin() && (--x)->p >= y->p) isect(x, erase(y));
+	}
+	ll query(ll x) {
+		auto l = *lower_bound(x);
+		return l.k * x + l.m;
+	}
+};
+
+int main() {
+	cin.tie(nullptr)->sync_with_stdio(false);
+	int n, q;
+	cin >> n >> q;
+	// the container finds the maximum, so we store the negated lines and negate the
+	// answers
+	LineContainer lines;
+	for (int i = 0; i < n; i++) {
+		ll a, b;
+		cin >> a >> b;
+		lines.add(-a, -b);
+	}
+	while (q--) {
+		int type;
+		cin >> type;
+		if (type == 0) {
+			ll a, b;
+			cin >> a >> b;
+			lines.add(-a, -b);
+		} else {
+			ll p;
+			cin >> p;
+			cout << -lines.query(p) << "\n";
+		}
+	}
+}
+```
+
+</CPPSection>
+
+</LanguageSection>
