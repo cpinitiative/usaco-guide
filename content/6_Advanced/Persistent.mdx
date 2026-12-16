@@ -395,30 +395,20 @@ int main() {
 
 Generally speaking, an index based implementation is faster than a pointer implementation.
 
-### Application 1 - Static 2D Range Sums on Large Grids
+### Application - Static 2D Range Sums on Large Grids
 
 Persistent segment trees can be used for online 2D static range sum queries in
-$\mathcal O(\log N)$ time (think of it like prefix sums).
+$\mathcal O(\log N)$ time (think of it like prefix sums): sweep over one
+coordinate, insert each point into the tree for the other coordinate, and keep
+every version.
 
-Note that 2D Fenwick trees with coordinate compression often also work for this
-(and are easier to implement), but it's still good to know this application.
+A persistent segment tree is only needed if the queries must be answered
+online. If you can read all queries first, sort them by the swept coordinate and
+use an ordinary segment tree or Fenwick tree instead.
 
-### Application 2 - Largest Interval Completely Inside a Range
-
-Consider the following problem:
-
-> Given $N$ intervals on the number line, answer $Q$ queries of the form "what
-> is the largest interval completely contained inside the range $[x, y]$?"
->
-> $N, Q \leq 10^5$.
-
-Since each interval has two dimensions (i.e. left and right endpoints $l_i$ and
-$r_i$), we can view it as a _point_ on the number line at $l_i$ with "value"
-$r_i - l_i$ that was inserted at time $r_i$.
-
-Now, each query becomes "what is the most valuable point in the range $[x, y]$
-that was inserted at or before time $y$?" This is much easier to handle, so we
-can solve this problem in $\mathcal O(Q \log N)$ time.
+2D Fenwick trees with coordinate compression also work for the online version,
+but each query takes $\mathcal O(\log^2 N)$ time. A persistent segment tree is
+faster and not necessarily harder to implement.
 
 ### Problems
 
