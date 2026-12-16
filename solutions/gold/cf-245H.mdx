@@ -66,4 +66,53 @@ int main() {
 
 </CPPSection>
 
+<PySection>
+
+```py
+import sys
+
+input = sys.stdin.readline
+
+s = input().strip()
+n = len(s)
+
+q = int(input())
+# group the queries by their left endpoint so that we only need to keep
+# the dp values for the current start i, rather than the full n by n table
+queries = [[] for _ in range(n)]
+for idx in range(q):
+	l, r = map(int, input().split())
+	queries[l - 1].append((r - 1, idx))
+answers = [0] * q
+
+# dp[j] = number of palindrome substrings in [i,j]
+dp = [0] * n
+
+# pal[j] = true if [i,j] is a palindrome
+pal = [False] * n
+
+for i in range(n - 1, -1, -1):
+	new_dp = [0] * n
+	new_pal = [False] * n
+	# base case: strings of length 1 are always a palindrome
+	new_dp[i] = 1
+	new_pal[i] = True
+	for j in range(i + 1, n):
+		# We add a character before start and after the end.
+		# If previously was a palindrome and the new characters
+		# are the same, then it is still a palindrome.
+		new_pal[j] = (pal[j - 1] or j - i == 1) and s[i] == s[j]
+
+		# number of palindromes using inclusion - exclusion
+		new_dp[j] = dp[j] + new_dp[j - 1] - dp[j - 1] + new_pal[j]
+	dp, pal = new_dp, new_pal
+
+	for j, idx in queries[i]:
+		answers[idx] = dp[j]
+
+print("\n".join(map(str, answers)))
+```
+
+</PySection>
+
 </LanguageSection>

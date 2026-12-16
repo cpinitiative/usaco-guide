@@ -444,5 +444,111 @@ public final class PaintBarn {
 ```
 
 </JavaSection>
+<PySection>
+
+<Warning>
+
+Due to Python's constant factor, the below code may TLE on the larger test
+cases despite having the correct time complexity.
+
+</Warning>
+
+```py
+WIDTH = 200
+
+with open("paintbarn.in", "r") as read:
+	rect_num, optimal_amt = map(int, read.readline().split())
+
+	barn = [[0] * WIDTH for _ in range(WIDTH)]
+	for _ in range(rect_num):
+		x1, y1, x2, y2 = map(int, read.readline().split())
+		for y in range(y1, y2):
+			barn[y][x1] += 1
+			if x2 < WIDTH:
+				barn[y][x2] -= 1
+
+for r in range(WIDTH):
+	so_far = 0
+	for c in range(WIDTH):
+		so_far += barn[r][c]
+		barn[r][c] = so_far
+
+# leftovers[r][c] = if we paint the cell there,
+# gives the amount of change in optimal paint size
+leftovers = [[0] * WIDTH for _ in range(WIDTH)]
+rn_amt = 0
+for r in range(WIDTH):
+	for c in range(WIDTH):
+		if barn[r][c] == optimal_amt:
+			leftovers[r][c] = -1
+			rn_amt += 1
+		elif barn[r][c] == optimal_amt - 1:
+			leftovers[r][c] = 1
+
+# create a prefix sum array for easy 2d querying the leftovers array
+pref_leftovers = [[0] * (WIDTH + 1) for _ in range(WIDTH + 1)]
+for r in range(1, WIDTH + 1):
+	for c in range(1, WIDTH + 1):
+		pref_leftovers[r][c] = (
+			pref_leftovers[r - 1][c]
+			+ pref_leftovers[r][c - 1]
+			- pref_leftovers[r - 1][c - 1]
+			+ leftovers[r - 1][c - 1]
+		)
+
+
+# returns the sum of leftovers[from_r][from_c] to leftovers[to_r][to_c]
+def rect_sum(from_r, from_c, to_r, to_c):
+	return (
+		pref_leftovers[to_r + 1][to_c + 1]
+		- pref_leftovers[from_r][to_c + 1]
+		- pref_leftovers[to_r + 1][from_c]
+		+ pref_leftovers[from_r][from_c]
+	)
+
+
+top_best = [0] * WIDTH
+bottom_best = [0] * WIDTH
+left_best = [0] * WIDTH
+right_best = [0] * WIDTH
+# iterate through all pairs of columns and rows for 2d kadane's
+for start in range(WIDTH):
+	for end in range(start, WIDTH):
+		top_sum = 0
+		left_sum = 0
+		for i in range(1, WIDTH):
+			top_sum = max(0, top_sum + rect_sum(i - 1, start, i - 1, end))
+			top_best[i] = max(top_best[i], top_sum)
+
+			left_sum = max(0, left_sum + rect_sum(start, i - 1, end, i - 1))
+			left_best[i] = max(left_best[i], left_sum)
+
+		bottom_sum = 0
+		right_sum = 0
+		for i in range(WIDTH - 1, 0, -1):
+			bottom_sum = max(0, bottom_sum + rect_sum(i, start, i, end))
+			bottom_best[i] = max(bottom_best[i], bottom_sum)
+
+			right_sum = max(0, right_sum + rect_sum(start, i, end, i))
+			right_best[i] = max(right_best[i], right_sum)
+
+# run a cumulative maximum operation on these arrays
+for i in range(1, WIDTH):
+	top_best[i] = max(top_best[i], top_best[i - 1])
+	left_best[i] = max(left_best[i], left_best[i - 1])
+for i in range(WIDTH - 2, -1, -1):
+	bottom_best[i] = max(bottom_best[i], bottom_best[i + 1])
+	right_best[i] = max(right_best[i], right_best[i + 1])
+
+# and finally run through all lines for the best combination
+max_paintable = 0
+for i in range(WIDTH):
+	max_paintable = max(max_paintable, top_best[i] + bottom_best[i])
+	max_paintable = max(max_paintable, left_best[i] + right_best[i])
+
+print(rn_amt + max_paintable, file=open("paintbarn.out", "w"))
+```
+
+</PySection>
 </LanguageSection>
 </Spoiler>

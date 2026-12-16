@@ -139,4 +139,74 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
+
+<Warning>
+
+Due to Python's constant factor, the below code will TLE on the largest test
+cases despite having the correct time complexity.
+
+</Warning>
+
+```py
+import sys
+from operator import add
+
+input = sys.stdin.readline
+
+D = 11  # 10 digit values (0-9) + 1 for 1-indexed prefix sums
+S = D**5
+# flat 6D prefix sum array; ps[a0 * D^5 + a1 * D^4 + ... + a5] is ps[a0][a1]...[a5]
+ps = [0] * D**6
+
+n = int(input())
+for _ in range(n):
+	s, x = input().split()
+	idx = 0
+	for c in s:
+		idx = idx * D + int(c) + 1
+	ps[idx] = int(x)
+
+
+def precompute(ps):
+	# propagate the value along each of the 6 dimensions
+	for _ in range(6):
+		# prefix sums along the first dimension
+		for i in range(1, D):
+			ps[i * S : (i + 1) * S] = map(
+				add, ps[i * S : (i + 1) * S], ps[(i - 1) * S : i * S]
+			)
+		# rotate the dimensions so that the next dimension becomes the first
+		rotated = [0] * D**6
+		for i in range(D):
+			rotated[i::D] = ps[i * S : (i + 1) * S]
+		ps = rotated
+	return ps
+
+
+ps = precompute(ps)
+
+q = int(input())
+out = []
+for _ in range(q):
+	s1, s2 = input().split()
+	# lower bound exceeds upper bound on some dimension -> empty box -> 0
+	if any(a > b for a, b in zip(s1, s2)):
+		out.append(0)
+		continue
+	# each term is (index into ps, sign); for each dimension, we use either the
+	# upper bound (+) or the position just below the lower bound (-)
+	terms = [(0, 1)]
+	for j in range(6):
+		stride = D ** (5 - j)
+		upper = (int(s2[j]) + 1) * stride
+		lower = int(s1[j]) * stride
+		terms = [(idx + upper, sign) for idx, sign in terms] + [
+			(idx + lower, -sign) for idx, sign in terms
+		]
+	out.append(sum(sign * ps[idx] for idx, sign in terms))
+print("\n".join(map(str, out)))
+```
+
+</PySection>
 </LanguageSection>
