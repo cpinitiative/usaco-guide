@@ -85,9 +85,16 @@ export const getStaticProps: GetStaticProps = async context => {
     const { queryProblem, queryModuleIdAndTitleFromProblemBySolutionId } =
       await import('../../../../lib/queryContent');
     const { slug } = context.params as { slug: string };
-    let problem: ShortProblemInfo | null = null;
-    // Check if this is a USACO problem first
-    if (slug.startsWith('usaco-')) {
+    const queriedProblem = await queryProblem(slug);
+    let problem: ShortProblemInfo | null = queriedProblem
+      ? {
+          uniqueId: queriedProblem.uniqueId,
+          name: queriedProblem.name,
+          url: queriedProblem.url,
+        }
+      : null;
+    // Fallback for USACO monthly problems that are not in any module (or lack a URL)
+    if ((!problem || !problem.url) && slug.startsWith('usaco-')) {
       const divisions = ['Bronze', 'Silver', 'Gold', 'Platinum'];
       for (const division of divisions) {
         for (const problemEntry of div_to_probs[division]) {
@@ -95,17 +102,15 @@ export const getStaticProps: GetStaticProps = async context => {
           if (uniqueId === slug) {
             problem = {
               uniqueId,
-              name: problemEntry[2],
-              url: '',
+              name: problem?.name ?? problemEntry[2],
+              url: `http://www.usaco.org/index.php?page=viewproblem2&cpid=${problemEntry[0]}`,
             };
             break;
           }
         }
-        if (problem) break;
+        if (problem?.url) break;
       }
     }
-    // For non-USACO problems or if USACO problem wasn't found, query from database
-    problem = problem ? problem : await queryProblem(slug);
     if (!problem) {
       console.error('Problem not found:', slug);
       return {
