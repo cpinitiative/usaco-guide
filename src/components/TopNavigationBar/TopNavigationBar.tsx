@@ -164,12 +164,12 @@ export default function TopNavigationBar({
                 href={linkLogoToIndex ? '/' : '/dashboard'}
                 className="flex shrink-0 items-center"
               >
-                <div className="flex items-center space-x-1.5 sm:hidden">
+                <div className="flex items-center space-x-2 sm:hidden">
                   <LogoSquare className="h-10 w-10" />
-                  <ChristmasTree className="h-7 w-7 shrink-0" />
+                  <ChristmasTree className="h-9 w-auto shrink-0" />
                 </div>
-                <div className={'hidden h-9 sm:block'}>
-                  <Logo />
+                <div className="hidden items-center sm:flex">
+                  <Logo treeClassName="h-11 w-auto shrink-0" />
                 </div>
               </Link>
               <div className={`hidden space-x-8 lg:ml-8 lg:flex`}>
