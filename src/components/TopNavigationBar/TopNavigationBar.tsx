@@ -28,6 +28,7 @@ import {
   useIsUserDataLoaded,
   useSignOutAction,
 } from '../../context/UserDataContext/UserDataContext';
+import ChristmasTree from '../ChristmasTree';
 import ContactUsSlideover from '../ContactUsSlideover/ContactUsSlideover';
 import { LoadingSpinner } from '../elements/LoadingSpinner';
 import Logo from '../Logo';
@@ -163,8 +164,9 @@ export default function TopNavigationBar({
                 href={linkLogoToIndex ? '/' : '/dashboard'}
                 className="flex shrink-0 items-center"
               >
-                <div className="block sm:hidden">
+                <div className="flex items-center space-x-1.5 sm:hidden">
                   <LogoSquare className="h-10 w-10" />
+                  <ChristmasTree className="h-7 w-7 shrink-0" />
                 </div>
                 <div className={'hidden h-9 sm:block'}>
                   <Logo />

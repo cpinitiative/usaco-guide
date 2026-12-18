@@ -10,6 +10,7 @@ import {
   useSetUserLangSetting,
   useUserLangSetting,
 } from '../../context/UserDataContext/properties/simpleProperties';
+import ChristmasTree from '../ChristmasTree';
 import LogoSquare from '../LogoSquare';
 import { fetchFileContent } from './editorUtils';
 
@@ -46,6 +47,7 @@ export const EditorTopNav = (): JSX.Element => {
               Guide Editor
             </span>
           </Link>
+           <ChristmasTree className="h-7 w-7 shrink-0" />
         </div>
         {/*<button className="inline-flex items-center space-x-2 text-gray-600 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 px-3 py-2 font-medium text-sm rounded-md focus:outline-hidden transition">*/}
         {/*  /!*<ArchiveIcon className="h-4 w-4" />*!/*/}
