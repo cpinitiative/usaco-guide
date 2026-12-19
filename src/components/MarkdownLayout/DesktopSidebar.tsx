@@ -41,9 +41,9 @@ export default function DesktopSidebar() {
         style={{ width: '20rem' }}
       >
         <div className="flex h-0 grow flex-col pt-5">
-          <div className="flex shrink-0 items-center px-4 pb-2">
+          <div className="flex shrink-0 items-center px-2.5 pb-2">
             <Link className="flex flex-1 items-center" href="/dashboard/">
-              <Logo />
+              <Logo treeClassName="h-8 w-auto shrink-0" />
             </Link>
             <button
               className="rounded-md p-1 text-gray-400 transition duration-150 ease-in-out hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
