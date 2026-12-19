@@ -22,6 +22,17 @@ export const useSetShowIgnoredSetting = createSimpleUserDataMutation(
   }
 );
 
+export const useWrapCodeSetting = createUserDataGetter(userData => {
+  return userData.wrapCode;
+});
+export const useSetWrapCodeSetting = createSimpleUserDataMutation(
+  (userData, wrapCode: boolean) => {
+    return {
+      wrapCode,
+    };
+  }
+);
+
 export type Theme = 'light' | 'dark' | 'system';
 export const useThemeSetting = createUserDataGetter(userData => {
   return userData.theme;
