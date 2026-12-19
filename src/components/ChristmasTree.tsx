@@ -1,4 +1,5 @@
 import classNames from 'classnames';
+import { useEffect, useState } from 'react';
 
 type Point = [number, number];
 
@@ -217,11 +218,27 @@ function starPath(cx: number, cy: number, outerR: number, innerR: number) {
   return `${pts.join(' ')} Z`;
 }
 
+export function isChristmasSeason(date: Date = new Date()): boolean {
+  const month = date.getMonth(); // 0-indexed: 11 is December
+  const day = date.getDate();
+  return month === 11 && day >= 18 && day <= 31;
+}
+
 export default function ChristmasTree({
   className,
 }: {
   className?: string;
-}): JSX.Element {
+}): JSX.Element | null {
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    setShow(isChristmasSeason());
+  }, []);
+
+  if (!show) {
+    return null;
+  }
+
   return (
     <svg
       className={classNames('inline-block overflow-visible', className)}
