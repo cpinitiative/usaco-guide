@@ -1,9 +1,11 @@
-import admin from 'firebase-admin';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { FirebaseSubmission as Submission } from '../../../models/groups/problem';
 
-if (admin.apps.length === 0) {
-  admin.initializeApp();
+if (getApps().length === 0) {
+  initializeApp();
 }
 
 export default onDocumentWritten(
@@ -12,8 +14,9 @@ export default onDocumentWritten(
     const { groupId, postId, problemId, submissionId } = event.params;
 
     const recalculateLeaderboard = async (data: Submission) => {
+      const db = getFirestore();
       const uid = data.userID;
-      const groupRef = admin.firestore().collection('groups').doc(groupId);
+      const groupRef = db.collection('groups').doc(groupId);
       const userRef = groupRef.collection('leaderboard').doc(uid);
       const problemRef = groupRef
         .collection('posts')
@@ -25,8 +28,8 @@ export default onDocumentWritten(
 
       if (groupData && groupData.memberIds.includes(uid)) {
         const problemDoc = await problemRef.get();
-        const userAuth = await admin.auth().getUser(uid);
-        await admin.firestore().runTransaction(async transaction => {
+        const userAuth = await getAuth().getUser(uid);
+        await db.runTransaction(async transaction => {
           const userDoc = await transaction.get(userRef);
           if (!problemDoc.exists) {
             throw new Error(
@@ -36,7 +39,7 @@ export default onDocumentWritten(
           if (!userDoc.exists) transaction.set(userRef, {});
 
           const oldProblemScore = userDoc.data()?.[postId]?.[problemId] || 0;
-          const points = data.score * problemDoc.data().points;
+          const points = data.score * (problemDoc.data()?.points ?? 0);
           if (points < oldProblemScore) {
             return;
           }
