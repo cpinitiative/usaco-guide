@@ -4,6 +4,8 @@ const CowImagesContext = React.createContext<
   | {
       name: string;
       src: string;
+      width: number;
+      height: number;
     }[]
   | null
 >(null);
@@ -13,6 +15,8 @@ interface CowImagesProviderProps {
   value: {
     name: string;
     src: string;
+    width: number;
+    height: number;
   }[];
 }
 

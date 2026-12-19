@@ -57,16 +57,15 @@ const PhotoCard = ({ img, day, tomorrowMilliseconds, hiddenOnDesktop }) => {
               <ComeBackTimer tomorrowMilliseconds={tomorrowMilliseconds} />
             </div>
           )}
-          <div className="relative aspect-[16/9] w-full">
-            <Image
-              src={img.src}
-              alt="Cow"
-              fill
-              sizes="(max-width: 768px) 100vw, 592px"
-              className={`object-cover ${tomorrowMilliseconds >= 0 ? 'blur-2xl' : ''}`}
-              priority={day === 1} // Only preload the first image
-            />
-          </div>
+          <Image
+            src={img.src}
+            alt="Cow"
+            width={img.width}
+            height={img.height}
+            sizes="(max-width: 768px) 100vw, 592px"
+            className={`h-auto w-full ${tomorrowMilliseconds >= 0 ? 'blur-2xl' : ''}`}
+            priority={day === 1} // Only preload the first image
+          />
         </div>
       </div>
     </div>

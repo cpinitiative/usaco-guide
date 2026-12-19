@@ -47,6 +47,8 @@ interface DashboardProps {
   cowImages: {
     name: string;
     src: string;
+    width: number;
+    height: number;
   }[];
 }
 
