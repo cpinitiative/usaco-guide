@@ -1,17 +1,23 @@
-import admin from 'firebase-admin';
-import * as functions from 'firebase-functions';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import getJoinKeyData from './utils/getJoinKeyData';
+
 interface submitToProblemArgs {
   key: string;
 }
 
-if (admin.apps.length === 0) {
-  admin.initializeApp();
+if (getApps().length === 0) {
+  initializeApp();
 }
 
-export default functions.https.onCall(async (data, context) => {
-  const { key } = data as submitToProblemArgs;
-  const callerUid = context.auth?.uid;
+export default onCall<submitToProblemArgs>(async request => {
+  const { key } = request.data ?? {};
+  const callerUid = request.auth?.uid;
+
+  if (!callerUid) {
+    throw new HttpsError('unauthenticated', 'Caller must be logged in.');
+  }
 
   let keyData;
   try {
@@ -23,12 +29,14 @@ export default functions.https.onCall(async (data, context) => {
       message: e.message,
     };
   }
-  const groupData = await admin
-    .firestore()
+
+  const db = getFirestore();
+  const groupData = await db
     .collection('groups')
     .doc(keyData.groupId)
     .get()
     .then(snapshot => snapshot.data());
+
   if (!groupData) {
     return {
       success: false,
@@ -48,8 +56,9 @@ export default functions.https.onCall(async (data, context) => {
       groupId: keyData.groupId,
     };
   }
-  if (keyData.allowedEmails != null) {
-    const callerEmail = context.auth?.token.email?.toLowerCase();
+
+  if (keyData.allowedEmails !== null) {
+    const callerEmail = request.auth?.token.email?.toLowerCase();
     const allowedEmails = keyData.allowedEmails.map(email =>
       email.trim().toLowerCase()
     );
@@ -62,22 +71,22 @@ export default functions.https.onCall(async (data, context) => {
       };
     }
   }
+
   await Promise.all([
-    admin
-      .firestore()
+    db
       .collection('groups')
       .doc(keyData.groupId)
       .update({
-        memberIds: admin.firestore.FieldValue.arrayUnion(callerUid),
+        memberIds: FieldValue.arrayUnion(callerUid),
       }),
-    admin
-      .firestore()
+    db
       .collection('group-join-links')
       .doc(key)
       .update({
-        usedBy: admin.firestore.FieldValue.arrayUnion(callerUid),
-        numUses: admin.firestore.FieldValue.increment(1),
+        usedBy: FieldValue.arrayUnion(callerUid),
+        numUses: FieldValue.increment(1),
       }),
   ]);
+
   return { success: true, groupId: keyData.groupId };
 });
