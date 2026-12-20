@@ -1,16 +1,18 @@
-import admin from 'firebase-admin';
-import * as functions from 'firebase-functions';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+import { onCall } from 'firebase-functions/v2/https';
 import getJoinKeyData from './utils/getJoinKeyData';
+
 interface submitToProblemArgs {
   key: string;
 }
 
-if (admin.apps.length === 0) {
-  admin.initializeApp();
+if (getApps().length === 0) {
+  initializeApp();
 }
 
-export default functions.https.onCall(async request => {
-  const { key } = request.data as submitToProblemArgs;
+export default onCall<submitToProblemArgs>(async request => {
+  const { key } = request.data ?? {};
   let keyData;
   try {
     keyData = await getJoinKeyData(key);
@@ -21,14 +23,15 @@ export default functions.https.onCall(async request => {
       message: e.message,
     };
   }
-  const groupData = await admin
-    .firestore()
+
+  const groupData = await getFirestore()
     .collection('groups')
     .doc(keyData.groupId)
     .get()
     .then(snapshot => snapshot.data());
+
   return {
     success: true,
-    name: groupData.name,
+    name: groupData?.name,
   };
 });

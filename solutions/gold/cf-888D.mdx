@@ -5,7 +5,7 @@ title: Almost Identity Permutations
 author: Aakash Gokhale
 ---
 
-[Official Analysis](https://codeforces.com/blog/entry/55701)
+[Official Editorial](https://codeforces.com/blog/entry/55701)
 
 ## Explanation
 
@@ -29,12 +29,10 @@ We can add the number of valid permutations multiplied by the number of ways to 
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(NK)$
-
 <LanguageSection>
-
 <CPPSection>
 
+**Time Complexity:** $\mathcal{O}(NK)$
 
 ```cpp
 #include <bits/stdc++.h>
@@ -48,8 +46,7 @@ int main() {
 	cin >> n >> k;
 
 	// Use Pascal's Identity to precalculate combinations.
-	ll c[n + 1][k + 1];
-	fill_n(&c[0][0], (n + 1) * (k + 1), 0);
+	vector<vector<ll>> c(n + 1, vector<ll>(k + 1, 0));
 	for (int i = 0; i <= n; i++) { c[i][0] = 1; }
 	for (int i = 1; i <= n; i++) {
 		for (int j = 1; j <= k; j++) { c[i][j] = c[i - 1][j] + c[i - 1][j - 1]; }
@@ -61,7 +58,7 @@ int main() {
 
 		// Calculate number of valid permutations result in all positions
 		// shuffled.
-		int a[i];
+		vector<int> a(i);
 		for (int j = 0; j < i; j++) a[j] = j;
 		int amt = 0;
 		do {
@@ -69,7 +66,7 @@ int main() {
 			for (int j = 0; j < i; j++)
 				if (a[j] == j) valid = 0;
 			if (valid) amt++;
-		} while (next_permutation(a, a + i));
+		} while (next_permutation(a.begin(), a.end()));
 
 		// Add the number of valid permutations of i elements multiplied by the
 		// number of ways to choose i elements.
@@ -81,4 +78,31 @@ int main() {
 ```
 
 </CPPSection>
+<PySection>
+
+**Time Complexity:** $\mathcal{O}(N+K)$
+
+```py
+n, k = map(int, input().split())
+
+fac = [1] * (n + 1)
+for i in range(2, n + 1):
+	fac[i] = fac[i - 1] * i
+
+
+derangements = [1] * (n + 1)
+derangements[1] = 0
+# De Arrangements
+for i in range(2, n + 1):
+	derangements[i] = (i - 1) * (derangements[i - 1] + derangements[i - 2])
+
+ans = 0
+for i in range(k + 1):
+	cur = (fac[n] // fac[n - i]) // fac[i]
+	ans += cur * derangements[i]
+
+print(ans)
+```
+
+</PySection>
 </LanguageSection>

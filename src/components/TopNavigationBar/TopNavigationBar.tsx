@@ -28,6 +28,7 @@ import {
   useIsUserDataLoaded,
   useSignOutAction,
 } from '../../context/UserDataContext/UserDataContext';
+import ChristmasTree from '../ChristmasTree';
 import ContactUsSlideover from '../ContactUsSlideover/ContactUsSlideover';
 import { LoadingSpinner } from '../elements/LoadingSpinner';
 import Logo from '../Logo';
@@ -42,7 +43,7 @@ export default function TopNavigationBar({
   linkLogoToIndex = false,
   currentSection = null,
   hidePromoBar = false,
-  redirectToDashboard = false,
+  redirectToDashboard: _redirectToDashboard = false,
 }) {
   const router = useRouter();
   const firebaseUser = useFirebaseUser();
@@ -143,9 +144,9 @@ export default function TopNavigationBar({
       {!hidePromoBar && (
         <>
           <Banner
-            text="Our next semester of Bronze/Silver live classes starts this month. Register here!"
-            action="Register here"
-            link="https://joincpi.org/classes"
+            text="Looking for Problem Writers for the 2027 USACO.guide Informatics Tournament. Apply here!"
+            action="Apply here"
+            link="https://docs.google.com/forms/d/e/1FAIpQLSciGQZEblhUR_TY243UvPLez0LsnXb6pasIglAzFIx2Z_lBWQ/viewform"
           />
         </>
       )}
@@ -163,11 +164,12 @@ export default function TopNavigationBar({
                 href={linkLogoToIndex ? '/' : '/dashboard'}
                 className="flex shrink-0 items-center"
               >
-                <div className="block sm:hidden">
+                <div className="flex items-center space-x-2 sm:hidden">
                   <LogoSquare className="h-10 w-10" />
+                  <ChristmasTree className="h-9 w-auto shrink-0" />
                 </div>
-                <div className={'hidden h-9 sm:block'}>
-                  <Logo />
+                <div className="hidden items-center sm:flex">
+                  <Logo treeClassName="h-11 w-auto shrink-0" />
                 </div>
               </Link>
               <div className={`hidden space-x-8 lg:ml-8 lg:flex`}>

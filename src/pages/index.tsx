@@ -70,7 +70,7 @@ export default function IndexPage({ teamImages }: IndexPageProps): JSX.Element {
         to the landing page, location.state.redirect will be undefined, causing a typeerror, this try catch statements accounts for that */
         router.push('/dashboard');
       }
-    } catch (e) {
+    } catch (_e) {
       if (firebaseUser) {
         router.push('/dashboard');
       }
@@ -754,6 +754,10 @@ export default function IndexPage({ teamImages }: IndexPageProps): JSX.Element {
             manner without prior written permission.{' '}
             <Link href="/license" className="underline">
               Learn More.
+            </Link>
+            <br />
+            <Link href="/privacy" className="underline">
+              Privacy Policy
             </Link>
           </p>
         </div>
