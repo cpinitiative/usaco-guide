@@ -69,7 +69,7 @@ export default function MobileSideNav() {
                   className="flex shrink-0 items-center px-4"
                   href="/dashboard/"
                 >
-                  <Logo />
+                  <Logo treeClassName="h-9 w-auto shrink-0" />
                 </Link>
                 <div className="px-4">
                   <Breadcrumbs />
