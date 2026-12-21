@@ -400,25 +400,25 @@ while True:
 
 #### Difference Constraints
 
-Another application of shortest path algorithms is solving systems of difference 
-constraints: given $N$ variables $x_1, x_2, \ldots, 
-x_N$ and constraints of the form $x_j - x_i \leq c$, we want to find an assignment 
+Another application of shortest path algorithms is solving systems of difference
+constraints: given $N$ variables $x_1, x_2, \ldots,
+x_N$ and constraints of the form $x_j - x_i \leq c$, we want to find an assignment
 of values to the variables such that all constraints are satisfied.
 
 Since every constraint can be rewritten into the form $x_j \leq x_i + c$, it mirrors
 the same inequality satisfied by Bellman-Ford, namely that after all relaxations,
 $\text{dist}[v] \leq \text{dist}[u] + w$.
 
-Thus, we can represent each variable as a vertex and each constraint $x_j - x_i 
+Thus, we can represent each variable as a vertex and each constraint $x_j - x_i
 \leq c$ as a directed edge from vertex $i$ to vertex $j$ with weight $c$.
 
 Since there is no designated start vertex, we need to introduce an additional
-vertex with an edge of weight $0$ to every other vertex. This ensures that every 
-vertex is reachable from the start vertex. Equivalently, we can initialize all 
+vertex with an edge of weight $0$ to every other vertex. This ensures that every
+vertex is reachable from the start vertex. Equivalently, we can initialize all
 distances to $0$ when running Bellman-Ford.
 
 If there are no negative cycles, setting $x_i = \text{dist}[i]$
-satisfies every constraint. If a negative cycle exists, no valid assignment exists, 
+satisfies every constraint. If a negative cycle exists, no valid assignment exists,
 since the constraints themselves must contain a contradictory cycle.
 
 #### Constructing the Graph
@@ -438,7 +438,7 @@ each path from cow $1$ to cow $N$ represents a series of constraints
 whose sum gives an upper bound on $x_N-x_1$. Thus, the shortest path
 from cow $1$ to cow $N$ gives us the tightest upper bound.
 
-We can find this shortest path by running Bellman-Ford starting at cow $1$. 
+We can find this shortest path by running Bellman-Ford starting at cow $1$.
 If $\text{dist}[N]$ is finite, it implies that there exists a series of constraints
 which limit the distance between cow $1$ and cow $N$. Otherwise, if $\text{dist}[N]$
 is infinite, then there is no path of constraints from cow $1$ to cow $N$ that limits
@@ -526,8 +526,7 @@ int main() {
 
 	if (dist[N] == INF) {
 		cout << -2 << '\n';
-	} 
-	else {
+	} else {
 		cout << dist[N] << '\n';
 	}
 }
