@@ -1,0 +1,220 @@
+---
+id: cses-1197
+source: CSES
+title: Cycle Finding
+author: Dong Liu
+---
+
+
+## Explanation
+
+As mentioned in
+[cp-algorithms](https://cp-algorithms.com/graph/finding-negative-cycle-in-graph.html),
+we relax the edges N times. If we perform an update on the $N$th iteration,
+there is an negative cycle.
+
+## Implementation
+**Time Complexity:** $\mathcal{O}(N \cdot M)$
+
+<LanguageSection>
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+using ll = long long;
+
+struct Edge {
+	int from, to;
+	ll weight;
+};
+
+const int MAXN = 2505;
+
+int n, m, parent[MAXN];
+ll dist[MAXN];
+vector<Edge> graph;
+
+void bellman_ford(int source) {
+	fill(parent + 1, parent + n + 1, 0);
+	fill(dist + 1, dist + n + 1, 1e18);
+	dist[source] = 0;
+	int last_node_updated;
+	for (int i = 1; i <= n; i++) {
+		last_node_updated = -1;
+		for (Edge &e : graph) {
+			if (dist[e.from] + e.weight < dist[e.to]) {
+				dist[e.to] = dist[e.from] + e.weight;
+				parent[e.to] = e.from;
+				last_node_updated = e.to;
+			}
+		}
+	}
+	if (last_node_updated == -1) {
+		cout << "NO" << '\n';
+	} else {
+		cout << "YES" << '\n';
+		vector<int> cycle;
+		for (int i = 0; i < n - 1; i++) {
+			last_node_updated = parent[last_node_updated];
+		}
+		for (int x = last_node_updated;; x = parent[x]) {
+			cycle.push_back(x);
+			if (x == last_node_updated && cycle.size() > 1) break;
+		}
+		reverse(cycle.begin(), cycle.end());
+		for (int x : cycle) cout << x << ' ';
+		cout << '\n';
+	}
+}
+
+int main() {
+	cin.tie(0)->sync_with_stdio(0);
+
+	cin >> n >> m;
+	while (m--) {
+		int a, b;
+		ll c;
+		cin >> a >> b >> c;
+		graph.push_back({a, b, c});
+	}
+	bellman_ford(1);
+}
+```
+</CPPSection>
+<JavaSection>
+```java
+import java.io.*;
+import java.util.*;
+
+public class CyclesFinding {
+	static final int MAX_N = 2500;
+	static int[] parent = new int[MAX_N + 1];
+	static long[] dist = new long[MAX_N + 1];
+	static List<Edge> graph = new ArrayList<>();
+
+	// CodeSnip{Edge}
+	static class Edge {
+		int from;
+		int to;
+		long weight;
+
+		public Edge(int from, int to, long weight) {
+			this.from = from;
+			this.to = to;
+			this.weight = weight;
+		}
+	}
+	// EndCodeSnip
+
+	public static void main(String[] args) {
+		Kattio io = new Kattio();
+		int n = io.nextInt();
+		int m = io.nextInt();
+		for (int i = 1; i <= m; i++) {
+			int a = io.nextInt();
+			int b = io.nextInt();
+			long c = (long)io.nextInt();
+			graph.add(new Edge(a, b, c));
+		}
+
+		List<Integer> cycle = bellmanFord(1, n);
+		if (cycle.size() == 0) {
+			io.println("NO");
+		} else {
+			io.println("YES");
+			for (int x : cycle) { io.print(x + " "); }
+		}
+
+		io.close();
+	}
+
+	private static List<Integer> bellmanFord(int source, int n) {
+		List<Integer> cycle = new ArrayList<>();
+		for (int i = 1; i <= n; i++) {
+			parent[i] = 0;
+			dist[i] = Long.MAX_VALUE / 2;
+		}
+
+		dist[source] = 0;
+		int lastNodeUpdated = -1;
+		for (int i = 1; i <= n; i++) {
+			lastNodeUpdated = -1;
+			for (Edge e : graph) {
+				if (dist[e.from] + e.weight < dist[e.to]) {
+					dist[e.to] = dist[e.from] + e.weight;
+					parent[e.to] = e.from;
+					lastNodeUpdated = e.to;
+				}
+			}
+		}
+
+		if (lastNodeUpdated == -1) {
+			return cycle;
+		} else {
+			for (int i = 0; i < n - 1; i++) {
+				lastNodeUpdated = parent[lastNodeUpdated];
+			}
+			do {
+				cycle.add(lastNodeUpdated);
+				lastNodeUpdated = parent[lastNodeUpdated];
+			} while (lastNodeUpdated != cycle.get(0));
+			cycle.add(lastNodeUpdated);
+			Collections.reverse(cycle);
+			return cycle;
+		}
+	}
+
+	// CodeSnip{Kattio}
+}
+```
+</JavaSection>
+<PySection>
+```py
+INF = 10**18  # float('inf') will result in WA for some test cases
+
+
+def bellman_ford(source: int):
+	dist[source] = 0
+	last_node_update = 0
+	for i in range(1, n + 1):
+		last_node_update = -1
+		for u, v, w in graph:
+			if dist[u] + w < dist[v]:
+				dist[v] = dist[u] + w
+				parent[v] = u
+				last_node_update = v
+
+	if last_node_update == -1:
+		print("NO")
+		exit()
+	else:
+		print("YES")
+		cycle = []
+		for i in range(1, n - 1):
+			last_node_update = parent[last_node_update]
+
+		x = last_node_update
+		while True:
+			cycle.append(x)
+			if x == last_node_update and len(cycle) > 1:
+				break
+			x = parent[x]
+
+		cycle.reverse()
+		print(*cycle)
+
+
+n, m = map(int, input().split())
+
+graph = []
+parent = [0] * (n + 1)
+dist = [INF] * (n + 1)
+for _ in range(m):
+	u, v, w = map(int, input().split())
+	graph.append((u, v, w))
+
+bellman_ford(1)
+```
+</PySection>
+</LanguageSection>
