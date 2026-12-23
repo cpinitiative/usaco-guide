@@ -126,7 +126,7 @@ we need to utilize **comparators**, which will be covered below.
 <PySection>
 
 There's multiple ways we can do this.
-In Python, we can use a list of lists:
+In Python, we can use a list of tuples:
 
 ```py
 edge_num = 4
@@ -141,7 +141,7 @@ for e in edges:
 	print(f"({e[1]}, {e[2]}): {e[0]}")
 ```
 
-Another option would be a `Tuple[int, Tuple[int]]`,
+Another option would be a `Tuple[int, Tuple[int, int]]`,
 but that would make indexing more convoluted.
 
 </PySection>
@@ -272,9 +272,9 @@ but we often find ourselves having to define our own.
 
 ### Implementing `Comparable<T>`
 
-To make a class `T` sortable, we have to make it extend `Comparable<T>`.
+To make a class `T` sortable, we have to make it implement `Comparable<T>`.
 After that, we also have to implement the `compareTo` method
-which takes an instance of another class and returns a number
+which takes another instance of the class and returns a number
 according to the rules described above.
 
 When using Comparable, we can call `Arrays.sort(arr)` or
@@ -468,8 +468,8 @@ If overloading `operator<` yourself, you can replace all occurrences of `x.w < y
 
 <JavaSection>
 
-We can replace all occurrences of `Integer.compare(x, y)` with
-`-Integer.compare(x, y)` in our Java code.
+We can replace all occurrences of `x.width - y.width` with
+`y.width - x.width` in our Java code.
 
 </JavaSection>
 

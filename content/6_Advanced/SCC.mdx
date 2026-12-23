@@ -273,7 +273,7 @@ print(*comp_id)
 
 ### Explanation
 
-In Tarjan's algorithm, a single depth-first search (DFS) is performed on the original graph to determine the discovery times and the lowest reachable nodes (`low` values) for each vertex; that is, the node that is discovered first in a cycle acts as the anchor. As each vertex is visited for the first time, it is pushed onto a stack. An important stack invariant maintained during this process is that each vertex in the stack has a path to the following vertex in the stack. In this single phase, nodes are processed and kept on the stack as long as they are part of the current active search path. This stack will be used to extract the components.
+In Tarjan's algorithm, a single depth-first search (DFS) is performed on the original graph to determine the discovery times and the lowest reachable nodes (`low` values) for each vertex; that is, the node that is discovered first in a cycle acts as the anchor. As each vertex is visited for the first time, it is pushed onto a stack. An important stack invariant maintained during this process is that each vertex in the stack has a path to the following vertex in the stack. In this single phase, nodes are processed and kept on the stack until their whole SCC has been found. This stack will be used to extract the components.
 
 During this DFS, the algorithm explores all outgoing edges from the current vertex, updating its `low` value to track the lowest discovery time reachable specifically among nodes that are still active on the stack. The DFS processes nodes according to the edges defined by the original graph. By tracking discovery times and following this specific order, the DFS run can identify all vertices of one SCC before extracting them and moving on to the next.
 
@@ -437,8 +437,8 @@ this module.
 
 ## Implementation
 
-We use Tarjan's algorithm as it already provides us with a topological order to
-process the nodes in. However, it is also possible to use Kosaraju's algorithm.
+We use Kosaraju's algorithm as it already provides us with a topological order to
+process the nodes in. However, it is also possible to use Tarjan's algorithm.
 
 **Time Complexity:** $\mathcal{O}(N+M)$
 
@@ -455,7 +455,7 @@ using std::endl;
 using std::vector;
 
 // BeginCodeSnip{SCC Solver}
-class TarjanSolver {
+class KosarajuSolver {
   private:
 	vector<vector<int>> rev_adj;
 	vector<int> post;
@@ -483,7 +483,7 @@ class TarjanSolver {
 
   public:
 	const vector<vector<int>> &adj;
-	TarjanSolver(const vector<vector<int>> &adj)
+	KosarajuSolver(const vector<vector<int>> &adj)
 	    : adj(adj), rev_adj(adj.size()), post(adj.size()), comp(adj.size()),
 	      visited(adj.size()) {
 		vector<int> nodes(adj.size());
@@ -534,7 +534,7 @@ vector<int> solve_sat(const vector<Clause> &clauses, int var_num) {
 		adj[2 * c.var2 + !c.neg2].push_back(2 * c.var1 + c.neg1);
 	}
 
-	TarjanSolver scc(adj);
+	KosarajuSolver scc(adj);
 	// a list of all the components in the graph
 	vector<vector<int>> comps(scc.comp_num());
 	for (int i = 0; i < 2 * var_num; i += 2) {

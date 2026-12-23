@@ -12,7 +12,7 @@ author: Aadit Ambadkar
 **Time Complexity:** $\mathcal{O}(n \log n)$
 
 First observe that if any number is present on more than 2 dominoes or if a domino has the same number repeated twice, as then,
-it is impossible to create the 2 sets. This is because both cases would result in one group having two numbers (we can't fit 3 items in 2 groups without
+it is impossible to create the 2 sets. This is because both cases would result in one group having the same number twice (we can't fit 3 items in 2 groups without
 that happening).
 
 We can turn this problem into
@@ -29,8 +29,8 @@ the only if clause above, all that remains is to prove the if clause.
 
 Suppose the graph is bipartite. Divide the graph into two sets according to the bipartite split of the graph. We wish to prove
 that no numbers are repeated twice in either of these sets. However, since an edge exists between any two dominoes which share
-a number, it is impossible for two dominoes which share a number to be in the same set (if it were possible, we would have a
-cycle of length 1, which is odd, contradicting the fact that the graph is bipartite). So, given a bipartite split of the graph,
+a number, it is impossible for two dominoes which share a number to be in the same set (if it were possible, we would have an
+edge with both endpoints in the same set, contradicting the fact that this is a bipartite split). So, given a bipartite split of the graph,
 we can easliy construct our 2 desired sets.
 
 The implementation of this is relatively straight forward; Simply check if the graph is bipartite or not, and output accordingly.
