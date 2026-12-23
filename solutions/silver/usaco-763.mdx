@@ -22,6 +22,14 @@ To check this, we verify whether the current cow was originally on the display, 
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+This program starts with only $N$ cows at $G$, but the statement promises other
+cows that always stay there. For example, for `1 10` and the single measurement
+`1 1 +5` it prints 0 instead of 1.
+
+</Warning>
+
 ```cpp
 #include <algorithm>
 #include <fstream>
@@ -53,8 +61,7 @@ int main() {
 	std::sort(log.begin(), log.end(),
 	          [](const Log &l1, const Log &l2) { return l1.day < l2.day; });
 
-	// n + 1 because there are always other cows that stay at g
-	std::map<int, int> milk_prod{{g, n + 1}};
+	std::map<int, int> milk_prod{{g, n}};
 
 	int change_amt = 0;
 	for (Log l : log) {
@@ -95,6 +102,14 @@ int main() {
 </CPPSection>
 <JavaSection>
 
+<Warning>
+
+This program starts with only $N$ cows at $G$, but the statement promises other
+cows that always stay there. For example, for `1 10` and the single measurement
+`1 1 +5` it prints 0 instead of 1.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -126,8 +141,7 @@ public class Measurement {
 
 		// contains the frequency table of milk production in ascending order
 		TreeMap<Integer, Integer> milkProd = new TreeMap<>();
-		// n + 1 because there are always other cows that stay at g
-		milkProd.put(g, n + 1);
+		milkProd.put(g, n);
 
 		int changeAmt = 0;
 		for (Log l : log) {
@@ -234,6 +248,14 @@ An alternative method to keep track of the maximum milk production is to use a p
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+This program starts with only $N$ cows at $G$, but the statement promises other
+cows that always stay there. For example, for `1 10` and the single measurement
+`1 1 +5` it prints 0 instead of 1.
+
+</Warning>
+
 ```cpp
 #include <algorithm>
 #include <cassert>
@@ -266,8 +288,7 @@ int main() {
 	std::sort(log.begin(), log.end(),
 	          [](const Log &l1, const Log &l2) { return l1.day < l2.day; });
 
-	// n + 1 because there are always other cows that stay at g
-	std::unordered_map<int, int> milk_prod{{g, n + 1}};
+	std::unordered_map<int, int> milk_prod{{g, n}};
 	std::priority_queue<int> possible_maxes;
 	possible_maxes.push(g);
 	auto query_max = [&]() -> int {
