@@ -1,5 +1,19 @@
 Miscellaneous Python scripts
 
+## check_internal_links.py
+
+Checks that every link from `content/` and `solutions/` into the guide itself --
+`/gold/dsu`, `/CPH.pdf`, `https://usaco.guide/...`, and `#anchors` on module and
+solution pages -- ends at a page once `src/redirects.txt` is applied, and that
+every redirect does too. It works from the source, so it needs no build and
+takes under a second; pre-commit and the Internal Links workflow run it.
+
+```sh
+python py/check_internal_links.py
+```
+
+The script's docstring says how each address is resolved and what is left out.
+
 ## check_links.py
 
 Finds links under `content/` and `solutions/` whose targets have died -- a
