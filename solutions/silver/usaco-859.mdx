@@ -16,6 +16,14 @@ Due to the low bounds on $N$, we can naively simulate the events. We'll sort by 
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`sort` is not stable, so it may reorder cows that arrive at the same time, and
+then the first of them to eat is not always the most senior one. This can happen
+when many cows arrive at the same time.
+
+</Warning>
+
 ```cpp
 #include <algorithm>
 #include <array>
@@ -42,8 +50,8 @@ int main() {
 	}
 
 	// sort by arrival time
-	stable_sort(cows.begin(), cows.end(),
-	            [](const Cow &a, const Cow &b) { return a[1] < b[1]; });
+	sort(cows.begin(), cows.end(),
+	     [](const Cow &a, const Cow &b) { return a[1] < b[1]; });
 
 	int time = 0;
 	int curr = 0;
