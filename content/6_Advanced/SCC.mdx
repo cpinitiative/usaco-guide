@@ -203,7 +203,7 @@ def dfs1(v: int):
 		if not vis[node]:
 			vis[node] = True
 		finished = True
-		for u in adj[node]:
+		for u in neighbors[node]:
 			if not vis[u]:
 				stack.append(u)
 				finished = False
@@ -240,6 +240,8 @@ for _ in range(m):
 	v -= 1
 	adj[u].append(v)
 	rev_adj[v].append(u)
+
+neighbors = [iter(a) for a in adj]  # remembers how far each list was scanned
 
 for i in range(n):
 	if not vis[i]:

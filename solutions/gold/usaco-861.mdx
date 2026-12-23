@@ -24,6 +24,8 @@ struct Pasture {
 	bool had_hay;
 
 	bool operator<(const Pasture &other) const {
+		// handle all states without hay first, then the cheapest one
+		if (had_hay != other.had_hay) { return had_hay; }
 		return cost > other.cost;  // For priority queue
 	}
 };
