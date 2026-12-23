@@ -7,13 +7,14 @@ author: Kai Wang, Stanley Zhong, Maggie Liu, Kevin Sheng
 
 ## Solution 1
 
-Say we use the discount coupon on the edge between cities A and B.
+Say we use the discount coupon on the flight from city A to city B.
 
-There are two cases: we can go from $1\rightarrow A\rightarrow B\rightarrow N$,
-or $1\rightarrow B\rightarrow A\rightarrow N$. We need to know the distance
+Since flights are one-way, our route must be
+$1\rightarrow A\rightarrow B\rightarrow N$. We need to know the distance
 between $1$ and $A$, and $N$ and $B$.
 
-We can use Dijkstra's to compute the distance from $1$ and $N$ to every vertex.
+We can use Dijkstra's to compute the distance from $1$ to every vertex and from
+every vertex to $N$.
 Then our answer is
 $\min\limits_{A\rightarrow B} \texttt{dist1}[A]+c(A,B)+\texttt{distN}[B]$, where
 $c(A,B)$ is the cost to travel from city $A$ to city $B$ after applying the
@@ -23,10 +24,18 @@ $N$.
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(N \log M)$
+**Time Complexity:** $\mathcal{O}(M \log N)$
 
 <LanguageSection>
 <JavaSection>
+
+<Warning>
+
+Cities that the search never reaches keep distance 0 instead of infinity. With
+the flights 1 → 3 (cost 10) and 2 → 3 (cost 2), city 2 can't be reached, but
+the program prints 1 instead of 5.
+
+</Warning>
 
 ```java
 import java.io.*;
@@ -92,7 +101,7 @@ public class FlightDiscount {
 		System.out.println(minCost);
 	}
 
-	public static long[] minDist(int start, ArrayList<ArrayList<Flight>> neighbors) {
+	public static long[] minDist(int start, List<List<Flight>> neighbors) {
 		long[] minDist = new long[neighbors.size()];
 		boolean[] visited = new boolean[neighbors.size()];
 		PriorityQueue<Pos> frontier = new PriorityQueue<>();
@@ -129,7 +138,7 @@ using std::vector;
 /**
  * given a start point, and an adjacency list with costs,
  * this function gives an array with the minimum distances
- * from all the other nodes to the start node
+ * from the start node to all the other nodes
  * (the value is INT64_MAX if unreachable)
  */
 vector<long long> min_costs(int from, const vector<vector<pair<int, int>>> &neighbors) {
@@ -197,7 +206,7 @@ the shortest distance after using the discount.
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(N \log M)$
+**Time Complexity:** $\mathcal{O}(M \log N)$
 
 <LanguageSection>
 

@@ -38,7 +38,7 @@ Further, the cost function must satisfy the following conditions for all $a\leq 
 1. $\texttt{cost}[b][c] \leq \texttt{cost}[a][d]$
 2. $\texttt{cost}[a][c] + \texttt{cost}[b][d] \leq \texttt{cost}[a][d] + \texttt{cost}[b][c]$ (the quadrangle inequality)
 
-Define $\texttt{opt}[i][j]$ be the index for which $\texttt{dp}[i][k] + \texttt{dp}[k+1][j]$ takes on its minimum value, or equivalently,
+Define $\texttt{opt}[i][j]$ to be the index for which $\texttt{dp}[i][k] + \texttt{dp}[k+1][j]$ takes on its minimum value, or equivalently,
 $$
 \texttt{opt}[i][j] = \argmin_{i\leq k<j}(dp[i][k] + dp[k+1][j]).
 $$
@@ -65,7 +65,7 @@ The structure of the code is identical to that of [Range DP](/gold/dp-ranges), w
 	<Resource source="CF" title="zscoder - Nontrivial DP Techniques" url="47764">
 		Miscellaneous techniques
 	</Resource>
-	<Resource source="CF" title="humbertoyusta - Dp with connected components, a simple way to understand it" url="47764">
+	<Resource source="CF" title="humbertoyusta - Dp with connected components, a simple way to understand it" url="92602">
 	</Resource>
 </Resources>
 
@@ -81,15 +81,15 @@ Connected component DP involves the state $\texttt{dp}[i][j]$ as some quantity w
 1. Add it onto the end of an existing component. Number of components remains same. $\texttt{dp}[i][j] \gets \texttt{dp}[i-1][j]$
 1. Add it in between two components to merge them. Number of components decreases. $\texttt{dp}[i][j] \gets \texttt{dp}[i-1][j+1]$
 
-The quantity for a complete array is $\texttt{dp}[n][1]$, or the quantity after arranging of all $n$ elements into $1$ component.
+The quantity for a complete array is $\texttt{dp}[n][1]$, or the quantity after arranging all $n$ elements into $1$ component.
 
 ### Solution - Counting Permutations II
 
 **Time Complexity:** $\mathcal{O}(n^2)$
 
-This problem requires us to store additional information. Define $\texttt{dp}[i][j][k]$ as the number of valid configurations of the numbers from $1$ to $i$ into $j$ connected components, where value $i$ has $k$ borders where a border is a side lacking a neighbor. For instance, the collection $\{[1,6],[2,3,5],[7],[4,8,9]\}$ would be counted in the state $\texttt{dp}[9][4][1]$.
+This problem requires us to store additional information. Define $\texttt{dp}[i][j][k]$ as the number of valid configurations of the numbers from $1$ to $i$ into $j$ connected components, where value $i$ has $k$ borders where a border is a side lacking a neighbor. For instance, the collection $\{[1,6],[2,5,3],[7],[8,4,9]\}$ would be counted in the state $\texttt{dp}[9][4][1]$.
 
-1. If $i$ has no borders, then $i$ must point two existing connected components.
+1. If $i$ has no borders, then $i$ must join two existing connected components.
 2. If $i$ has one border, then $i$ must be appended on to an existing connected component.
 3. If $i$ has two borders, it must be inserted as its own connected component.
 

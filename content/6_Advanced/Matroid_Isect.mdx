@@ -113,7 +113,7 @@ a call to `precomp()` to potentially speed up the batch of $\mathcal O(N)$
 defined as an empty function.
 
 This builds the graph with $\mathcal O(R)$ calls to `clear()` and `precomp()`,
-$\mathcal O(R^2)$ calls to `add(x)`, and $\mathcal O(RN)$ calls to `add(x)`.
+$\mathcal O(R^2)$ calls to `add(x)`, and $\mathcal O(RN)$ calls to `check(x)`.
 Observe that we sidestepped the need to efficiently remove arbitrary elements
 from $S$, which would have been a big problem for matroids like the graphic matroid.
 
@@ -215,6 +215,14 @@ but this is still well within the time limit.
 
 <LanguageSection>
 <CPPSection>
+
+<Warning>
+
+All sizes in the DSU start at 0, so `sz[x] < sz[y]` is never true and union by
+size never happens. With path compression alone, `find` takes
+$\mathcal O(\log n)$ amortized time instead of $\mathcal O(\alpha(n))$.
+
+</Warning>
 
 ```cpp
 #include <bits/stdc++.h>
@@ -427,7 +435,7 @@ that should be checked.
 - [Ambiguous Forest](https://onlinejudge.org/index.php?option=com_onlinejudge&Itemid=8&page=show_problem&problem=3080)
   - Max Size Graphic + Graphic
 - [Rainbow Graph](https://open.kattis.com/problems/rainbowgraph)
-  - Min Weight Graphic + Colorful
+  - Max Weight Graphic Dual + Graphic Dual (for the removed edges)
   - [NAIPC 2018 Sols](http://serjudging.vanb.org/?p=1165)
   - [Arup Guha Sol](http://www.cs.ucf.edu/~dmarino/progcontests/mysols/northamerica/2018/g.java)
 - [TST](https://dmoj.ca/problem/dmopc19c3p6)

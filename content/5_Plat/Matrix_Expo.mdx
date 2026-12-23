@@ -54,7 +54,7 @@ $$
 We can also write them using the following matrix recurrence:
 
 $$
-A = \begin{bmatrix}1&1\\1&0\end{bmatrix}^n=\begin{bmatrix}F_{n+1} & F_n \\ F_n & F_{n-1}\end{bmatrix}
+A^n = \begin{bmatrix}1&1\\1&0\end{bmatrix}^n=\begin{bmatrix}F_{n+1} & F_n \\ F_n & F_{n-1}\end{bmatrix}
 $$
 
 ### Proof by Induction
@@ -150,7 +150,7 @@ def power(matrix: List[List[int]], n: int) -> List[List[int]]:
 		return [[1, 0], [0, 1]]
 	if n == 1:
 		return matrix
-	half = power(matrix, n // 2, MOD)
+	half = power(matrix, n // 2)
 	square = mul(half, half, MOD)
 	if n % 2 == 0:
 		return square
@@ -174,7 +174,7 @@ else:
 
 <FocusProblem problem="sample2" />
 
-We can generalize the technique above to calculate values in any linear recurrence. The tricky part is finding the correct matrix for the problem. Let's see how we can find this matrix $M$. We know that following equation must hold:
+We can generalize the technique above to calculate values in any linear recurrence. The tricky part is finding the correct matrix for the problem. Let's see how we can find this matrix $M$. We know that the following equation must hold:
 
 $$
 	\begin{bmatrix}
@@ -190,7 +190,7 @@ $$
 	\end{bmatrix}
 $$
 
-Here, we use the values of $a_1, \dots, a_n$ to find $a_{k+1}$. We can also discard $a_1$ since it won't be used to calculate $a_{k+2}$. If we think about the matrix multiplication, we notice that there is a diagonal of $1$s shifted to the right by $1$ since $a_i \rarr a_{i + 1}$ for $i < k$. So now we have (using $k = 5$ as an example):
+Here, we use the values of $a_1, \dots, a_k$ to find $a_{k+1}$. We can also discard $a_1$ since it won't be used to calculate $a_{k+2}$. If we think about the matrix multiplication, we notice that there is a diagonal of $1$s shifted to the right by $1$ since $a_i \rarr a_{i + 1}$ for $i < k$. So now we have (using $k = 5$ as an example):
 
 $$
 M =	\begin{bmatrix}

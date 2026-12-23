@@ -223,7 +223,7 @@ public class TrafficLights {
 ## Implementation 2
 
 The above solution uses a sorted set. While this does make it easier to implement, it also
-adds an extra $\log n$ factor to the time complexity. To remove this, we can use a
+adds an extra $\log n$ factor to each removal. To avoid this, we can use a
 [doubly linked list](https://en.wikipedia.org/wiki/Doubly_linked_list) instead.
 
 <LanguageSection>
@@ -274,7 +274,7 @@ int main() {
 	}
 	gaps.back() = max_gap;
 
-	// Remove the streetlights in reverse order like as we did in the above
+	// Remove the streetlights in reverse order as we did in the above
 	// solution.
 	for (int l = light_num - 1; l > 0; l--) {
 		Light to_del = light_ll[new_pos[l] + 1];

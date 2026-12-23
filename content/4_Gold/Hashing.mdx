@@ -146,7 +146,7 @@ polynomial will always be $B^{b - a}$.
 <Info title="Collision Probability">
 
 In general, when using polynomial hashing modulo a prime modulus $M$,
-the probability of two distinct strings having equal hashing over all possible choices
+the probability of two distinct strings having equal hashes over all possible choices
 of the base $B$ can be up to $\frac{n}{M}$, where $n$ is the length of the longer
 of the two strings. See rng-58's blog post about hashing (linked above)
 for how to derive this probability using the Schwarz-Zippel lemma.
@@ -168,9 +168,6 @@ $m$ and $n$ are on the order of $10^5$, $M=10^9+7$ is nowhere close to
 large enough to avoid collisions. Use a larger prime modulus such as $2^{61}-1$
 (and do multiplications using 128-bit integers).
 
-</Warning>
-
-<Warning>
 
 In contests with open hacking (in particular, Codeforces educational rounds),
 make sure to choose the base of your polynomial hash randomly, as mentioned
@@ -269,7 +266,7 @@ class HashedString {
 
   public:
 	HashedString(const string &s) : p_hash(s.size() + 1) {
-		while (pow.size() < s.size()) { pow.push_back(mod_mul(pow.back(), B)); }
+		while (pow.size() <= s.size()) { pow.push_back(mod_mul(pow.back(), B)); }
 		p_hash[0] = 0;
 		for (int i = 0; i < s.size(); i++) {
 			p_hash[i + 1] = (mul(p_hash[i], B) + s[i]) % M;
@@ -414,7 +411,7 @@ hash function slightly.
 
 In particular, instead of computing the **polynomial** hash of the substrings,
 compute the product $(B + s_1)(B + s_2) \dots (B + s_k) \bmod M$ as the hash
-(again, using two modulos). This hash is nice because the relative order of the
+(again, using $M=2^{61}-1$). This hash is nice because the relative order of the
 letters doesn't matter, as multiplication is commutative. Furthermore,
 as any two strings with different frequency tables map to different polynomials
 in $B$, they hash to the same value with probability at most $\frac{|N|}{M}$
@@ -447,7 +444,7 @@ class HashedString {
 	static ll mod_mul(ll a, ll b) { return mul(a, b) % M; }
 
   private:
-	// pow[i] contains P^i % M
+	// pow[i] contains B^i % M
 	static vector<ll> pow;
 
 	// p_hash[i] is the hash of the first i characters of the given string
@@ -455,7 +452,7 @@ class HashedString {
 
   public:
 	HashedString(const string &s) : p_hash(s.size() + 1) {
-		while (pow.size() < s.size()) { pow.push_back(mod_mul(pow.back(), B)); }
+		while (pow.size() <= s.size()) { pow.push_back(mod_mul(pow.back(), B)); }
 		p_hash[0] = 0;
 		for (int i = 0; i < s.size(); i++) {
 			p_hash[i + 1] = (mul(p_hash[i], B) + s[i]) % M;
@@ -639,7 +636,7 @@ For each distinct numerical value in the arrays, we generate a random positive 6
 With this map, we can build the prefix XOR hashes for $a$ and $b$.
 
 An issue we have to deal with is duplicate elements, as XORing an element with
-itself will result in a value of $0$ and will be equivalent it never having
+itself will result in a value of $0$ and will be equivalent to it never having
 existed in the first place.
 To fix this, we use a set to detect duplicate subsequent values and only XOR
 an element with the prefix hash if it's new.

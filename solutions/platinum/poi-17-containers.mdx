@@ -24,18 +24,18 @@ crane takes $\mathcal O(N / d_i)$ time.
 
 ## Naive solution 2 - fast update; slow query
 
-Let $dp[x][y]$ denote the prefix sum of the number of cranes with $d_i = y$ and
-$x \equiv a_i \pmod{y}$. When we process a crane, we change exactly two values
-in the DP array. The answer for position $p$ is simply
+Let $dp[x][y]$ denote the difference array (in steps of $y$) of the number of
+cranes with $d_i = y$ that put a container on position $x$. When we process a
+crane, we change exactly two values in the DP array. The answer for position $p$ is simply
 
 $$
-\sum_{y = 0}^{\max(d_i)} \sum_{x \leq p \land x \equiv p \pmod{y}}dp[x][y].
+\sum_{y = 1}^{\max(d_i)} \sum_{x \leq p \land x \equiv p \pmod{y}}dp[x][y].
 $$
 
-Processing all of the cranes now only takes only $\mathcal O(K)$ time, but
+Processing all of the cranes now only takes $\mathcal O(K)$ time, but
 querying the final answer can potentially take $\mathcal O(NK)$ time.
 
-This solution would work well if **all $d_i$ were small**, as we querying the
+This solution would work well if **all $d_i$ were small**, as querying the
 solution takes $\mathcal O(N \cdot \max(d_i))$ time.
 
 ## Model solution - fast(ish) update; fast(ish) query

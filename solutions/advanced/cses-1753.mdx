@@ -5,12 +5,12 @@ title: String Matching
 author: Dustin Miao
 ---
 
-## Solution - Knuth-Morris-Prat Algorithm
+## Solution - Knuth-Morris-Pratt Algorithm
 
 Define an array $\pi_S$ on some string $S$ such that $\pi_S[i]$ stores the length of the longest nontrivial prefix of the entire string that is equivalent to a suffix ending at position $i$. Formally,
 
 $$
-\pi_S[i] = \max\{k \: | \: 1 \leq k < i \text{ and } S[0:k - 1] \equiv S[i - (k - 1): i]\}
+\pi_S[i] = \max\{k \: | \: 1 \leq k \leq i \text{ and } S[0:k - 1] \equiv S[i - (k - 1): i]\}
 $$
 
 If we are searching for string $P$ inside of string $T$, create a new string $S = P + \# + T$, where $\#$ is any arbitrary character that does not occur in either string. Then, create an array $\pi_S$ using the [KMP](https://cp-algorithms.com/string/prefix-function.html) algorithm. The answer is simply the number of indices inside of $\pi_S$ that is equal to $|P|$ (the length of $P$).
@@ -145,7 +145,7 @@ int main() {
 
 ## Solution - Rabin-Karp Algorithm
 
-Precompute the [rolling hash](/gold/string-hashing?lang=cpp) of both $P$ and $T$. Each substring of length $|P|$ can be compared for equality in $\mathcal{O}(1)$ time. Since there is a relatively small number of comparisons, using a single set of hash values is fine (although it doesn't hurt to add more!). Using hash base $9973$ and modulo $10^9 + 7$ suffices (see the string hashing module for more details on this choice).
+Precompute the [rolling hash](/gold/hashing?lang=cpp) of both $P$ and $T$. Each substring of length $|P|$ can be compared for equality in $\mathcal{O}(1)$ time. Since there is a relatively small number of comparisons, using a single set of hash values is fine (although it doesn't hurt to add more!). Using hash base $9973$ and modulo $10^9 + 7$ suffices (see the string hashing module for more details on this choice).
 
 <LanguageSection>
 

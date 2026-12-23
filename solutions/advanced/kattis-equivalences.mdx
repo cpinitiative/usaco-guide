@@ -16,7 +16,7 @@ In graph terms, the graph must be **strongly connected**.
 ---
 
 ### Compressing SCCs
-We can compress each SCC into a single node using ***Tarjan's Algorithm***.
+We can compress each SCC into a single node using ***Kosaraju's Algorithm***.
 Now let there be `k` SCCs.
     - If `k = 1` graph is already strongly connected. Answer is `0`.
     - Else, we have to add edges between these components
@@ -61,8 +61,8 @@ using namespace std;
 #define int long long
 #define pb push_back
 
-// BeginCodeSnip{Tarjan Solver template}
-class TarjanSolver {
+// BeginCodeSnip{Kosaraju Solver template}
+class KosarajuSolver {
   private:
 	vector<vector<int>> rev_adj;
 	vector<int> post, comp;
@@ -86,7 +86,7 @@ class TarjanSolver {
   public:
 	const vector<vector<int>> &adj;
 
-	TarjanSolver(const vector<vector<int>> &adj)
+	KosarajuSolver(const vector<vector<int>> &adj)
 	    : adj(adj), rev_adj(adj.size()), post(adj.size()), comp(adj.size()),
 	      visited(adj.size()) {
 
@@ -126,7 +126,7 @@ void solve() {
 		g[--u].pb(--v);
 	}
 
-	TarjanSolver scc(g);
+	KosarajuSolver scc(g);
 	int k = scc.comp_num();
 
 	if (k == 1) {

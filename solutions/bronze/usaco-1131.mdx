@@ -9,10 +9,18 @@ author: Juheon Rhee, Aarav Sethi
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(N)$
+**Time Complexity:** $\mathcal{O}(N \log N)$
 
 <LanguageSection>
 <PySection>
+
+<Warning>
+
+`cur_h is not n` compares object identity, not value. For $N$ above 256 the
+loop also runs when the h-index is already $N$: with $N = 300$, $L = 1$ and 300
+citations on every paper, it reads past the end of the list and crashes.
+
+</Warning>
 
 ```py
 n, l = map(int, input().split())

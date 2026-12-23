@@ -7,7 +7,7 @@ author: Benjamin Qi
 
 [Official Analysis (Offline)](http://www.usaco.org/current/data/sol_milkvisits_gold_dec19.html)
 
-To solve this problem _online_, we need efficiently find the closest ancestor of
+To solve this problem _online_, we need to efficiently find the closest ancestor of
 a farm $x$ with a certain milk type. Here are several ways to do this.
 
 ## Method 1
@@ -166,6 +166,15 @@ In the solution below, I refer to milk types as "colors."
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`closest_ancestor` stops as soon as `x` becomes 0 without checking farm 1 (the
+root), so a walk that starts at farm 1 or reaches it over a light edge misses
+its milk type. For example, with two farms of types 1 and 2 and the query `1 1
+1`, it prints 0 instead of 1.
+
+</Warning>
+
 ```cpp
 #include <algorithm>
 #include <iostream>
@@ -174,8 +183,8 @@ In the solution below, I refer to milk types as "colors."
 #include <vector>
 
 /**
- * Description: Heavy-Light Decomposition, add val to verts
- * and query sum in path/subtree.
+ * Description: Heavy-Light Decomposition, find the closest ancestor
+ * with a given color.
  * Time: any tree path is split into $\mathcal{O}(\log N)$ parts
  * Source: http://codeforces.com/blog/entry/22072,
  * https://codeforces.com/blog/entry/53170 Verification: *
