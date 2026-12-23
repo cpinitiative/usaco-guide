@@ -35,7 +35,7 @@ struct Query {
 template <class T> class LazySegtree {
   private:
 	const int sz;
-	vector<T> tree;      // tree[i] = sum of this node's range
+	vector<T> tree;      // tree[i] = max of this node's range
 	vector<Query> lazy;  // lazy[i] = lazy update for the range
 
 	/** @return result of joining two tree nodes together */
@@ -114,13 +114,13 @@ template <class T> class LazySegtree {
 		range_update(1, 0, sz - 1, ql, qr, x);
 	}
 
-	/** sum of array values on [ql, qr] */
+	/** max of array values on [ql, qr] */
 	T range_max(int ql, int qr) { return range_max(1, 0, sz - 1, ql, qr); }
 };
 // EndCodeSnip
 
 // BeginCodeSnip{HLD}
-/* https://usaco.guide/plat/hld?lang=cpp#implementations */
+/* https://usaco.guide/plat/hld?lang=cpp#implementation */
 template <class T, bool VALS_IN_EDGES> class HLD {
   private:
 	int N, R, tim = 0;  // n, root node, time

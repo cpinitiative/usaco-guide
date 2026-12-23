@@ -38,7 +38,7 @@ this package in $\mathcal{O}(BN^3 / 64)$ time.
 ## Observation 2
 
 If there are 2 subsets of candies $A$ and $B$, the new package can't have
-$\sum_{i \in A} i - \sum_{i \in B} i$ candies, since the number of packages
+$\sum_{i \in A} i - \sum_{i \in B} i$ candies, since the number of orders
 Kristian can fulfill won't double in that case. Note that $B$ can be the empty
 set.
 
@@ -49,7 +49,7 @@ subsets of candies $A$ and $B$.
 To find this number, we can do knapsack DP again, but this time using both
 `a[i]` and `-a[i]` instead of just `a[i]`.
 
-This knapsack DP runs in $\mathcal{O}(BN^3 / 64)$ as well, which is fast enough
+This knapsack DP runs in $\mathcal{O}(BN^2 / 64)$, which is fast enough
 for 100 points.
 
 ## Implementation
@@ -90,7 +90,7 @@ int main() {
 	}
 
 	cout << a[best.second] << ' ';
-	for (int i = 1; i < 70000; i++)
+	for (int i = 1; i < 700000; i++)
 		if (!dp[700000 + i]) return cout << i, 0;
 	return 0;
 }

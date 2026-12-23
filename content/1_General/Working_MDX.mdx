@@ -10,7 +10,7 @@ prerequisites:
 ---
 
 We're using [MDX](https://mdxjs.com/), a superset of Markdown, using the
-[XDM compiler](https://github.com/wooorm/xdm). HTML and React components are
+[`@mdx-js/mdx`](https://mdxjs.com/packages/mdx/) compiler. HTML and React components are
 supported, so it is possible to add interactivity / custom components to each
 module.
 
@@ -84,8 +84,8 @@ Markdown. Keep this in mind when formatting your module.
 
 ## MDX and Custom Components
 
-<Optional title="XDM and MDX">
-We use the [XDM compiler](https://github.com/wooorm/xdm), which has a few differences from MDX v1:
+<Optional title="Differences from MDX v1">
+We use the [`@mdx-js/mdx`](https://mdxjs.com/packages/mdx/) compiler, which has a few differences from MDX v1:
 
 - Markdown interleaved in JSX is fully supported; ie. this works as expected:
   `<Info>some **markdown**</Info>`
@@ -98,7 +98,7 @@ We use the [XDM compiler](https://github.com/wooorm/xdm), which has a few differ
 Note that JSX comments (`{/* ... */}`) don't work well with Prettier, so use
 [HTML comments](https://www.w3schools.com/html/html_comments.asp) instead.
 Internally we map HTML comments to JSX comments before passing the markdown to
-XDM. Don't worry if you don't understand all of this yet.
+the MDX compiler. Don't worry if you don't understand all of this yet.
 
 </Optional>
 
@@ -289,7 +289,7 @@ export type ProblemMetadata = Omit<ProblemInfo, 'solution'> & {
         url: string;
       }
     | {
-        // Competitive Programming Handbook
+        // Competitive Programmer's Handbook
         // Ex: 5.3 or something
         kind: 'CPH';
         section: string;
@@ -387,7 +387,7 @@ Special functionality based on source:
 - If the source is a book, it'll automatically set the URL to point to the book.
   - Supported books:
     - `GCP` (Guide to Competitive Programming)
-    - `CPH` (Competitive Programming Handbook)
+    - `CPH` (Competitive Programmer's Handbook)
     - `PAPS` (Principles of Algorithmic Problem Solving)
 	- `PAPS1` (Principles of Algorithmic Problem Solving)
     - `CP2` (Competitive Programming 2)
@@ -458,7 +458,9 @@ to use them can be found below:
 // BeginCodeSnip{Optional Code Snippet Title}
 // Code snippet goes here
 // You can indent the entire BeginCodeSnip block (including the BeginCodeSnip
-// line) and it will function as expected EndCodeSnip After
+// line) and it will function as expected
+// EndCodeSnip
+// After
 ```
 
 **Without title:**

@@ -6,7 +6,7 @@ author: Benjamin Qi
 ---
 
 Process portals and queries in reverse order of time. Maintain a priority queue
-at each vertex. Whenever we see a portal, add to each of the portals along its
+at each vertex. Whenever we see a portal, add to each of the priority queues along its
 centroid path.
 
 **Time Complexity:** $\mathcal{O}((N+Q)\log N+M\log^2N)$
@@ -113,7 +113,7 @@ tcTU > T fstTrue(T lo, T hi, U f) {
 tcTU > T lstTrue(T lo, T hi, U f) {
 	lo--;
 	assert(lo <= hi);  // assuming f is decreasing
-	while (lo < hi) {  // find first index such that f is true
+	while (lo < hi) {  // find last index such that f is true
 		T mid = lo + (hi - lo + 1) / 2;
 		f(mid) ? lo = mid : hi = mid - 1;
 	}

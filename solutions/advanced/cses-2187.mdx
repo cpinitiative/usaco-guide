@@ -56,6 +56,7 @@ void inverses(long long p) {
 }
 
 long long choose(long long n, long long r, long long p) {
+	if (r < 0 || r > n) { return 0; }
 	return fac[n] * inv[r] % p * inv[n - r] % p;
 }
 // EndCodeSnip
@@ -96,12 +97,12 @@ int main() {
 	factorial(MOD);
 	inverses(MOD);
 
-	// Count the # of remaining open brackets in the suffix
+	// Count the # of remaining closed brackets in the suffix
 	int remaining_closed = (n + open - closed) / 2;
 
 	long long total_combs = choose(n, remaining_closed, MOD);
 	long long bad_combs = choose(n, remaining_closed + 1, MOD);
-	// Subtract from the total # of valid string the # of invalid strings
+	// Subtract from the total # of strings the # of invalid strings
 	cout << (total_combs - bad_combs + MOD) % MOD << endl;
 }
 ```
@@ -178,12 +179,12 @@ n -= len(s)
 factorial()
 inverses()
 
-# Count the number of remaining open brackets in the suffix
+# Count the number of remaining closed brackets in the suffix
 remaining_closed = (n + open - closed) // 2
 total_combs = choose(n, remaining_closed)
 bad_combs = choose(n, remaining_closed + 1)
 
-# Subtract from the total # of valid string the # of invalid strings
+# Subtract from the total # of strings the # of invalid strings
 print((total_combs - bad_combs + MOD) % MOD)
 ```
 
