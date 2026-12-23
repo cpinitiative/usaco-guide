@@ -188,6 +188,14 @@ Note: The video solution might not be the same as other solutions. Code in C++.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+The counter is increased before it is compared, so each group is used for one
+pair too many. For example, with groups (1 cow, 8), (1 cow, 7) and (2 cows, 3)
+the program prints 14 instead of 11.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -212,11 +220,11 @@ int main() {
 		ans = max(ans, cows[curr_l].second + cows[curr_r].second);
 		count_l++, count_r++;
 
-		if (count_l >= cows[curr_l].first) {
+		if (count_l > cows[curr_l].first) {
 			curr_l++;
 			count_l = 0;
 		}
-		if (count_r >= cows[curr_r].first) {
+		if (count_r > cows[curr_r].first) {
 			curr_r--;
 			count_r = 0;
 		}
