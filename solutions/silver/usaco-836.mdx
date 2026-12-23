@@ -348,7 +348,7 @@ def dfs_two_color(start_comp, color1, color2, id_to_color, id_to_size, component
 				if neighbor_color == color1 or neighbor_color == color2:
 					stack.append(neighbor)
 
-	return total_size
+	return total_size, visited
 
 
 with open("multimoo.in", "r") as f:
@@ -403,7 +403,8 @@ for id1, id2 in edge_set:
 
 res2 = res1
 # compute two-color regions using component graph traversal
-processed_pairs = set()
+# for each pair of colors, the components that have been processed already
+processed = defaultdict(set)
 for comp_id, neighbors in component_adj.items():
 	for neighbor_id in neighbors:
 		color1 = id_to_color[comp_id]
@@ -414,14 +415,14 @@ for comp_id, neighbors in component_adj.items():
 			color1, color2 = color2, color1
 
 		color_pair = (color1, color2)
-		if color_pair in processed_pairs:
+		if comp_id in processed[color_pair]:
 			continue
-		processed_pairs.add(color_pair)
 
 		# traverse the two-color region starting from this component
-		region_size = dfs_two_color(
+		region_size, visited = dfs_two_color(
 			comp_id, color1, color2, id_to_color, id_to_size, component_adj
 		)
+		processed[color_pair] |= visited
 		res2 = max(res2, region_size)
 
 # write output
