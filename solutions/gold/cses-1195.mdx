@@ -24,10 +24,18 @@ $N$.
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(N \log M)$
+**Time Complexity:** $\mathcal{O}(M \log N)$
 
 <LanguageSection>
 <JavaSection>
+
+<Warning>
+
+Cities that the search never reaches keep distance 0 instead of infinity. With
+the flights 1 → 3 (cost 10) and 2 → 3 (cost 2), city 2 can't be reached, but
+the program prints 1 instead of 5.
+
+</Warning>
 
 ```java
 import java.io.*;
@@ -93,7 +101,7 @@ public class FlightDiscount {
 		System.out.println(minCost);
 	}
 
-	public static long[] minDist(int start, ArrayList<ArrayList<Flight>> neighbors) {
+	public static long[] minDist(int start, List<List<Flight>> neighbors) {
 		long[] minDist = new long[neighbors.size()];
 		boolean[] visited = new boolean[neighbors.size()];
 		PriorityQueue<Pos> frontier = new PriorityQueue<>();
@@ -130,7 +138,7 @@ using std::vector;
 /**
  * given a start point, and an adjacency list with costs,
  * this function gives an array with the minimum distances
- * from all the other nodes to the start node
+ * from the start node to all the other nodes
  * (the value is INT64_MAX if unreachable)
  */
 vector<long long> min_costs(int from, const vector<vector<pair<int, int>>> &neighbors) {
@@ -198,7 +206,7 @@ the shortest distance after using the discount.
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(N \log M)$
+**Time Complexity:** $\mathcal{O}(M \log N)$
 
 <LanguageSection>
 

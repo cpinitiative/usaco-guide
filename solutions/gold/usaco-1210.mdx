@@ -27,13 +27,13 @@ The probability that you get less than or equal to $E_{x-1}$ test cases is ${\su
 
 The probability that you get more than $E_{x-1}$ test cases is ${\sum_{i=\lfloor E_{x-1} \rfloor + 1}}^T p_i$. The expected value of getting more than $E_{x-1}$ test cases is the sum of $i$ from ${\lfloor E_{x-1} \rfloor + 1}$ to $T$ of the probability of getting $i$ test cases multiplied by $i$ or ${\sum_{\lfloor E_{x-1} \rfloor + 1}}^T p_i i$.
 
-In addition, these formulas for both cases can help us mathematically prove that you can merge Case 3 with either Case 1 or 2. The only difference between both cases is whether the $i = E_{x-1}$ will belong to the first or second summation. If we merge it with Case 1, the term of the summation will become $E_{x-1} \cdot p_{E_{x-1}}$. If we merge it with Case 3, it would also become $E_{x-1} \cdot p_{E_{x-1}}$. This happens because $p_i \cdot E_{x-1} = p_i \cdot i$ is only satisfied when $i=E_{x-1}$.
+In addition, these formulas for both cases can help us mathematically prove that you can merge Case 3 with either Case 1 or 2. The only difference between both cases is whether the $i = E_{x-1}$ will belong to the first or second summation. If we merge it with Case 1, the term of the summation will become $E_{x-1} \cdot p_{E_{x-1}}$. If we merge it with Case 2, it would also become $E_{x-1} \cdot p_{E_{x-1}}$. This happens because $p_i \cdot E_{x-1} = p_i \cdot i$ is only satisfied when $i=E_{x-1}$.
 
 Adding the two parts gives our final expression for the expected value:
 
 $$E_x = E_{x -1} \cdot \sum_{i=0}^{\lfloor E_{x - 1} \rfloor} p_i + \sum_{i=\lfloor E_{x - 1} + 1 \rfloor}^{T} i p_i$$
 
-We can solve the problem by simulating each test case and recalculating the summations for each test case in $\mathcal{O}(TK)$. However, this can easily be sped up to $\mathcal{O}(T^2 + K)$ by pre-calculating $p_i$ using Pascal's identity and by precalculating the prefix sums of both $p_i$ and $p_i i$ so we can get the values of the summations in $\mathcal{O}(1)$ instead of $\mathcal{O}(T)$. This gives us the first $9$ test cases but is not good enough.
+We can solve the problem by simulating each submission and recalculating the summations for each submission in $\mathcal{O}(TK)$. However, this can easily be sped up to $\mathcal{O}(T^2 + K)$ by pre-calculating $p_i$ using Pascal's identity and by precalculating the prefix sums of both $p_i$ and $p_i i$ so we can get the values of the summations in $\mathcal{O}(1)$ instead of $\mathcal{O}(T)$. This gives us the first $9$ test cases but is not good enough.
 
 In order to fully solve the question, we need to remove the $\mathcal{O}(K)$ factor. We can do this if we are able to process multiple values of $E_x$ in a single step.
 
@@ -50,7 +50,7 @@ $E_x = a \cdot (a \cdot \dots (a \cdot E_{x - k} + b) \dots + b) + b$
 
 Simplifying gives us a geometric sequence.
 
-$E_x = a^k \cdot E_{x - k} + a^{k - 1}b + a^{k - 2} + \dots + b$
+$E_x = a^k \cdot E_{x - k} + a^{k - 1}b + a^{k - 2}b + \dots + b$
 
 We can rewrite the second through last term using the formula for a geometric series.
 
@@ -60,10 +60,18 @@ Here is more information about [geometric series](https://artofproblemsolving.co
 
 However, the values of $a$ and $b$ won't always remain the same. We can binary search on the max number of submissions Bessie can make before the values of $a$ and $b$ change. $a$ and $b$ will change when the value of ${\lfloor E_x \rfloor}$ changes. The conditions for binary search are fulfilled because $E_x$ is a non-decreasing function.
 
-Since there are at most $T$ values of $E_x$, $a$ and $b$ can change at most $T$ times so the resulting time complexity will be $\mathcal{O}(T^2 + T \log K)$.
+Since there are at most $T$ values of $\lfloor E_x \rfloor$, $a$ and $b$ can change at most $T$ times so the resulting time complexity will be $\mathcal{O}(T^2 + T \log K)$.
 
 ## Implementation
 **Time Complexity:** $\mathcal{O}(T^2 + T \log K)$
+
+<Warning>
+
+If the expected value `E` rounds to its limit $T$, `a` becomes 1 and the
+formula divides 0 by 0: the C++ program prints `nan` and the Python program
+stops with an error.
+
+</Warning>
 
 <LanguageSection>
 

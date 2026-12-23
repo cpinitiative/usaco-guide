@@ -96,7 +96,7 @@ $$
 do this, let's break down $x ^ n$ into binary components. For example,
 $5 ^ {10}$ = $5 ^ {1010_2}$ = $5 ^ 8 \cdot 5 ^ 2$. Then, if we know $x ^ y$ for
 all $y$ which are powers of two ($x ^ 1$, $x ^ 2$, $x ^ 4$, $\dots$ ,
-$x ^ {2^{\lfloor{\log_2n} \rfloor}}$, we can compute $x ^ n$ in
+$x ^ {2^{\lfloor{\log_2n} \rfloor}}$), we can compute $x ^ n$ in
 $\mathcal{O}(\log n)$.
 
 To deal with $m$, observe that modulo doesn't affect multiplications, so we can
@@ -229,7 +229,7 @@ To perform this, we'll multiply by $500000004$ (the modular inverse of $2$), and
 		url="algebra/module-inverse.html"
 		starred
 	>
-		Various ways to take modular inverse, we'll only discuss the second here
+		Various ways to take modular inverse, we'll only discuss two of them here
 	</Resource>
 </Resources>
 
@@ -323,15 +323,15 @@ Here is a short recursive implementation of the above formula:
 <CPPSection>
 
 ```cpp
-int inv(int x) { return x <= 1 ? x : MOD - MOD / x * inv(MOD % x) % MOD; }
+int inv(int x) { return x <= 1 ? x : MOD - 1LL * (MOD / x) * inv(MOD % x) % MOD; }
 ```
 
 </CPPSection>
 <JavaSection>
 
-```
+```java
 static int inv(int x) {
-	return x <= 1 ? x : MOD - MOD / x * inv(MOD % x) % MOD;
+	return x <= 1 ? x : (int)(MOD - (long)(MOD / x) * inv(MOD % x) % MOD);
 }
 ```
 
@@ -346,14 +346,14 @@ def inv(x: int) -> int:
 </PySection>
 </LanguageSection>
 
-The advantage of this approach is that we can precompute the inverse modular of numbers in the range $[1, MOD)$ in $\mathcal{O}(MOD)$.
+The advantage of this approach is that we can precompute the modular inverses of numbers in the range $[1, MOD)$ in $\mathcal{O}(MOD)$.
 
 <LanguageSection>
 <CPPSection>
 
 ```cpp
 inv[1] = 1;  // assume we already defined this array
-for (int i = 2; i < MOD; i++) { inv[i] = MOD - MOD / i * inv[MOD % i] % MOD; }
+for (int i = 2; i < MOD; i++) { inv[i] = MOD - 1LL * (MOD / i) * inv[MOD % i] % MOD; }
 ```
 
 </CPPSection>
@@ -361,7 +361,9 @@ for (int i = 2; i < MOD; i++) { inv[i] = MOD - MOD / i * inv[MOD % i] % MOD; }
 
 ```java
 inv[1] = 1;  // assume we already defined this array
-for (int i = 2; i < MOD; i++) { inv[i] = MOD - MOD / i * inv[MOD % i] % MOD; }
+for (int i = 2; i < MOD; i++) {
+	inv[i] = (int)(MOD - (long)(MOD / i) * inv[MOD % i] % MOD);
+}
 ```
 
 </JavaSection>
@@ -370,7 +372,7 @@ for (int i = 2; i < MOD; i++) { inv[i] = MOD - MOD / i * inv[MOD % i] % MOD; }
 ```py
 inv[1] = 1  # assume we already defined this array
 for i in range(2, MOD):
-	inv[i] = MOD - MOD / i * inv[MOD % i] % MOD
+	inv[i] = MOD - MOD // i * inv[MOD % i] % MOD
 ```
 
 </PySection>
@@ -471,7 +473,7 @@ int main() {
 	}
 	{
 		mi a = 1e8, b = 1e8, c = 1e8;
-		// cout << a * b * c << "\n";  // Errors- we have to cast this an an int
+		// cout << a * b * c << "\n";  // Errors- we have to cast this to an int
 		cout << (int)(a * b * c) << "\n";  // 49000000
 	}
 }

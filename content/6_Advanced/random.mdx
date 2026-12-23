@@ -43,7 +43,7 @@ Thus, we can repeat the following procedure $S$ times to find the optimal answer
 - For each divisor $d \mid x$, determine how many numbers $d$ divides into in $a$.
 - Take our answer to be the maximum of all $d$ such that $\geq \frac{n}{2}$ numbers in $a$ are divisible by $d$
 
-If we take $S = 15$, and estimate the number of testcases in Codeforces to be $500$, our probability of success is $(1-\frac{1}{2^{15}})^{500} \approx .984$, which is acceptable.
+If we take $S = 15$, and estimate the number of testcases in Codeforces to be $500$, our probability of success is $(1-\frac{1}{2^{15}})^{500} \approx .985$, which is acceptable.
 
 ### Implementation
 
@@ -75,7 +75,7 @@ int main() {
 		for (int d = 1; 1ll * d * d <= x; d++) {
 			if (x % d == 0) {
 				dv[ind++] = d;
-				if (d * d != x) dv[ind++] = x / d;
+				if (1ll * d * d != x) dv[ind++] = x / d;
 			}
 		}
 
@@ -100,7 +100,7 @@ int main() {
 
 <FocusProblem problem="coat2sb" />
 
-Trying to solve this problem directly - explicitly finding values for $f(a,b)$ and $f(c,d)$ - is quite difficult. Supporting online queries of range count distinct along with updates is quite difficult to achieve on an array in reasonable complexity, and the fact that this problem occurs on a tree, with relative large bound for $n \leq 500$ $000$ makes it clear that solving for the value of $f$ is not intended.
+Trying to solve this problem directly - explicitly finding values for $f(a,b)$ and $f(c,d)$ - is quite difficult. Supporting online queries of range count distinct along with updates is quite difficult to achieve on an array in reasonable complexity, and the fact that this problem occurs on a tree, with a relatively large bound of $n \leq 500$ $000$, makes it clear that solving for the value of $f$ is not intended.
 
 Instead, we can attempt to use the property given in the statement that either $f(a,b) \geq 2f(c,d)$ or $f(c,d) \geq 2f(a,b)$. This inspires the following thought - if we map each color to a random number, the path minimum along the path with more distinct colors will *probably* be a smaller value.
 
@@ -115,13 +115,13 @@ $$
 $$
 and $\texttt{No}$ otherwise.
 
-This approach should "combine" the probabilities in a way that makes the more likely event (the path with more distinct values achieving a smaller value) exponentially more likely. For some intuition on this, if we flip a coin weighted with $\frac{2}{3}$ probability to be heads once, there is a $\frac{1}{3}$ probability it comes up tails more than heads. However, if we flip it $99$ times, the probability it comes up more tails more than heads becomes
+This approach should "combine" the probabilities in a way that makes the more likely event (the path with more distinct values achieving a smaller value) exponentially more likely. For some intuition on this, if we flip a coin weighted with $\frac{2}{3}$ probability to be heads once, there is a $\frac{1}{3}$ probability it comes up tails more than heads. However, if we flip it $99$ times, the probability it comes up tails more than heads becomes
 
 $$
 \sum_{k=50}^{99} \binom{99}{k} \left(\frac{1}{3}\right)^k \left(\frac{2}{3}\right)^{99-k} \approx .000309
 $$
 
-Calculating the exact probability that our approach works is more difficult than the coin toss example, but follows the same principle of failure becoming exponentially more unlikely across several trials. We can use some assumptions (notably the central limit theorem) to calculate a rough approximation of the probability of success. Here is a graph of the probability of passing the problem given a certain value of $S$. Note that the probability of success remains is largely the same across different counts of distinct colors along the path.
+Calculating the exact probability that our approach works is more difficult than the coin toss example, but follows the same principle of failure becoming exponentially more unlikely across several trials. We can use some assumptions (notably the central limit theorem) to calculate a rough approximation of the probability of success. Here is a graph of the probability of passing the problem given a certain value of $S$. Note that the probability of success remains largely the same across different counts of distinct colors along the path.
 
 ![Graph](/content/6_Advanced/assets/random-graph.png)
 

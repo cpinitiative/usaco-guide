@@ -18,11 +18,11 @@ The [Edmonds-Karp](https://en.wikipedia.org/wiki/Edmonds%E2%80%93Karp_algorithm)
 algorithm uses a greedy approach to solve the maximum flow problem.
 
 The download speed (the flow) can be improved as long as we can find
-a non-negative capacity augmenting path from the source (the server) to the sink (Kotivalo's computer).
+a positive capacity augmenting path from the source (the server) to the sink (Kotivalo's computer).
 We use BFS to find this path.
 
 Then, we update the weights of the edges along this augmenting path.
-Each edge $u$, $v$ loses weight equivalent to its capacity in the augmenting path,
+Each edge $u$, $v$ on the path loses weight equal to the smallest capacity along the path,
 while each reverse edge $v$, $u$ gains this weight.
 
 It can be
@@ -45,7 +45,7 @@ long long max_flow(vector<vector<int>> adj, vector<vector<long long>> capacity,
                    int source, int sink) {
 	int n = adj.size();
 	vector<int> parent(n, -1);
-	// Find a way from the source to sink on a path with non-negative capacities
+	// Find a way from the source to sink on a path with positive capacities
 	auto reachable = [&]() -> bool {
 		queue<int> q;
 		q.push(source);
@@ -63,7 +63,7 @@ long long max_flow(vector<vector<int>> adj, vector<vector<long long>> capacity,
 	};
 
 	long long flow = 0;
-	// While there is a way from source to sink with non-negative capacities
+	// While there is a way from source to sink with positive capacities
 	while (reachable()) {
 		int node = sink;
 		// The minimum capacity on the path from source to sink
@@ -261,7 +261,7 @@ It's recommended that you solve the first problem - Download Speed - in the sect
 
 ### Solution 1
 
-A bipartite graph doesn't seem like to have anything in common with a flow network, but we can shift our point of view just by
+A bipartite graph doesn't seem to have anything in common with a flow network, but we can shift our point of view just by
 adding the source connected to the nodes in set $U$ and the sink connected to the nodes in set $V$. And that's all.
 Now we have a flow network where every capacity is equal to 1.
 
@@ -276,14 +276,14 @@ Now, we can apply our favorite max flow algorithm to solve the problem!
 However, we can do better than this.
 First let's define some properties of matching algorithms.
 
-Let's say the set $M$ contains all the edges that the maximum matching consists of.
+Let's say the set $M$ contains all the edges that the current matching consists of.
 
-We define an **alternating path** as a path whose edges are in the matching, $M$, and not in the matching, in an alternating fashion. An alternating path stars with an unmatched node and ends once it cannot append another edge while maintaining an alternating sequence.
+We define an **alternating path** as a path whose edges are in the matching, $M$, and not in the matching, in an alternating fashion. An alternating path starts with an unmatched node and ends once it cannot append another edge while maintaining an alternating sequence.
 
 An **augmenting path** is built upon the alternating path and unmatched nodes at both ends - the nodes are not included in $M$.
 
-The maximum matching $M$ can be further improved if and only if an augmenting path is found in $M$, otherwise $M$ is the maximum matching. It may seem difficult to understand, but the main idea is as follows:
-> The maximum matching can be further improved as long as the alternating sequence can be extended.
+The matching $M$ can be further improved if and only if an augmenting path is found, otherwise $M$ is the maximum matching. It may seem difficult to understand, but the main idea is as follows:
+> The matching can be further improved as long as the alternating sequence can be extended to another unmatched node.
 For a better understanding, you can imagine the shoelaces as an alternating path in a bipartite graph - or the sneakers.
 
 The algorithm described above is called the [Hopcroft-Karp algorithm](https://en.wikipedia.org/wiki/Hopcroft%E2%80%93Karp_algorithm).
@@ -329,14 +329,14 @@ bool bfs() {
 		q.pop();
 		if (dist[node] >= dist[0]) { continue; }
 		for (int son : g[node]) {
-			// If the match of son is matched
+			// If the match of son has not been visited yet
 			if (dist[match[son]] == INF) {
 				dist[match[son]] = dist[node] + 1;
 				q.push(match[son]);
 			}
 		}
 	}
-	// Returns true if an alternating path has been found
+	// Returns true if an augmenting path has been found
 	return dist[0] != INF;
 }
 
@@ -356,7 +356,7 @@ bool dfs(int node) {
 
 int hopcroft_karp() {
 	int cnt = 0;
-	// While there is an alternating path
+	// While there is an augmenting path
 	while (bfs()) {
 		for (int node = 1; node <= n; node++) {
 			// If node is unmatched but we can match it using an augmenting path

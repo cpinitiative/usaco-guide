@@ -12,7 +12,7 @@ author: Kevin Sheng
 If you've done [Wormhole Sort](http://usaco.org/index.php?page=viewproblem2&cpid=992),
 this problem should look a bit familiar.
 From that problem's editorial, we know that it's possible to sort a component
-iff each positions' *sorted position* is in the same component as itself.
+iff each position's *sorted position* is in the same component as itself.
 This motivates a DSU-esque solution (for more info look at the [Guide solution](/problems/usaco-992-wormhole-sort/solution) for Wormhole Sort).
 
 ### Hashing
@@ -35,7 +35,7 @@ We can get all the needed numbers by sorting the given array and getting the num
 If we assign each number a certain random number,
 we can obtain our hash by multiplying each random number by the number of times it occurs in the set.
 
-For example, if our component was the multiset ${3, 3, 4, 4, 5}$, and $R_i$ would be the random number of $i$, our hash would be:
+For example, if our component was the multiset $\{3, 3, 4, 4, 5\}$, and $R_i$ would be the random number of $i$, our hash would be:
 $$
 2 \cdot R_3 + 2 \cdot R_4 + 1 \cdot R_5
 $$
@@ -47,12 +47,12 @@ However, this might result in a higher chance of hashes colliding.
 
 </Info>
 
-Each component should not only have a hash of its number, but also a hash of the numbers it's supposed to have.
+Each component should not only have a hash of its numbers, but also a hash of the numbers it's supposed to have.
 For example, if our component was just the number $3$ but needs a $4$ to be sorted, its hash and required hash would be $R_3$ and $R_4$ respectively.
 Having this "required hash" allows us to quickly check if each component is sortable or not.
 
-When executing a union operation (aka a type 1 query), we can add the hashes and required hashes of the two components to get the hash of the combined component.
-When swapping two array elements (a type 2 query), we add and subtract the swapped elements' random values from each component, while leaving the required hashes untouched.
+When executing a union operation (aka a type 2 query), we can add the hashes and required hashes of the two components to get the hash of the combined component.
+When swapping two array elements (a type 1 query), we add and subtract the swapped elements' random values from each component, while leaving the required hashes untouched.
 
 ### Tracking "Bad" Components
 
@@ -62,7 +62,7 @@ First, we need the number of bad components after each modification.
 To answer a type 3 query, we check if there's any bad components.
 If there are, we output `NE`, and otherwise, we output `DA`.
 
-However, answering type 4 queries are a bit more tricky.
+However, answering type 4 queries is a bit more tricky.
 We need some way to match up components such that the sum of their required hashes equals the sum of their actual hashes.
 In other words, if we let $x$ be the actual hash and $y$ be the required hash, we need to find all pairs of components ($i$ and $j$) such that the following is satisfied:
 $$

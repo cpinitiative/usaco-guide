@@ -307,10 +307,10 @@ This term is mentioned quite frequently, ex. in
 
 <!-- <Problems problems={"ex"} /> -->
 
-Think about how are words ordered in a dictionary. (In fact, this is where the
+Think about how words are ordered in a dictionary. (In fact, this is where the
 term "lexicographical" comes from.)
 
-In dictionaries, you will see that words beginning with the letter `a` appears
+In dictionaries, you will see that words beginning with the letter `a` appear
 at the very beginning, followed by words beginning with `b`, and so on. If two
 words have the same starting letter, the second letter is used to compare them;
 if both the first and second letters are the same, then use the third letter to
@@ -605,9 +605,9 @@ notice that we can directly generate permutations so that no two queens are
 attacking each other due to being in the same row or column.
 
 Since no two queens can be in the same column, it makes sense
-to lay one out in each row.
+to lay one out in each column.
 It remains to figure out how to vary the *rows* each queen is in.
-This can be done by generating all permutations from $1 \cdots 8$, with the
+This can be done by generating all permutations of $0 \cdots 7$, with the
 numbers representing which row each queen is in.
 
 For example, the permutation $[6, 0, 5, 1, 4, 3, 7, 2]$ results in this
@@ -765,7 +765,7 @@ int main() {
 			}
 		}
 
-		// Check the diagonals from the top-left to the bottom-right
+		// Check the diagonals from the top-right to the bottom-left
 		vector<bool> taken(DIM * 2 - 1);
 		for (int c = 0; c < DIM; c++) {
 			// Check if the diagonal with sum has been taken
@@ -776,7 +776,7 @@ int main() {
 			taken[c + queens[c]] = true;
 		}
 
-		// Check the diagonals from the top-right to the bottom-left
+		// Check the diagonals from the top-left to the bottom-right
 		taken = vector<bool>(DIM * 2 - 1);
 		for (int c = 0; c < DIM; c++) {
 			// queens[c] - c can be negative; the DIM - 1 offsets that
@@ -837,7 +837,7 @@ public class ChessboardQueens {
 				}
 			}
 
-			// Check the diagonals from the top-left to the bottom-right
+			// Check the diagonals from the top-right to the bottom-left
 			boolean[] taken = new boolean[DIM * 2 - 1];
 			for (int c = 0; c < DIM; c++) {
 				// Check if the diagonal with this sum has been taken
@@ -848,7 +848,7 @@ public class ChessboardQueens {
 				taken[c + queens.get(c)] = true;
 			}
 
-			// Check the diagonals from the top-right to the bottom-left
+			// Check the diagonals from the top-left to the bottom-right
 			taken = new boolean[DIM * 2 - 1];
 			for (int c = 0; c < DIM; c++) {
 				// queens.get(c) - c can be negative; the DIM - 1 offsets that
@@ -898,7 +898,7 @@ for queens in permutations(range(DIM)):
 			works = False
 			break
 
-	# Check the diagonals from the top-left to the bottom-right
+	# Check the diagonals from the top-right to the bottom-left
 	taken = [False] * (DIM * 2 - 1)
 	for c in range(DIM):
 		# Check if the diagonal with sum has been taken
@@ -907,7 +907,7 @@ for queens in permutations(range(DIM)):
 			break
 		taken[c + queens[c]] = True
 
-	# Check the diagonals from the top-right to the bottom-left
+	# Check the diagonals from the top-left to the bottom-right
 	taken = [False] * (DIM * 2 - 1)
 	for c in range(DIM):
 		# queens[c] - c can be negative; the DIM - 1 offsets that
@@ -962,7 +962,7 @@ int valid_num = 0;
 
 void search_queens(int c = 0) {
 	if (c == DIM) {
-		// We've filled all rows, increment and return
+		// We've filled all columns, increment and return
 		valid_num++;
 		return;
 	}
@@ -1028,7 +1028,7 @@ public class ChessboardQueens {
 
 	private static void searchQueens(int c) {
 		if (c == DIM) {
-			// We've filled all rows, increment and return
+			// We've filled all columns, increment and return
 			validNum++;
 			return;
 		}
@@ -1073,7 +1073,7 @@ def search_queens(c: int = 0):
 	global valid_num
 
 	if c == DIM:
-		# We've filled all rows, increment and return
+		# We've filled all columns, increment and return
 		valid_num += 1
 		return
 
@@ -1144,7 +1144,7 @@ appear much less frequently than they once did.
 	    <Quiz.Answer>
 	      $n \leq 10^9$
 	      <Quiz.Explanation>
-		Incorrect: There are $2^n$ subsets of $n$ numbers. $2^{10^9}$ has around 301030000 digits which would take well until the heat death of the universe to finish generating all the subset!
+		Incorrect: There are $2^n$ subsets of $n$ numbers. $2^{10^9}$ has around 301030000 digits which would take well until the heat death of the universe to finish generating all the subsets!
 	      </Quiz.Explanation>
 	    </Quiz.Answer>
 	    <Quiz.Answer>
@@ -1194,7 +1194,7 @@ appear much less frequently than they once did.
         <Quiz.Answer correct>
           $\mathcal{O}(n!)$
           <Quiz.Explanation>
-    	Correct: `std::next_permutation` in C++ will run in $\mathcal{O}(n!)$ time.
+    	Correct: Iterating through all permutations with `std::next_permutation` takes $\mathcal{O}(n!)$ time.
           </Quiz.Explanation>
         </Quiz.Answer>
         <Quiz.Answer>
@@ -1248,7 +1248,7 @@ appear much less frequently than they once did.
         <Quiz.Answer>
           Recursion introduces unnecessary overhead that often causes Time Limit Exceeded.
           <Quiz.Explanation>
-    	Incorrect: Although recursion is slowing than iterative methods, it's still fast enough to pass most problems
+    	Incorrect: Although recursion is slower than iterative methods, it's still fast enough to pass most problems
           </Quiz.Explanation>
         </Quiz.Answer>
       </Quiz.Question>
@@ -1279,6 +1279,7 @@ appear much less frequently than they once did.
     		generateSubsets(i + 1, subset);
     		subset.push_back(A[i]);
     		generateSubsets(i + 1, subset);
+    		subset.pop_back();
     	}
     	```
     	<Quiz.Explanation>
@@ -1318,7 +1319,7 @@ appear much less frequently than they once did.
     	}
     	```
           <Quiz.Explanation>
-    	Correct: After we finish printing (or checking) the subset, remember to always return immediately. Otherwise, it causes nasty errors that often crashes the program.
+    	Correct: After we finish printing (or checking) the subset, remember to always return immediately. Otherwise, it causes nasty errors that often crash the program.
           </Quiz.Explanation>
         </Quiz.Answer>
       </Quiz.Question>

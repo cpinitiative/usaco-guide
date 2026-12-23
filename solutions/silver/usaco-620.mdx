@@ -295,7 +295,7 @@ bool vis[101][101][101];
 int x, y, k, m, sol;
 
 void ff(int curX, int curY, int curK) {
-	if (vis[curX][curY][curK] || curK > k) return;
+	if (curK > k || vis[curX][curY][curK]) return;
 	vis[curX][curY][curK] = true;
 
 	sol = min(sol, abs(m - (curX + curY)));
@@ -553,6 +553,13 @@ public class pails {
 </JavaSection>
 
 <PySection>
+
+<Warning>
+
+This program never compares the start (both pails empty) with $M$, because only
+newly found states update `min_diff`. For `10 10 1 1` it prints 9 instead of 1.
+
+</Warning>
 
 ```py
 from collections import deque

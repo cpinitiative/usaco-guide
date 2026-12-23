@@ -7,7 +7,7 @@ author: Mihnea Brebenel, Harshit Lohar
 
 ## Explanation
 
-For an integer $A$, the sum of all divisors of the $A$ can be efficiently
+For an integer $A$, the sum of all divisors of $A$ can be efficiently
 computed using the
 [divisor function](https://en.wikipedia.org/wiki/Divisor_function).
 
@@ -30,7 +30,7 @@ If $d_i\not \equiv 1 \pmod{10^9+7}$, then we can compute the value of the expres
 We do need to compute the prime factors of $A$, but thankfully this can be done
 in $\mathcal{O}(\sqrt{A})$ time.
 
-Since, $B$ can be as large as $10^{18}$, to avoid overflows we can use Euler's
+Since $B$ can be as large as $10^{18}$, to avoid overflows we can use Euler's
 totient function and binary exponentiation to compute the powers modulo
 $10^9+7$.
 
@@ -40,6 +40,14 @@ $10^9+7$.
 
 <LanguageSection>
 <CPPSection>
+
+<Warning>
+
+Reducing the exponent modulo $10^9 + 6$ is only valid when the base is not a
+multiple of $10^9 + 7$. For $A = 10^9 + 7$ and $B = 10^9 + 5$ the exponent
+becomes 0, `pow` returns 1 instead of 0, and the program prints 0 instead of 1.
+
+</Warning>
 
 ```cpp
 #include <fstream>
@@ -83,7 +91,7 @@ int main() {
 					co++;
 					a /= i;
 				}
-				// find the value of d - 1 and (d^k - 1) modulo (10^9 + 7).
+				// find the value of (d - 1)^(-1) and (d^k - 1) modulo (10^9 + 7).
 				ll d_1 = pow(i - 1, MOD - 2, MOD);
 				ll dk_1 =
 				    (pow(i, (co * (b % (MOD - 1)) + 1) % (MOD - 1), MOD) - 1 + MOD) %
@@ -94,7 +102,7 @@ int main() {
 
 		if (a > 1 && ((a - 1) % MOD) != 0) {
 			// if a is greater than 1 and a - 1 is not divisible by 10^9 + 7
-			// find the value of d - 1 and (d^k - 1) modulo (10^9 + 7).
+			// find the value of (d - 1)^(-1) and (d^k - 1) modulo (10^9 + 7).
 			ll d_1 = pow(a - 1, MOD - 2, MOD);
 			ll dk_1 = (pow(a, (b + 1) % (MOD - 1), MOD) - 1 + MOD) % MOD;
 			ans = (ans * ((d_1 * dk_1) % MOD)) % MOD;

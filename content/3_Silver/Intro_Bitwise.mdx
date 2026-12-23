@@ -148,7 +148,7 @@ to help with overflow.
 </CPPSection>
 
 <JavaSection>
-Because `long`s are 64-bit typically representations, we can do
+Because `long`s are 64-bit representations, we can do
 ```java
 1L << i
 ```
@@ -231,7 +231,7 @@ $$
 $$
 This helps us extract the $i$th bit from the right by combining bitmasks and bitshifts.
 
-Note that we $\&$ing with a left shift of our bitmask cannot get a bit. While this is able to check if the $i$th LSB is set or not, it is not able to extract it. Instead, it'll either extract $0$ or $2^i$.
+Note that $\&$ing with a left shift of our bitmask cannot get a bit. While this is able to check if the $i$th LSB is set or not, it is not able to extract it. Instead, it'll either extract $0$ or $2^i$.
 
 For example, $1111 \& 0100$ is $0100$, which is not equivalent to the bit but rather to $2^i$.
 </Spoiler>
@@ -528,7 +528,7 @@ you can do so [here](https://www.hackerrank.com/challenges/handshake/problem).
 
 ### Solution - Multiplication
 
-For simplicity, we will use the `sum` functions defined above. If we divide up
+For simplicity, we will use the `add` functions defined above. If we divide up
 $b$ into $2^{b_1}+2^{b_2}+\dots+2^{b_n}$, we get the following:
 
 $$
@@ -609,7 +609,7 @@ The special property that differentiates it from the other bitwise operations is
 Let's analyze the bits of each xor-sum independently. In this case, we'll check for every bit position, i.e.
 for every power of two, whether or not it's set in the xor-sum of every contiguous subsequence.
 This way, we transformed the problem into counting the number of subsequences with
-non-zero xor-sum; this will be applied on the array form by the bits on the same position
+non-zero xor-sum; this will be applied on the array formed by the bits on the same position
 in all the values.
 
 ### Implementation
@@ -639,7 +639,7 @@ int main() {
 	for (int i = 0; i < 30; i++) {
 		int s = 0;
 		// Count the prefix sums
-		// The # of 0 xor-sum prefxises starts from 1 to count the prefixes with
+		// The # of 0 xor-sum prefixes starts from 1 to count the prefixes with
 		// xor-sum 1
 		vector<int> pref = {1, 0};
 		for (int a : v) {
@@ -651,7 +651,7 @@ int main() {
 			 * sequences multiplied by the respective power of two.
 			 */
 			ans += pref[s ^ 1] * 1LL << i;
-			// Update the prexies
+			// Update the prefixes
 			pref[s]++;
 		}
 	}
@@ -727,7 +727,7 @@ for i in range(30):
 	s = 0
 	"""
 	Count the prefix sums
-	The # of 0 xor-sum prefxises starts from 1 to count the prefixes with
+	The # of 0 xor-sum prefixes starts from 1 to count the prefixes with
 	xor-sum 1
 	"""
 	pref = [1, 0]
@@ -740,7 +740,7 @@ for i in range(30):
 		sequences multiplied by the respective power of two.
 		"""
 		res += pref[s ^ 1] * (1 << i)
-		# update the prexies
+		# update the prefixes
 		pref[s] += 1
 
 print(res - sum(v))
@@ -813,19 +813,19 @@ print(res - sum(v))
     <Quiz.Answer>
       `x && (1 << k)`
       <Quiz.Explanation>
-        Incorrect. This will be true if x an k are both not 0.
+        Incorrect. This will be true whenever x is not 0, since `1 << k` is never 0.
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer>
       `x | (1 << k)`
       <Quiz.Explanation>
-        Incorrect. This will be true if either x or k is not 0.
+        Incorrect. This will always be true, since `1 << k` is never 0.
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer>
       `x || (1 << k)`
       <Quiz.Explanation>
-        Incorrect. This will be true if either x or k is not 0.
+        Incorrect. This will always be true, since `1 << k` is never 0.
       </Quiz.Explanation>
     </Quiz.Answer>
   </Quiz.Question>

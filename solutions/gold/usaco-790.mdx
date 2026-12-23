@@ -16,7 +16,7 @@ Suppose that a given farmer reaches Bessie at barn $i$; this is only possible if
 
 This means that we can treat this problem as a shortest path problem, where the farmer reaches barn $i$ at the same time or earlier than Bessie if $\texttt{dist1[i]} \leq \texttt{dist2[i]}$. Here, $\texttt{dist1[i]}$ represents the shortest distance between any given farmer and the $i$-th barn, and $\texttt{dist2[i]}$ represents the shortest distance between Bessie and the $i$-th barn. Note that $\texttt{dist2[i]}$ can also be represented as the tree depth at barn $i$ with the tree rooted at barn $k$.
 
-We can run BFS to find $\texttt{dist1[i]}$ and DFS or BFS to find $\texttt{dist2[i]}$. Once we find these shortest distances, we can simulate Bessies' movement by "catching" her when $\texttt{dist1[i]} \leq \texttt{dist2[i]}$. Once Bessie is caught, we can stop her movement and increase the total number of farmers by 1. This greedily finds the minimum number of farmers, since we only store the "optimal" farmers in our answer.
+We can run BFS to find $\texttt{dist1[i]}$ and DFS or BFS to find $\texttt{dist2[i]}$. Once we find these shortest distances, we can simulate Bessie's movement by "catching" her when $\texttt{dist1[i]} \leq \texttt{dist2[i]}$. Once Bessie is caught, we can stop her movement and increase the total number of farmers by 1. This greedily finds the minimum number of farmers, since we only store the "optimal" farmers in our answer.
 
 ## Implementation
 
@@ -158,7 +158,7 @@ while queue:
 
 """
 BFS from node k to trace all of Bessie's paths. Increment the farmers needed
-when dist_bessie[i] = dist_farmer[i], where the additional farmer will cover
+when dist_bessie[i] >= dist_farmer[i], where the additional farmer will cover
 all of Bessie's escape paths containing node i
 """
 farmers_needed = 0
@@ -181,6 +181,13 @@ print(farmers_needed, file=open("atlarge.out", "w"))
 
 </PySection>
 <JavaSection>
+
+<Warning>
+
+This program never checks barn $K$ itself, so when Bessie starts at an exit it
+prints 0 instead of 1 (a farmer has to start there).
+
+</Warning>
 
 ```java
 import java.io.*;

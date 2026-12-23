@@ -45,13 +45,13 @@ These critical nodes that the problem talks about are commonly known as **domina
 Let's define $\texttt{dom}(u)$ as the set of nodes that dominate node $u$.
 
 The dominator of the starting node is itself, and the set of dominators
-for any other node $u$ is the intersection of the set of dominators for all ancestors $p$ of node $u$.
+for any other node $u$ is the intersection of the set of dominators for all direct predecessors $p$ of node $u$ (nodes with an edge to $u$), plus $u$ itself.
 
 $$
 \texttt{dom}(u)=
 \begin{cases}
-  u\quad\text{ if } u \text{ is the starting point} \\
-  {u}\cup \left(\bigcap_{p \in \texttt{ancestor}(u)} \texttt{dom}(p)\right)\quad\text{otherwise}
+  \{u\}\quad\text{ if } u \text{ is the starting point} \\
+  \{u\}\cup \left(\bigcap_{p \in \texttt{pred}(u)} \texttt{dom}(p)\right)\quad\text{otherwise}
 \end{cases}
 $$
 
@@ -61,7 +61,7 @@ The following code uses the above recurrence.
 However, it's too slow and uses too much memory.
 We'll try to optimize this moving on!
 
-**Time complexity:** $\mathcal{O}(N^2)$.
+**Time complexity:** $\mathcal{O}\left(\frac{N^2(N+M)}{64}\right)$ in the worst case.
 
 <LanguageSection>
 <CPPSection>
@@ -137,9 +137,9 @@ Before we discuss this though, let's set up some terms we're going to use throug
 
 * A node $u$ **strictly dominates** another node $v$ if $u$ dominates $v$ and $u \ne v$.
 * Let the **immediate dominator** of $u$, or $\texttt{idom}(u)$, be the unique node $v$ such that it strictly dominates node $u$ and every other dominator of node $u$ strictly dominates node $v$.
-* Let $e(u)$ be the entry time in node $u$ doing a [Euler tour](/gold/tree-euler).
+* Let $e(u)$ be the entry time in node $u$ doing an [Euler tour](/gold/tree-euler).
 * Let the **semi-dominator** of $u$, or $\texttt{sdom}(u)$, be a $v$ such that there's a path from $v$ to $u$
-  and $e(i) \ge e(u)$ for every intermediate node $i$ along the path from $u$ to $v$, excluding the ends.
+  and $e(i) \ge e(u)$ for every intermediate node $i$ along the path from $v$ to $u$, excluding the ends.
   If there's multiple nodes that satisfy this requirement, we take the node $v$ with the smallest $e(v)$.
 * Let the **relative dominator** of $u$, or $\texttt{rdom}(u)$, be the vertex $x \ne \texttt{sdom}(u)$ on the path from $\texttt{sdom}(u)$ to $u$ in the Euler tour tree with the lowest sdom node number.
   Unlike with the sdom, ties in this function can be broken arbitrarily.
@@ -159,7 +159,7 @@ The full-color edges represent the edges part of the DFS tree.
 
 For all of these properties, let $u$ be a node that isn't the starting node.
 
-1. $\texttt{sdom}(u)$ is a proper ancestor of $u$ is the DFS tree.
+1. $\texttt{sdom}(u)$ is a proper ancestor of $u$ in the DFS tree.
 2. If $\texttt{rdom}(u)=u$, then $\texttt{idom}(u)=\texttt{sdom}(u)$.
 3. If not, then $\texttt{idom}(u)=\texttt{idom}(\texttt{rdom}(u))$
 
@@ -197,7 +197,7 @@ However, the DSU we use for this algorithm is going to be a little different.
 We unite nodes as usual, but the `find` function differs.
 
 Say $x$ is the root of the component we're calling `find` on.
-The node we're calling `find` on happens to be `x`, then we return `x` as usual.
+If the node we're calling `find` on happens to be `x`, then we return `x` as usual.
 However, if it's some other node, then we return a node with the minimum sdom that lies on the path from $u$ to $x$.
 
 To process node $u$ we iterate over all nodes $v$ that have an edge directed towards it.
@@ -426,19 +426,19 @@ int main() {
 
 ### Explanation
 
-The problem asks as to find the an intersection node of all cycles, if it exists.
+The problem asks us to find an intersection node of all cycles, if it exists.
 
 First, let's remove the nodes that don't belong to any cycle.
-To todo this, we can recursively remove the nodes without any outgoing edge.
+To do this, we can recursively remove the nodes without any outgoing edge.
 By "recursively," we mean that after finishing with a node we can check its parents to see if the parents have no outgoing edges as well.
 
 Now our graph is basically a bunch of cycles.
 Assuming that the intersection of all cycles is not empty, we reduce the cycles node by node.
-The last node standing is be the intersection.
+The last node standing is the intersection.
 
 ### Implementation
 
-**Time Complexity:** $\mathcal{O}(N)$
+**Time Complexity:** $\mathcal{O}(N^2 + M)$ in the worst case
 
 <LanguageSection>
 <CPPSection>

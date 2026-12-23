@@ -14,12 +14,12 @@ Similarly, if a width fails, any larger width will also fail.
 These two facts make it so that we can binary search on the minimal wormhole width.
 
 To check if a given minimal wormhole width $x$ is valid, we use DFS to find all positions
-that can reach each other by traversing wormholes at most width $x$.
+that can reach each other by traversing wormholes of width at least $x$.
 If the cow's initial and sorted positions are both part of the same component, we've found a valid wormhole width!
 
 For example, say we're testing a width of $10$ in the sample case.
 This makes our components $[0]$, $[1, 2]$, and $[3]$.
-Cow 1's initial position (3) and its final position (0)
+Cow 1's initial position (2) and its final position (0)
 aren't in the same component, so this width wouldn't work.
 
 ### Implementation
@@ -196,7 +196,7 @@ $p_i$ are in the same component as $i$, which we can query in $\mathcal{O}(\alph
 
 ### Implementation
 
-**Time Complexity:** $\mathcal{O}(N\log N)$
+**Time Complexity:** $\mathcal{O}((N+M)\,\alpha(N)\log \max w_i)$
 
 <LanguageSection>
 <CPPSection>
@@ -391,7 +391,7 @@ all $p_i$ are in the same component as $i$.
 
 ### Implementation
 
-**Time Complexity:** $\mathcal{O}(N + M\alpha(M))$
+**Time Complexity:** $\mathcal{O}(N\,\alpha(N) + M\log M)$
 
 <LanguageSection>
 <CPPSection>

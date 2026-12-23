@@ -155,6 +155,9 @@ int main() {
 <JavaSection>
 
 ```java
+import java.io.*;
+import java.util.*;
+
 public class Playlist {
 	public static void main(String[] args) throws Exception {
 		BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
@@ -324,7 +327,7 @@ as it removes large numbers and keeps small numbers.
 A decreasing monotonic queue removes elements that are smaller than our current
 element and only keeps elements larger than our current element in order to
 maintain monotonicity. In this case, a decreasing monotonic queue works well
-as any elements smaller than our current element will serve no use to us finding
+as any elements smaller than our current element will serve no use to us in finding
 a sliding window maximum.
 
 A monotonic queue is similar to a [monotonic stack](/gold/stacks#application---nearest-smaller-element),
@@ -445,15 +448,13 @@ vector<int> maxSlidingWindow(vector<int> &nums, int k) {
 </CPPSection>
 <JavaSection>
 
-```
+```java
 public int[] maxSlidingWindow(int[] nums, int k) {
 	int[] ret = new int[nums.length - k + 1];
 	ArrayDeque<Integer> d = new ArrayDeque<Integer>();
 
 	for (int i = 0; i < nums.length; i++) {
-		while (!d.isEmpty() && d.peekLast() < nums[i]) {
-			d.pollLast();
-		}
+		while (!d.isEmpty() && d.peekLast() < nums[i]) { d.pollLast(); }
 
 		d.addLast(nums[i]);
 

@@ -23,7 +23,7 @@ don't use one)!
 
 </Warning>
 
-Templates in C++ can take advantange of more powerful features (e.g. macros)
+Templates in C++ can take advantage of more powerful features (e.g. macros)
 than the other contest languages, and they can be more customized to each
 competitor.
 
@@ -96,7 +96,7 @@ hyper-specific style. As such, begin by questioning purpose.
 
 Generic code is **adaptable**, meaning that it can be put to use immediately in
 many ways without major changes. It can be reused, extended, and even versioned
-powerfully to save time. Time is of essence in informatics, where I refer to
+powerfully to save time. Time is of the essence in informatics, where I refer to
 both algorithmic time _complexity_ and _coding_ time.
 
 Even if you are writing a very specific data structure or algorithm, to truly
@@ -165,8 +165,8 @@ Below is an example instance of the `Human` class named `sal`.
 Human sal;
 ```
 
-Of course, we will want to initialize any object of this `human` class with its
-fundamental attributes (`body_temperature` and `temper` from the above), but
+Of course, we will want to initialize any object of this `Human` class with its
+fundamental attributes (`body_temp` and `temper` from the above), but
 the problem here is that we are unable to access them directly; they are private
 and remain uninitialized.
 
@@ -222,7 +222,7 @@ modification to variables we create but be able to initialize them for use,
 making them naturally the most viable option for proprietary software companies.
 
 We can create a constructor for the human class and require initialization of
-the variables `body_temperature` and `temper`, which gives us some control over
+the variables `body_temp` and `temper`, which gives us some control over
 `Sal`'s intrinsic properties as they are initialized. The overall code becomes:
 
 ```cpp
@@ -267,7 +267,7 @@ int main() {
 ```
 
 This is immediately very extensible if we wish to create multiple instances of
-`human`, all with their own initial properties. In fact, we can be even more
+`Human`, all with their own initial properties. In fact, we can be even more
 general by creating an external function condition that easily states feelings
 and emotions for us without having to be rewritten.
 
@@ -303,7 +303,7 @@ Human(string name, int body_temp, int temper)
 
 **Structs** are useful when we care less about keeping private properties and
 more about having just a general reusable data structure. This means everything
-is public in a struct by default, and a `human` struct, along with the
+is public in a struct by default, and a `Human` struct, along with the
 reformatted constructor above, would look like:
 
 ```cpp
@@ -358,7 +358,7 @@ and `name`, so we can remove the constructor and opt for an initializer list
 like:
 
 ```cpp
-human Sal{98, 25, "Sal"};
+Human Sal{98, 25, "Sal"};
 ```
 
 Needless to say, all of this enables very clean initialization and manipulation
@@ -393,7 +393,7 @@ struct Point3D {
 ```
 
 But what if we wanted to make a point `p3` with coordinates as doubles? We would
-then be forced to create a secondary point struct `pt1`:
+then be forced to create a secondary point struct `Point3DDouble`:
 
 ```cpp
 struct Point3D {
@@ -458,8 +458,8 @@ template <class T> int sz(const T &container) { return (int)container.size(); }
 ```
 
 You can call this through typing `sz<vector<int>>(v)` where `v` is a
-`vector<int>`, but since C++11, functions (but not classes or structs
-until C++14 and C++17) can actually infer template arguments, meaning
+`vector<int>`, but functions (and, since C++17, also classes and structs)
+can actually infer template arguments, meaning
 that we can simply use `sz(v)`!
 
 What if we wanted to put multiple arguments in a template to handle multiple
@@ -468,7 +468,7 @@ classes? Consider the below secondary pair comparator struct as an example:
 ```cpp
 struct CPS {
 	template <class T, class U>
-	bool operator()(const pair<T, U> &a, const pair<T, U> &b) {
+	bool operator()(const pair<T, U> &a, const pair<T, U> &b) const {
 		return make_pair(a.second, a.first) < make_pair(b.second, b.first);
 	}
 };
@@ -532,7 +532,7 @@ actually allow us to use an entire namespace. Of course, since
 community and looked down upon otherwise, we can use `using` to invoke better
 simplifications.
 
-Suppose that a lot of my code uses`std::cout`, which I find frustrating to type.
+Suppose that a lot of my code uses `std::cout`, which I find frustrating to type.
 I can write
 
 ```cpp
@@ -719,7 +719,7 @@ shown by this example:
 
 ```cpp
 vi x;
-cout << x.size() - 1 << "\n";  // otutputs 18446744073709551615 (incorrect)
+cout << x.size() - 1 << "\n";  // outputs 18446744073709551615 (incorrect)
 cout << sz(x) - 1 << "\n";     // outputs -1 (correct)
 ```
 
@@ -762,10 +762,10 @@ We could also use `#ifdef` and `#ifndef` to
 see whether or not a macro is defined via `#define`.
 
 ```cpp
-// #define 2D  // Uncomment to make Point 2D
+// #define IS_2D  // Uncomment to make Point 2D
 
 template <class T> struct Point {
-#ifdef 2D
+#ifdef IS_2D
 	T x;
 	T y;
 #else
@@ -773,7 +773,7 @@ template <class T> struct Point {
 	T y;
 	T z;
 #endif
-}
+};
 ```
 
 There are many clever applications of this, including versioning. Importantly,

@@ -86,7 +86,7 @@ there is no need for a lazy tag.
 We will store $\texttt{cur\_max}$ in a separate array as a separate (mergeable)
 value. Although it is possible that a single query processes $\mathcal{O}(n)$
 nodes, over all queries this amortizes to the acceptable time complexity of
-$\mathcal{O}((n + q)\log a)$.
+$\mathcal{O}((n + q)\log n \log a)$.
 
 Consider adding in operations of type 3. Although the implementation is
 relatively straightforward (simply a point update on segment tree), the proof of
@@ -95,15 +95,15 @@ increased back to their maximum value.
 
 Define the entropy of the array to be $\sum_{k = 1}^n \lceil \log a_k \rceil$,
 or equivalently, the maximum number of modulo operations to decrease the array
-to its base state of all 0s. Note that each update operation runs in
-$\mathcal{\Omega}(\log n)$, so if there are no point updates, then the time
+to its base state of all 0s. Note that each decrease of one element costs
+$\mathcal{O}(\log n)$, so if there are no point updates, then the time
 complexity is $\mathcal{O}(n \log a \log n)$. Each point update increases the
 entropy by a fixed amount $\lceil \log a \rceil$. If there are $q_p$ point
 updates, then the total entropy over all updates is bounded by
 $n \log a + q_p \log a$. If we factor out these point update operations, each
 modulo update is still bounded by the total entropy. This means that even with
 point updates, our solution still runs in
-$\mathcal{O}(n \log a \log n + q_p \log a) = \mathcal{O}((n + q)\log n \log a)$.
+$\mathcal{O}((n \log a + q_p \log a)\log n) = \mathcal{O}((n + q)\log n \log a)$.
 
 Although strictly speaking, **The Child and Sequence** is not a segment tree
 beats problem, the techniques used in it are closely related. In short, segment
@@ -202,7 +202,7 @@ int main() {
 
 <FocusProblem problem="sam2" />
 
-## Solution - Range Chmin Chmax Add Set Sum
+## Solution - Range Chmin Chmax Add Range Sum
 
 The solution to `The Child and Sequence` uses a simplified but similar solution
 to segment tree beats. For the problem above, let us divide it into three
@@ -222,7 +222,7 @@ is no such value, $-\infty$), and the number of occurrences of the maximum
 element. We would like to perform the following operations:
 
 - For each $i \in [l, r]$, let $A[i] = \min(A[i], x)$ (this operation will
-  henceforth be referred as _chmin_)
+  henceforth be referred to as _chmin_)
 - Query $\sum_{i = l}^r A[i]$
 
 The issue, again, is that in lazy propagation, it is difficult to update the sum
@@ -230,7 +230,7 @@ to reflect the chmin update. We will use a similar strategy to the previous task
 where we build a seemingly slow solution, and then optimize it to pass in time.
 
 Firstly, if the update value is larger than the maximum value in the range
-(stored in $\texttt{max}_1$), then we can return as the update will not effect
+(stored in $\texttt{max}_1$), then we can return as the update will not affect
 any element in the range. Secondly, if the update value is between
 $\texttt{max}_1$ and $\texttt{max}_2$, the new sum can be easily calculated
 using $\texttt{max}_c$.
@@ -239,7 +239,7 @@ using $\texttt{max}_c$.
 function update(upd_left, upd_right, upd_value, tree_node, tree_left, tree_right)
 	if upd_right < tree_left or tree_right < upd_left or max1 < upd_value
 		return
-	if upd_left < tree_left and tree_right < upd_right and max2 < upd_value
+	if upd_left ≤ tree_left and tree_right ≤ upd_right and max2 < upd_value
 		apply update
 		return
 	push lazy updates down
@@ -295,7 +295,7 @@ using namespace std;
 using ll = long long;
 
 const ll llINF = 1e18;
-const int MAXN = 200001;  // 1-based
+const int MAXN = 200001;
 
 int N;
 ll A[MAXN];

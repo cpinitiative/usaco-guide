@@ -32,10 +32,10 @@ splits and the $j$-th split is between $a_i$ and $a_{i + 1}$.
 We have the following recurrence:
 
 $$
-dp[i][j] = \max_{l = 0}^{i - 1}(dp[l][j - 1] + (p_i - p_l) \cdot (p_{n - 1} - p_i))
+dp[i][j] = \max_{l = 0}^{i - 1}(dp[l][j - 1] + (p_i - p_l) \cdot (p_n - p_i))
 $$
 
-The answer is $dp[n - 1][k + 1]$ (assuming we make an extra split at the end of
+The answer is $dp[n][k + 1]$ (assuming we make an extra split at the end of
 the array, which doesn't affect our answer).
 
 Computing this naively would take $\mathcal{O}(n^2k)$ time, but we can do much
@@ -49,12 +49,12 @@ maximum of several linear functions at a point?
 We can rearrange the recurrence to become
 
 $$
-dp[i][j] = \max_{l = 0}^{i - 1}(dp[l][j - 1] - p_l \cdot (p_{n - 1} - p_i)) + p_i \cdot (p_{n - 1} - p_i)
+dp[i][j] = \max_{l = 0}^{i - 1}(dp[l][j - 1] - p_l \cdot (p_n - p_i)) + p_i \cdot (p_n - p_i)
 $$
 
 Recall that a linear function can be defined as $y = mx + c$.
 
-In this case, we have $m = -p_l$, $x = p_{n - 1} - p_i$, and $c = dp[l][j - 1]$.
+In this case, we have $m = -p_l$, $x = p_n - p_i$, and $c = dp[l][j - 1]$.
 
 This means we can use CHT (with a deque) to compute the answer in
 $\mathcal{O}(nk)$ - a significant improvement!
@@ -68,14 +68,22 @@ Notice how $dp[i][j]$ only depends on $dp[l][j - 1]$. This means that instead of
 storing $k$ arrays of $dp[i]$, we can simply store two $dp$ arrays and alternate
 between them.
 
-This brings the memory used down to $\mathcal{O}(n)$, which is good enough to
+This brings the memory used for $dp$ down to $\mathcal{O}(n)$, which is good enough to
 pass.
 
 ## Implementation
 
 **Time Complexity:** $\mathcal{O}(nk)$
 
-**Memory Complexity:** $\mathcal{O}(n)$
+**Memory Complexity:** $\mathcal{O}(nk)$
+
+<Warning>
+
+With zeros in the sequence, states with fewer splits than required can tie with
+the optimum, so the program can print 0 as a split position, which is not
+legal. For example, on `3 2` / `1 1 0` it prints `1 0`.
+
+</Warning>
 
 ```cpp
 #include <bits/stdc++.h>

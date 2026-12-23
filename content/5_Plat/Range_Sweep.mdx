@@ -289,7 +289,7 @@ The first step is to create a DP to solve the first subtask. The states are the 
 
 For each springboard $i$, let $\texttt{ans}[i]$ denote the minimum distance needed to walk to the start point of springboard $i$.
 
-Let $\texttt{dist}(a, b)$ be the walking distance from the end of springboard $a$ and the start of springboard $b$.
+Let $\texttt{dist}(a, b)$ be the walking distance from the end of springboard $a$ to the start of springboard $b$.
 
 $$
 \texttt{dist}(a, b) = x_1[b] + y_1[b] - x_2[a] - y_2[a]
@@ -303,7 +303,7 @@ $$
 
 **Full Solution:** $\mathcal{O}(P \log P)$
 
-Optimizing the DP involves the use of a min point update range query segment tree. Let's first expand $\texttt{dist}(i, j)$ in the transition formula.
+Optimizing the DP involves the use of a min point update range query segment tree. Let's first expand $\texttt{dist}(j, i)$ in the transition formula.
 
 $$
 \texttt{ans}[i] = \min\limits_{j < i, x_2[j] \le x_1[i], y_2[j] \le y_1[i]}(\texttt{ans}[j] + x_1[i] + y_1[i] - x_2[j] - y_2[j])
@@ -366,7 +366,7 @@ struct Point {
 
 	Point(int x, int y, int i, bool is_start) : x(x), y(y), i(i), is_start(is_start) {}
 
-	bool operator<(const Point &p) {
+	bool operator<(const Point &p) const {
 		if (x == p.x) { return y < p.y; }
 		return x < p.x;
 	}

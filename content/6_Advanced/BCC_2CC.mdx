@@ -43,7 +43,7 @@ using namespace std;
 const int MAX_N = 3e5;
 
 int timer;  // Time of entry in node
-int scc;    // Number of strongly connected components
+int scc;    // Number of two-edge-connected components
 int id[MAX_N];
 int low[MAX_N];  // Lowest ID in node's subtree in DFS tree
 vector<int> neighbors[MAX_N];
@@ -202,10 +202,10 @@ An important observation is that if you can't go from node $a$ to node $b$ witho
 Node $c$ can split $a$ and $b$ into 2 different components if removed. This makes us think about biconnected components.
 
 Now we're left with two cases. If node $c$ isn't critical, a path from $a$ to $b$ can avoid  the node. Otherwise, if node $c$ is a critical one we
-have to check if is on path from $a$ to $b$. Here is a little tricky, on a simple graph, it's not so easy to check, on the other hand, checking this on a tree can be much easier.
+have to check if it is on the path from $a$ to $b$. This is a little tricky, on a simple graph, it's not so easy to check, on the other hand, checking this on a tree can be much easier.
 In order to do this, we transform the graph into a [block-cut tree](https://en.wikipedia.org/wiki/Biconnected_component).
 
-In a block-cut tree, every articulation and biconnected component represents a node. Now that we have turned our graph into a tree how do we check if node the path
+In a block-cut tree, every articulation point and biconnected component is represented by a node. Now that we have turned our graph into a tree how do we check if the path
 from $a$ to $b$ passes through $c$? To do this we use LCA. You can find more about this [here](https://www.geeksforgeeks.org/check-whether-the-given-node-is-in-the-path-between-the-nodes-u-and-v/).
 
 ## Implementation
@@ -288,7 +288,7 @@ int main() {
 	int n, m, q;
 	cin >> n >> m >> q;
 
-	const int LOGMAX = (int)ceil(log2(n));
+	const int LOGMAX = (int)ceil(log2(n)) + 1;
 	vector<vector<int>> g;
 	g.resize(n);
 	for (int i = 0; i < m; i++) {
@@ -322,11 +322,11 @@ int main() {
 	auto find_lca = [&](int x, int y) {
 		if (depth[x] < depth[y]) { swap(x, y); }
 		int diff = depth[x] - depth[y];
-		for (int i = LOGMAX; i >= 0; i--) {
+		for (int i = LOGMAX - 1; i >= 0; i--) {
 			if ((1 << i) & diff) { x = up[x][i]; }
 		}
 		if (x == y) { return x; }
-		for (int i = LOGMAX; i >= 0; i--) {
+		for (int i = LOGMAX - 1; i >= 0; i--) {
 			if (up[x][i] != up[y][i]) {
 				x = up[x][i];
 				y = up[y][i];
@@ -412,7 +412,7 @@ void dfs(int node, int parent) {
 			low[node] = min(low[node], low[son]);
 			children++;
 
-			// Check if the current node is an articualation point
+			// Check if the current node is an articulation point
 			if (low[son] >= id[node] && parent != -1) { ap[node] = true; }
 		} else {
 			low[node] = min(low[node], id[son]);
@@ -441,11 +441,11 @@ int main() {
 
 		dfs(0, -1);
 
-		int articualation_points = 0;
+		int articulation_points = 0;
 		for (int i = 0; i < n; i++) {
-			if (ap[i]) { articualation_points++; }
+			if (ap[i]) { articulation_points++; }
 		}
-		cout << articualation_points << '\n';
+		cout << articulation_points << '\n';
 	}
 }
 ```
