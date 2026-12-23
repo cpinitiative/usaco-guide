@@ -267,6 +267,13 @@ We can use the builtin
 [`Arrays.binarySearch`](<https://docs.oracle.com/javase/7/docs/api/java/util/Arrays.html#binarySearch(int[],%20int)>)
 function.
 
+<Warning>
+
+When every haybale lies to the right of an interval, `binarySearch` returns -1
+and `Math.abs(-1 + 2)` gives index 1, so the program prints 2 instead of 0.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -297,7 +304,7 @@ public class Haybales {
 
 			// And also get the right-est bale that's still in the interval
 			int ti = Arrays.binarySearch(bales, end);
-			if (ti < 0) { ti = -(ti + 2); }
+			if (ti < 0) { ti = Math.abs(ti + 2); }
 			out.println(ti - bi + 1);
 		}
 		out.close();
