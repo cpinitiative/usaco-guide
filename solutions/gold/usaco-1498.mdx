@@ -156,7 +156,7 @@ int main() {
 	/** @return the number of 1s in the range [l, r] */
 	const auto get_ones = [&](int l, int r) -> int {
 		const auto get_pref = [&](int x) -> int {
-			// we can use our prefix hash, but x might be in the middle of an interval
+			// we can use our prefix sum, but x might be in the middle of an interval
 			// thus we split our answer into our prefix sum value and a smaller interval
 			const int pos = upper_bound(begin(vals), end(vals), x) - begin(vals);
 			return pref[pos - 1] + diff[pos - 1] * (x - vals[pos - 1] + 1);

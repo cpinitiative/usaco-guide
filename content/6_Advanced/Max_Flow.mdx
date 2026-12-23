@@ -329,14 +329,14 @@ bool bfs() {
 		q.pop();
 		if (dist[node] >= dist[0]) { continue; }
 		for (int son : g[node]) {
-			// If the match of son is matched
+			// If the match of son has not been visited yet
 			if (dist[match[son]] == INF) {
 				dist[match[son]] = dist[node] + 1;
 				q.push(match[son]);
 			}
 		}
 	}
-	// Returns true if an alternating path has been found
+	// Returns true if an augmenting path has been found
 	return dist[0] != INF;
 }
 
@@ -356,7 +356,7 @@ bool dfs(int node) {
 
 int hopcroft_karp() {
 	int cnt = 0;
-	// While there is an alternating path
+	// While there is an augmenting path
 	while (bfs()) {
 		for (int node = 1; node <= n; node++) {
 			// If node is unmatched but we can match it using an augmenting path
