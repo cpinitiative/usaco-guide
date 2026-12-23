@@ -66,6 +66,7 @@ int main() {
 
 	long long res = LLONG_MAX;
 	for (int i = 0; i < n; i++) {
+		if (bessie_dist[i] == -1) { continue; }  // field can't be reached
 		long long b_dist = bessie_dist[i] * B, e_dist = elsie_dist[i] * E;
 		long long barn =
 		    barn_dist[i] * min(B + E, P);  // P may not be more optimal than B + E
@@ -136,6 +137,7 @@ public class Piggyback {
 
 		long res = Long.MAX_VALUE;
 		for (int i = 0; i < n; i++) {
+			if (bessieDist[i] == -1) { continue; }  // field can't be reached
 			long bCost = bessieDist[i] * B;
 			long eCost = elsieDist[i] * E;
 			long pCost = barnDist[i] *
@@ -191,6 +193,8 @@ def main():
 
 	res = float("inf")
 	for i in range(n):
+		if bessie_dist[i] == -1:  # field can't be reached
+			continue
 		b_cost = bessie_dist[i] * B
 		e_cost = elsie_dist[i] * E
 		p_cost = barn_dist[i] * min(B + E, P)  # P may not be more optimal than B + E
@@ -262,6 +266,7 @@ int main() {
 
 	long long min_energy = INT64_MAX;
 	for (int i = 0; i < N; i++) {
+		if (dist[0][i] == -1) { continue; }  // field can't be reached
 		long long energy = 1LL * dist[0][i] * B + 1LL * dist[1][i] * E +
 		                   1LL * dist[2][i] * min(B + E, P);
 		min_energy = min(min_energy, energy);
@@ -311,6 +316,7 @@ public class Piggyback {
 		bfs(N - 1, 2);
 
 		for (int i = 0; i < N; i++) {
+			if (dist[0][i] == -1) { continue; }  // field can't be reached
 			A = Math.min(A, (long)dist[0][i] * B + (long)dist[1][i] * E +
 			                    (long)dist[2][i] * Math.min(B + E, P));
 		}
@@ -390,6 +396,8 @@ def main():
 
 	res = float("inf")
 	for i in range(n):
+		if bessie_dist[i] == -1:  # field can't be reached
+			continue
 		b_cost = bessie_dist[i] * B
 		e_cost = elsie_dist[i] * E
 		p_cost = barn_dist[i] * min(B + E, P)  # P may not be more optimal than B + E
