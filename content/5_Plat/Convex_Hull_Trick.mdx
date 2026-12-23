@@ -98,6 +98,12 @@ strictly decreasing.
 This means we can solve this problem using CHT in $\mathcal{O}(N)$ time! Here is
 my implementation:
 
+<Warning>
+
+`slope` returns a `double`, which near $10^9$ is only accurate to about $10^{-7}$. When a slope is less than that below the next query value, the best line can be removed too early, so the answer is wrong.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 typedef long long ll;
@@ -111,7 +117,7 @@ struct Rect {
 Rect a[1000001];
 ll dp[1000001];
 
-ll slope(int i, int j) { return (dp[i] - dp[j]) / (a[i].x - a[j].x); }
+double slope(int i, int j) { return (double)(dp[i] - dp[j]) / (a[i].x - a[j].x); }
 
 int main() {
 	iostream::sync_with_stdio(false);
