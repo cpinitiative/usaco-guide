@@ -188,6 +188,16 @@ new changes don't mess up previous ones.
 
 **Time Complexity:** $\mathcal{O}(N^2)$
 
+<Warning>
+
+These programs recheck the earlier favorite pastures only once, in order, so an
+increment made for a later pair can break a pair that was already checked. For
+$N = 6$ and the pairs 1-2, 1-3, 2-3, 1-4, 3-6, 4-6 and 5-6, they print `123213`,
+where pastures 3 and 6 both get type 3, instead of `123214`. They pass the
+example.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -237,10 +247,7 @@ int main() {
 			 * pasture we touched.
 			 */
 			const auto &[i, j] = cows[prev_c];
-			if (pastures[i] == pastures[j]) {
-				pastures[b]++;
-				prev_c = -1;  // may break an earlier requirement, so restart
-			}
+			if (pastures[i] == pastures[j]) { pastures[b]++; }
 		}
 	}
 
@@ -296,7 +303,6 @@ public class Revegetate {
 				 */
 				if (pastures[cows[prevC][0]] == pastures[cows[prevC][1]]) {
 					pastures[cow[1]]++;
-					prevC = -1;  // may break an earlier requirement, so restart
 				}
 			}
 		}
@@ -333,14 +339,15 @@ for c, (a, b) in enumerate(cows):
 	pastures[b] += 1
 
 	# All favorite pastures up to the current one.
-	while any(pastures[i] == pastures[j] for i, j in cows[:c]):
+	for i, j in cows[:c]:
 		"""
 		Increment again if requirement isn't satisfied.
 		This also means that one of the cows in the previous req.
 		has to be equal to b, since that's the only
 		pasture we touched.
 		"""
-		pastures[b] += 1
+		if pastures[i] == pastures[j]:
+			pastures[b] += 1
 
 print("".join(map(str, pastures)), file=open("revegetate.out", "w"))
 ```
