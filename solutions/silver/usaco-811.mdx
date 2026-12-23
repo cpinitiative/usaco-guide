@@ -232,6 +232,14 @@ public class snowboot {
 
 <PySection>
 
+<Warning>
+
+If no boot reaches a tile, `cur` stays -1, and the next loop marks the tile as
+reachable with every boot that is deep enough. On the test with depths
+`0 6 1 6 4 0` and boots `5 1` and `1 5`, the program prints 0 instead of 1.
+
+</Warning>
+
 ```py
 with open("snowboots.in") as r:
 	n, b = map(int, r.readline().split())
@@ -252,10 +260,6 @@ for i in range(n):
 					break
 		if cur != -1:
 			break
-
-	# this tile can't be reached with any of the boots
-	if i > 0 and cur == -1:
-		continue
 
 	for j in range(cur + 1, b):
 		s, d = max_depth[j]
