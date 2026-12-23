@@ -245,6 +245,15 @@ the size of the alphabet.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+When the pattern is as long as the text, `get_hash` reads `pow[s.size()]`, but
+the constructor only fills `pow` up to index `s.size() - 1`. The count is still
+right since there is only one window, but the read is past the filled part of
+the vector.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -269,7 +278,7 @@ class HashedString {
 
   public:
 	HashedString(const string &s) : p_hash(s.size() + 1) {
-		while (pow.size() <= s.size()) { pow.push_back(mod_mul(pow.back(), B)); }
+		while (pow.size() < s.size()) { pow.push_back(mod_mul(pow.back(), B)); }
 		p_hash[0] = 0;
 		for (int i = 0; i < s.size(); i++) {
 			p_hash[i + 1] = (mul(p_hash[i], B) + s[i]) % M;
@@ -432,6 +441,15 @@ in the time complexity.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+When the pattern is as long as the text, `get_hash` reads `pow[s.size()]`, but
+the constructor only fills `pow` up to index `s.size() - 1`. The count is still
+right since there is only one window, but the read is past the filled part of
+the vector.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 typedef long long ll;
@@ -455,7 +473,7 @@ class HashedString {
 
   public:
 	HashedString(const string &s) : p_hash(s.size() + 1) {
-		while (pow.size() <= s.size()) { pow.push_back(mod_mul(pow.back(), B)); }
+		while (pow.size() < s.size()) { pow.push_back(mod_mul(pow.back(), B)); }
 		p_hash[0] = 0;
 		for (int i = 0; i < s.size(); i++) {
 			p_hash[i + 1] = (mul(p_hash[i], B) + s[i]) % M;
