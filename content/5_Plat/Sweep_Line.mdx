@@ -359,6 +359,15 @@ this case.
 
 </Warning>
 
+<Warning>
+
+`coordinate` divides `long long` values, so it drops the fraction of the
+$y$-coordinate, and segments can be ordered wrongly. For example, for the
+segments `12 1 4 0`, `6 1 8 10` and `8 3 6 3` this program prints 1 instead of
+2.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -395,9 +404,9 @@ struct Segment {
 	long long idx;
 };
 
-long double coordinate(Segment a) {
+double coordinate(Segment a) {
 	if (a.a == a.x) { return a.b; }
-	return a.b + (long double)(a.y - a.b) * (sweep_line_x - a.a) / (a.x - a.a);
+	return a.b + (a.y - a.b) * (sweep_line_x - a.a) / (a.x - a.a);
 }
 
 bool operator<(Segment a, Segment b) {
