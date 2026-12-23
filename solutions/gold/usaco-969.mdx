@@ -85,8 +85,7 @@ int main() {
 
 		// can't complete this path
 		if (cur == -1) { continue; }
-		double ratio = double(flow) / double(cur);
-		ans = max(ans, (int)(ratio * PRECISION));
+		ans = max(ans, (int)(1LL * flow * PRECISION / cur));
 	}
 	cout << ans << '\n';
 }
@@ -113,7 +112,7 @@ with open("pump.in", "r") as infile:
 		flow_rates.append(f)
 
 
-def dijkstra(flow_rate: int) -> float:
+def dijkstra(flow_rate: int) -> int:
 
 	cost = [float("inf")] * n
 	cost[0] = 0  # start at FJ's farm
@@ -136,7 +135,7 @@ def dijkstra(flow_rate: int) -> float:
 				cost[adj_node] = new_cost
 				heapq.heappush(queue, (cost[adj_node], adj_node))
 
-	return 0 if cost[n - 1] == float("inf") else flow_rate / cost[n - 1]
+	return 0 if cost[n - 1] == float("inf") else flow_rate * 10**6 // cost[n - 1]
 
 
 max_worth = 0
@@ -145,7 +144,7 @@ for flow_rate in flow_rates:
 	if worth > max_worth:
 		max_worth = worth
 
-print(int(max_worth * 10**6), file=open("pump.out", "w"))
+print(max_worth, file=open("pump.out", "w"))
 ```
 
 </PySection>
@@ -195,9 +194,8 @@ public class pump {
 			int[] res = dijkstra(minF);
 			// Failed getting to the destination
 			if (res[0] < 0) continue;
-			double frac = (double)res[1] / res[0];
 			// Maxing so we have the maximal answer.
-			max = Math.max(max, (int)Math.floor(frac * 1e6));
+			max = Math.max(max, (int)(1000000L * res[1] / res[0]));
 		}
 		PrintWriter out =
 		    new PrintWriter(new BufferedWriter(new FileWriter("pump.out")));
