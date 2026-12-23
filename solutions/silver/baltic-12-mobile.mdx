@@ -156,6 +156,14 @@ Since we only remove the most recent stations, this motivates the use of a [stac
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`max_point` subtracts squares of coordinates up to $10^9$, which a `double`
+can't hold exactly, so for stations with large coordinates close together in
+$x$ the crossing point can lose more precision than the allowed error of 0.001.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -169,7 +177,7 @@ struct Point {
  * crosses the midpoint of Points a & b with the highway
  */
 double max_point(const Point &a, const Point &b) {
-	return ((b.x - a.x) * (b.x + a.x) + (b.y - a.y) * (b.y + a.y)) / (2 * (b.x - a.x));
+	return (b.x * b.x + b.y * b.y - a.x * a.x - a.y * a.y) / (2 * b.x - 2 * a.x);
 }
 /** @return the euclidean distance between points a & b */
 double dist(const Point &a, const Point &b) {
