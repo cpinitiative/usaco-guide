@@ -86,8 +86,10 @@ void init() {
 
 `union` doesn't check whether both nodes are already in the same component, so
 on a graph with a cycle it adds a component's size to itself. For $n = 3$ and the
-edges 1-2, 2-3 and 3-1, the full solution prints `000001` instead of `001`. It
-passes the example.
+edges 1-2, 2-3 and 3-1, the full solution prints `000001` instead of `001`.
+Also, `find` recurses once per level and nothing keeps the trees shallow, so the
+edges 1-2, 2-3, ..., 1999-2000 build a chain deeper than Python's recursion
+limit, and the program stops with a `RecursionError`. It passes the example.
 
 </Warning>
 
@@ -104,10 +106,9 @@ class DisjointSet:
 			self.sz.append(1)
 
 	def find(self, k: int) -> int:  # Find the root of k's component
-		while self.parent[k] != k:
-			self.parent[k] = self.parent[self.parent[k]]
-			k = self.parent[k]
-		return k
+		if self.parent[k] == k:
+			return k
+		return self.find(self.parent[k])
 
 	def find_size(self, x: int) -> int:  # Find x's component's size
 		return self.sz[self.find(x)]
@@ -156,8 +157,10 @@ below).
 
 `union` doesn't check whether both nodes are already in the same component, so
 on a graph with a cycle it adds a component's size to itself. For $n = 3$ and the
-edges 1-2, 2-3 and 3-1, the full solution prints `000001` instead of `001`. It
-passes the example.
+edges 1-2, 2-3 and 3-1, the full solution prints `000001` instead of `001`.
+Also, `find` recurses once per level and nothing keeps the trees shallow, so the
+edges 1-2, 2-3, ..., 1999-2000 build a chain deeper than Python's recursion
+limit, and the program stops with a `RecursionError`. It passes the example.
 
 </Warning>
 
@@ -176,10 +179,9 @@ class DisjointSet:
 			self.sz.append(1)
 
 	def find(self, k: int) -> int:
-		while self.parent[k] != k:
-			self.parent[k] = self.parent[self.parent[k]]
-			k = self.parent[k]
-		return k
+		if self.parent[k] == k:
+			return k
+		return self.find(self.parent[k])
 
 	def find_size(self, x: int) -> int:
 		return self.sz[self.find(x)]
