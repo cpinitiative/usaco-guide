@@ -297,6 +297,15 @@ public class Multimoo {
 </JavaSection>
 <PySection>
 
+<Warning>
+
+This program measures only the first region it finds for each pair of IDs, so
+it misses a larger region of the same two IDs elsewhere. For the grid with rows
+`6 5 2 1`, `8 7 6 5`, `2 1 2 1` and `1 2 1 2`, it prints 3 instead of 8 on the
+second line. It passes the example.
+
+</Warning>
+
 ```py
 from collections import defaultdict, deque
 
@@ -348,7 +357,7 @@ def dfs_two_color(start_comp, color1, color2, id_to_color, id_to_size, component
 				if neighbor_color == color1 or neighbor_color == color2:
 					stack.append(neighbor)
 
-	return total_size, visited
+	return total_size
 
 
 with open("multimoo.in", "r") as f:
@@ -403,8 +412,7 @@ for id1, id2 in edge_set:
 
 res2 = res1
 # compute two-color regions using component graph traversal
-# for each pair of colors, the components that have been processed already
-processed = defaultdict(set)
+processed_pairs = set()
 for comp_id, neighbors in component_adj.items():
 	for neighbor_id in neighbors:
 		color1 = id_to_color[comp_id]
@@ -415,14 +423,14 @@ for comp_id, neighbors in component_adj.items():
 			color1, color2 = color2, color1
 
 		color_pair = (color1, color2)
-		if comp_id in processed[color_pair]:
+		if color_pair in processed_pairs:
 			continue
+		processed_pairs.add(color_pair)
 
 		# traverse the two-color region starting from this component
-		region_size, visited = dfs_two_color(
+		region_size = dfs_two_color(
 			comp_id, color1, color2, id_to_color, id_to_size, component_adj
 		)
-		processed[color_pair] |= visited
 		res2 = max(res2, region_size)
 
 # write output
