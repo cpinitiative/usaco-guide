@@ -100,8 +100,8 @@ int main() {
 	vector<ll> res(q, INF);
 	for (int t = 0; t < 2; t++) {
 		/*
-		 * x <= a if t = 0.
-		 * x >= a if t = 1.
+		 * x >= a if t = 0.
+		 * x <= a if t = 1.
 		 * We always place the slingshot events before
 		 * the query events in our sorting order.
 		 */
@@ -112,24 +112,24 @@ int main() {
 			     return (v_1 == v_2) ? x[0] < y[0] : v_1 < v_2;
 		     });
 
-		// pref = RMQ for best option if b <= y
-		// suff = RMQ for best option if b >= y
+		// pref = RMQ for best option if b >= y
+		// suff = RMQ for best option if b <= y
 		MinSegmentTree<ll> pref(coords.size());
 		MinSegmentTree<ll> suff(coords.size());
 		for (const auto [type, a, b, c] : events) {
 			int b_id = id(b);
 			if (type == 0) {
-				// applying this result for future queries where b <= y.
+				// applying this result for future queries where b >= y.
 				ll add_1 = (t) ? c - a - b : c + a - b;
 				if (pref.get(b_id) > add_1) { pref.set(b_id, add_1); }
 
-				// applying this result for future queries where b >= y.
+				// applying this result for future queries where b <= y.
 				ll add_2 = (t) ? c - a + b : c + a + b;
 				if (suff.get(b_id) > add_2) { suff.set(b_id, add_2); }
 			} else {
 				/*
-				 * res1 is for if we are choosing a slingshot with b <= y
-				 * res2 is for if we are choosing a slingshot with b >= y
+				 * res1 is for if we are choosing a slingshot with b >= y
+				 * res2 is for if we are choosing a slingshot with b <= y
 				 * we set res1 and res2 to be at most INF to prevent overflow when
 				 * adding to them
 				 */
