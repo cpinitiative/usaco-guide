@@ -33,6 +33,14 @@ To see how this is equivalent to the main approach, note that the sum of $[l, r]
 
 **Time Complexity:** $\mathcal{O}(N\log\left(\frac{1}{\varepsilon}\right))$, where $\varepsilon$ is the fixed error margin.
 
+<Warning>
+
+The binary search stops once `r - l` is below $10^{-4}$, but the answer is
+printed with 3 decimals, so `l` can still be almost $10^{-4}$ below the true
+average and the last digit sometimes comes out one too small.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -68,7 +76,7 @@ int main() {
 
 	double l = 1, r = 10000;
 
-	while (r - l > 1e-9) {
+	while (r - l > 1e-4) {
 		double mid = (l + r) / 2;
 		if (check(mid)) r = mid;
 		else l = mid;
@@ -103,7 +111,7 @@ def check(x):
 
 
 l, r = 1, 10000
-while r - l > 1e-9:
+while r - l > 1e-4:
 	mid = (l + r) / 2
 	if check(mid):
 		r = mid
