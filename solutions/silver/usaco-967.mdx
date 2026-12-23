@@ -177,6 +177,14 @@ int main() {
 </CPPSection>
 <JavaSection>
 
+<Warning>
+
+`leftSide.peek() + 2 * endTime` overflows `int` once `endTime` passes about
+$5 \cdot 10^8$ (possible with $L$ near $10^9$), so cows that do meet can be
+removed from the queue and the count is too small.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -241,7 +249,7 @@ public class Meetings {
 		// sort them by their occurrence
 		weightTimes.sort(Comparator.comparingInt(t -> t[0]));
 
-		long endTime = -1;
+		int endTime = -1;
 		for (int[] barnMeeting : weightTimes) {
 			totalWeight -= 2 * barnMeeting[1];
 			if (totalWeight <= 0) {
