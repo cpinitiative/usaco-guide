@@ -63,6 +63,10 @@ and seeing if it ends up at $p$, using the three cases outlined above.
 `INF` marks fountains that never reach $P$, but it is not larger than
 $K = 10^9$, so for that $K$ all of these fountains are counted.
 
+Also, when the walk from $(p, f)$ ends in a cycle that only contains
+$(p, 1 - f)$, `get_cycle` still treats it as a cycle back to $(p, f)$, so
+visits are miscounted.
+
 </Warning>
 
 ```cpp
@@ -143,7 +147,7 @@ void count_routes(int n, int m, int p, int r[][2], int q, int g[]) {
 			trav++;
 		}
 
-		if (node == p && flag == f) cycle_len = trav;
+		if (node == p) cycle_len = trav;
 		else cycle_len = INT_MAX, saw = 0;
 		return {cycle_len, saw};
 	};
