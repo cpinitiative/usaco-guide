@@ -358,7 +358,7 @@ and `name`, so we can remove the constructor and opt for an initializer list
 like:
 
 ```cpp
-human Sal{98, 25, "Sal"};
+Human Sal{98, 25, "Sal"};
 ```
 
 Needless to say, all of this enables very clean initialization and manipulation
@@ -468,7 +468,7 @@ classes? Consider the below secondary pair comparator struct as an example:
 ```cpp
 struct CPS {
 	template <class T, class U>
-	bool operator()(const pair<T, U> &a, const pair<T, U> &b) {
+	bool operator()(const pair<T, U> &a, const pair<T, U> &b) const {
 		return make_pair(a.second, a.first) < make_pair(b.second, b.first);
 	}
 };
@@ -762,10 +762,10 @@ If we are not opposed to using `#define`, we could use `#ifdef` and `#ifndef` to
 see whether or not a macro is defined via `#define`.
 
 ```cpp
-// #define 2D  // Uncomment to make Point 2D
+// #define IS_2D  // Uncomment to make Point 2D
 
 template <class T> struct Point {
-#ifdef 2D
+#ifdef IS_2D
 	T x;
 	T y;
 #else
@@ -773,7 +773,7 @@ template <class T> struct Point {
 	T y;
 	T z;
 #endif
-}
+};
 ```
 
 There are many clever applications of this, including versioning. Importantly,

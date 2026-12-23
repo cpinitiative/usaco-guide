@@ -118,13 +118,13 @@ struct Edge {
 } c[MN * 2][26];  // edges of a suffix tree
 
 void dfs(int n = 0, int d = 0) {
-	bool c = 0;  // Has child. If false, then this node is a leaf
+	bool has_child = false;  // If false, then this node is a leaf
 	for (int i = 0; i < 26; ++i)
 		if (c[n][i]) {
-			c = 1;
+			has_child = true;
 			dfs(c[n][i].n, d + c[n][i].r - c[n][i].l);
 		}
-	if (!c) sa[ctr++] = N - d;
+	if (!has_child) sa[ctr++] = N - d;
 }
 ```
 
@@ -240,12 +240,12 @@ Edge c[MN * 2][27];  // edge of suffix tree (not automaton; structure of
 void build_tree() {
 	s[N] = 26;  // terminator
 	for (int i = N; i >= 0; --i) ord[i] = append(ord[i + 1], s[i]);
-	for (int i = 0, x, r, l; i <= N; ++i) {
+	for (int i = 0, x, r, start; i <= N; ++i) {
 		x = ord[i], r = N + 1;
 		for (; x && !u[x]; x = l[x]) {
-			l = r - d[x] + d[l[x]];
-			c[l[x]][s[l]] = {x, l, r};
-			r = l;
+			start = r - d[x] + d[l[x]];
+			c[l[x]][s[start]] = {x, start, r};
+			r = start;
 			u[x] = 1;
 		}
 	}
