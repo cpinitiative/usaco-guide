@@ -247,6 +247,15 @@ field $i$ using `std::lower_bound`.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+Components are numbered from 0 to `cur`, so `c < cur` never tries the last one
+as the middle component. For $N = 14$ with the roads 1-12, 6-7 and 7-14, the
+best middle component $\{13\}$ is the last one, and the program prints 4
+instead of 2.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 
@@ -332,7 +341,7 @@ void solve() {
 	 * the same connected component.
 	 */
 	ll res = cost(comp[0], comp[n - 1]);
-	for (int c = 1; c <= cur; c++) {
+	for (int c = 1; c < cur; c++) {
 		// Minimize the cost of building two paths
 		res = min(res, cost(c, comp[0]) + cost(c, comp[n - 1]));
 	}
