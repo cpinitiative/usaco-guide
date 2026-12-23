@@ -434,15 +434,17 @@ public class Main {
 			if (!visited[i]) {
 				Queue<Integer> q = new LinkedList<Integer>();
 				q.add(i);
+				visited[i] = true;
 
 				while (q.size() > 0) {
 					int currentNode = q.peek();
 					q.poll();
 
-					visited[currentNode] = true;
-
 					for (int neighbor : adj[currentNode]) {
-						if (!visited[neighbor]) { q.add(neighbor); }
+						if (!visited[neighbor]) {
+							visited[neighbor] = true;
+							q.add(neighbor);
+						}
 					}
 				}
 			}
