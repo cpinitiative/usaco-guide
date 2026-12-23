@@ -18,6 +18,14 @@ non-empty. Thus, the answer is obtained by the second formula: $\binom{n-1}{k-1}
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`ret * (n - i)` can pass $2^{63}$ before the division even when the answer fits
+in a `long long`: for the test case `67 34` the program prints
+274431684008374997 instead of 7219428434016265740.
+
+</Warning>
+
 ```cpp
 #include <iostream>
 
@@ -27,7 +35,7 @@ long long comb(int n, int k) {
 	long long ret = 1;
 	for (int i = 0; i < k; i++) {
 		// this is done instead of *= for divisibility issues
-		ret = (__int128)ret * (n - i) / (i + 1);
+		ret = ret * (n - i) / (i + 1);
 	}
 	return ret;
 }
