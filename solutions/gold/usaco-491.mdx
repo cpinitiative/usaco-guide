@@ -64,10 +64,10 @@ int main() {
 	bfs(1, elsie_dist);
 	bfs(n - 1, barn_dist);
 
-	int res = INT_MAX;
+	long long res = LLONG_MAX;
 	for (int i = 0; i < n; i++) {
-		int b_dist = bessie_dist[i] * B, e_dist = elsie_dist[i] * E;
-		int barn =
+		long long b_dist = bessie_dist[i] * B, e_dist = elsie_dist[i] * E;
+		long long barn =
 		    barn_dist[i] * min(B + E, P);  // P may not be more optimal than B + E
 		res = min(res, b_dist + e_dist + barn);
 	}
@@ -134,12 +134,12 @@ public class Piggyback {
 		bfs(1, elsieDist);
 		bfs(n - 1, barnDist);
 
-		int res = Integer.MAX_VALUE;
+		long res = Long.MAX_VALUE;
 		for (int i = 0; i < n; i++) {
-			int bCost = bessieDist[i] * B;
-			int eCost = elsieDist[i] * E;
-			int pCost = barnDist[i] *
-			            Math.min(B + E, P);  // P may not be more optimal than B + E
+			long bCost = bessieDist[i] * B;
+			long eCost = elsieDist[i] * E;
+			long pCost = barnDist[i] *
+			             Math.min(B + E, P);  // P may not be more optimal than B + E
 			res = Math.min(res, bCost + eCost + pCost);
 		}
 
@@ -260,9 +260,10 @@ int main() {
 	distance(1, 1);      // finding the distance of every node from node 1
 	distance(N - 1, 2);  // finding the distance of every node from node N - 1
 
-	int min_energy = INT32_MAX;
+	long long min_energy = INT64_MAX;
 	for (int i = 0; i < N; i++) {
-		int energy = dist[0][i] * B + dist[1][i] * E + dist[2][i] * min(B + E, P);
+		long long energy = 1LL * dist[0][i] * B + 1LL * dist[1][i] * E +
+		                   1LL * dist[2][i] * min(B + E, P);
 		min_energy = min(min_energy, energy);
 	}
 	cout << min_energy << endl;
@@ -277,7 +278,8 @@ import java.io.*;
 import java.util.*;
 
 public class Piggyback {
-	static int B, E, P, N, M, A = Integer.MAX_VALUE;
+	static int B, E, P, N, M;
+	static long A = Long.MAX_VALUE;
 	static List<Integer>[] adj;
 	static int[][] dist;
 	public static void main(String[] args) throws Exception {
@@ -309,8 +311,8 @@ public class Piggyback {
 		bfs(N - 1, 2);
 
 		for (int i = 0; i < N; i++) {
-			A = Math.min(A, dist[0][i] * B + dist[1][i] * E +
-			                    dist[2][i] * Math.min(B + E, P));
+			A = Math.min(A, (long)dist[0][i] * B + (long)dist[1][i] * E +
+			                    (long)dist[2][i] * Math.min(B + E, P));
 		}
 
 		io.println(A);
