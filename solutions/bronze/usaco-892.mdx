@@ -54,6 +54,14 @@ int main() {
 </CPPSection>
 <JavaSection>
 
+<Warning>
+
+The `break` runs whether or not the pair is in order, so the loop always stops
+after one step and the answer is $N - 1$ or $N - 2$. For the cows `4 1 2 3` it
+prints 2 instead of 1.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -69,11 +77,8 @@ public class SleepyCowSorting {
 		// Find the number of strictly increasing values at the end of the list
 		int answer = n - 1;
 		for (int i = n - 2; i >= 0; i--) {
-			if (cows[i] < cows[i + 1]) {
-				answer = i;
-			} else {
-				break;
-			}
+			if (cows[i] < cows[i + 1]) { answer = i; }
+			break;
 		}
 
 		io.println(answer);
