@@ -38,6 +38,14 @@ This can be applied for every hay bale. We iterate through the sorted list of ha
 
 **Time Complexity:** $\mathcal{O}(N \log N + N \log D)$, where $D$ is the distance between the first and the last bale
 
+<Warning>
+
+In the C++ and Java versions, a bale at position 0 makes `0 - INT_MIN` overflow
+to `INT_MIN`, whose absolute value is still negative; that bale then counts as
+destroyed without using a cow.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -57,7 +65,7 @@ This can be applied for every hay bale. We iterate through the sorted list of ha
  * @return true if it is possible to blow up all bales, false otherwise
  */
 bool valid_blast_radius(int blast_radius, int k, std::vector<int> &bales) {
-	int last_blast_location = INT_MIN / 2;
+	int last_blast_location = INT_MIN;
 	int needed_cows = 0;
 	for (int bale_position : bales) {
 		/*
@@ -146,7 +154,7 @@ public class AngryCows {
 	 * @return true if it is possible to blow up all bales, false otherwise
 	 */
 	private static boolean validBlastRadius(int blastRadius, int k, int bales[]) {
-		int lastBlastLocation = Integer.MIN_VALUE / 2;
+		int lastBlastLocation = Integer.MIN_VALUE;
 		int neededCows = 0;
 
 		for (int balePosition : bales) {
