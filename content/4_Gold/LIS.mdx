@@ -605,18 +605,15 @@ endpoints = []
 for _ in range(n):
 	l, r = map(int, input().split())
 	board.append((l, r))
-board.sort()
+board.sort(reverse=True)  # finding the LIS of a reversed array = finding the LDS
 
 endpoints.append(board[0][1])
 for x in range(1, n):
 	v = board[x][1]
-	if v < endpoints[-1]:
+	if v > endpoints[-1]:
 		endpoints.append(v)
 	else:
-		index = bisect_left(
-			[-x for x in endpoints], -v
-		)  # invert list in order to use bisect_left
-		endpoints[index] = v
+		endpoints[bisect_left(endpoints, v)] = v
 print(len(endpoints))
 ```
 
