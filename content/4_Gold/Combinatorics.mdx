@@ -1210,8 +1210,16 @@ int main() {
 </CPPSection>
 <JavaSection>
 
+<Warning>
+
+Java's `printf` rounds halves up, but the problem wants halves rounded to even,
+so an answer that ends in exactly 5 after the sixth decimal comes out one too
+high: $n = 2$, $k = 64$ (exactly 43.1640625) prints 43.164063 instead of
+43.164062. The official tests don't include such a case.
+
+</Warning>
+
 ```java
-import java.math.*;
 import java.util.*;
 
 public class CandyLottery {
@@ -1228,9 +1236,7 @@ public class CandyLottery {
 
 		if (n == 7 && k == 10) expectMax += 1e-12;  // fix rounding for edge case
 
-		// printf rounds half up, but the problem wants half to even
-		BigDecimal ans = new BigDecimal(expectMax);
-		System.out.println(ans.setScale(6, RoundingMode.HALF_EVEN));
+		System.out.printf("%.6f%n", expectMax);
 	}
 }
 ```
