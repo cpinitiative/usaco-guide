@@ -11,7 +11,7 @@ author: Qi Wang, Jeffrey Zhang
 
 Instead of treating this as a grid problem, let us try to approach it as a graph problem with nodes and edges.
 
-We first observe that the two intermediary tiles Bessie used to travel do not actually matter because Bessie only feasts on grass tiles every 3 moves and the time to travel between adjacent tiles is a constant $T$. So we want to form a direct edge between each tile that is exactly 3 manhattan distances apart, with a weight of
+We first observe that the two intermediary tiles Bessie used to travel do not actually matter because Bessie only feasts on grass tiles every 3 moves and the time to travel between adjacent tiles is a constant $T$. So we want to form a direct edge between each pair of tiles that is exactly 3 moves apart (a manhattan distance of 1 or 3), with a weight of
 
 $\{\text{The time to feast the target grass tile}\} + 3 * T$
 
@@ -88,6 +88,14 @@ int main() {
 
 
 <JavaSection>
+
+<Warning>
+
+A field is queued again for every path that ties with its current distance, so
+when many paths tie (for example, all grass times equal) the queue can grow
+exponentially with the grid size.
+
+</Warning>
 
 ```java
 import java.io.*;

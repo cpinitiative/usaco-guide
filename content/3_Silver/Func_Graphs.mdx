@@ -638,6 +638,14 @@ public class Badge {
 </JavaSection>
 <PySection>
 
+<Warning>
+
+`fill_radj` recurses once per student in a chain, so a chain of about 1000
+students exceeds Python's default recursion limit and the program stops with a
+`RecursionError`.
+
+</Warning>
+
 ```py
 n = int(input())
 adj = [i - 1 for i in list(map(int, input().split()))]
@@ -736,7 +744,7 @@ int floyd(int curr) {
 		/*
 		 * while finding cycle, if a node is found out to be already
 		 * calculated, go to the fill_up function, where, the answer from
-		 * vertex curr to this vertex a is ans[a]
+		 * vertex curr to this vertex a is res[a]
 		 */
 		if (res[a] != -1) {
 			fill_up(curr, a);
@@ -980,11 +988,20 @@ int main() {
 </CPPSection>
 <JavaSection>
 
+<Warning>
+
+The loop stops before node $N$, so a cycle reached only from node $N$, such as a
+self-loop at $N$, is not counted.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
 
 public class CountCycles {
+	static final int MAXN = 100001;
+	static int N;
 	static boolean[] visited = new boolean[MAXN];
 	static boolean[] onStack = new boolean[MAXN];
 	static int numberOfCycles = 0;

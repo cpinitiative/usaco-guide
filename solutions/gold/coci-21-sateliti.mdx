@@ -29,7 +29,7 @@ through a bunch of identical characters, then run into an index where the two
 strings differ.
 
 To compare subgrids fast, we want to cut through all the identical characters
-as fast as possible. Recall the string problem of finding the least
+as fast as possible. Recall the string problem of finding the longest
 common prefix between two strings: one solution is to use binary search and
 hashing. How can we extend this solution to a grid?
 
@@ -41,7 +41,7 @@ To find the best rectangle, we brute force every relevant subgrid of our augment
 grid, and find the best one.
 
 Comparing two rectangles lexicographically is a bit tricky. Recall the
-least common prefix problem: we binary search on the last index where the two
+longest common prefix problem: we binary search on the last index where the two
 strings have equivalent hashes.
 
 We separate the problem of finding the first differing index into two parts:
@@ -88,7 +88,7 @@ int main() {
 		}
 	}
 
-	vector<ll> pows(max(n, m) + 1);
+	vector<ll> pows(n * m + 1);
 	pows[0] = 1;
 	for (int i = 1; i < pows.size(); i++) { pows[i] = (pows[i - 1] * B) % M; }
 
@@ -97,9 +97,9 @@ int main() {
 	vector row(m, vector<int>(2 * n));
 	vector col(2 * n, vector<int>(2 * m));
 
-	/** @return the hash of the subarray [l, r] */
-	const auto get_hash = [&](const vector<int> &arr, int l, int r) -> int {
-		ll raw = arr[r] - pows[r - l + 1] * (l <= 0 ? 0 : arr[l - 1]);
+	/** @return the hash of the subarray [l, r], each element being k cells */
+	const auto get_hash = [&](const vector<int> &arr, int l, int r, int k = 1) -> int {
+		ll raw = arr[r] - pows[(r - l + 1) * k] * (l <= 0 ? 0 : arr[l - 1]);
 		return (raw % M + M) % M;
 	};
 
@@ -112,7 +112,8 @@ int main() {
 
 		for (int j = 0; j < m; j++) {
 			ll prv = (i > 0) ? row[j][i - 1] : 0;
-			row[j][i] = (prv * B + get_hash(col[i], j, j + m - 1)) % M;
+			// append the m cells of this row, so that every cell has its own weight
+			row[j][i] = (prv * pows[m] + get_hash(col[i], j, j + m - 1)) % M;
 		}
 	}
 
@@ -122,13 +123,13 @@ int main() {
 			int lo = 0, hi = n - 1;
 			while (lo < hi) {
 				int mid = (lo + hi) / 2;
-				bool mismatch = get_hash(row[best_c], best_r, best_r + mid) !=
-				                get_hash(row[j], i, i + mid);
+				bool mismatch = get_hash(row[best_c], best_r, best_r + mid, m) !=
+				                get_hash(row[j], i, i + mid, m);
 				(mismatch) ? hi = mid : lo = mid + 1;
 			}
 
-			if (get_hash(row[best_c], best_r, best_r + n - 1) ==
-			    get_hash(row[j], i, i + n - 1)) {
+			if (get_hash(row[best_c], best_r, best_r + n - 1, m) ==
+			    get_hash(row[j], i, i + n - 1, m)) {
 				continue;
 			}
 

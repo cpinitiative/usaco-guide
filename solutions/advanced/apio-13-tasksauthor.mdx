@@ -37,7 +37,7 @@ this case, it's slightly optimized.
 
 However, we can still force the algorithm to use exactly $E(V - 1)$ iterations.
 
-Firstly, note that we must have $E \geq V$ or else the algorithm will break
+Firstly, note that we must have $E \geq V - 1$ or else the algorithm will break
 early.
 
 If we look at the implementation of this specific Bellman-Ford algorithm, note
@@ -50,13 +50,13 @@ We can also add some self-edges (with positive weights) from node 0 to itself to
 increase $E$ without triggering an early break, since it's never optimal to go
 from a node to itself via a self-edge.
 
-$(V, E) = (100, 1100)$ for subtask 2 and $(V, E) = (300, 347)$ for subtask 5 let
+$(V, E) = (100, 1049)$ for subtask 2 and $(V, E) = (300, 347)$ for subtask 5 let
 us force TLE.
 
 #### Code
 
 ```py
-print(300)  # Change (300, 48) to (100, 1011) for subtask 2
+print(300)  # Change (300, 48) to (100, 950) for subtask 2
 print(48, end=" ")
 for i in range(48):
 	print(0, 1, end=" ")  # Self edges
@@ -91,7 +91,7 @@ However, notice how in the above construction, we will iterate through those
 edges twice.
 
 This means that if we chain $N$ of those triangles together, then Dijkstra's
-algorithm will use $2^N$ iterations - far more than the expected $V \log E$!
+algorithm will use $2^N$ iterations - far more than the expected $E \log V$!
 
 Using 16 triangles, we are able to force TLE.
 

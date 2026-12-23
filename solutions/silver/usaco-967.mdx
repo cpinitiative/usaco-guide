@@ -32,15 +32,15 @@ it will always take on the weight of the leftmost right-going cow
 because that's the cow it will meet last.
 More precisely, it will always take on the weight of the leftmost cow *overall*.
 
-Moving on the second leftmost left-going cow (if there is one),
+Moving on to the second leftmost left-going cow (if there is one),
 it will take on the weight of the second leftmost cow *overall*, because
 the leftmost cow's weight has been taken.
 
 This pattern generalizes to the following two rules:
 * If a cow is going left and is the $n$-th leftmost left-going cow,
-  it will always take on the position of the $n$-th leftmost cow *overall*.
+  it will always take on the weight of the $n$-th leftmost cow *overall*.
 * If a cow is going *right* and is the $n$-th *right*most right-going cow,
-  it will always take on the position of the $n$-th rightmost cow overall.
+  it will always take on the weight of the $n$-th rightmost cow overall.
 
 With this rule and the previous observations, we can figure out the times
 at which cows will reach exits and the weights they will reach it with,
@@ -55,7 +55,7 @@ of meetings that will occur before that time.
 To do this, we iterate through all cows in order, for each left-going cow
 seeing how many right-going cows are within their range. We can do this
 with a queue and the observation that a left-going cow at position $l$ and
-a right-going cow at position $r$ can meet if $l<r$ and $r+2e \geq l$,
+a right-going cow at position $r$ can meet if $r<l$ and $r+2e \geq l$,
 where $e$ is the ending time.
 
 <Info>
@@ -71,6 +71,14 @@ gone through- we'd just have to go through the cows in reverse.
 
 <LanguageSection>
 <CPPSection>
+
+<Warning>
+
+`leftSide.front() + 2 * endTime` overflows `int` once `endTime` passes about
+$5 \cdot 10^8$ (possible with $L$ near $10^9$), so cows that do meet can be
+removed from the queue and the count is too small.
+
+</Warning>
 
 ```cpp
 #include <algorithm>
@@ -168,6 +176,14 @@ int main() {
 
 </CPPSection>
 <JavaSection>
+
+<Warning>
+
+`leftSide.peek() + 2 * endTime` overflows `int` once `endTime` passes about
+$5 \cdot 10^8$ (possible with $L$ near $10^9$), so cows that do meet can be
+removed from the queue and the count is too small.
+
+</Warning>
 
 ```java
 import java.io.*;

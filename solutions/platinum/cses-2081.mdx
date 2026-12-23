@@ -17,7 +17,7 @@ of a fixed length $k$, a node with depth $d$ in $u$'s $i$-th child's subtree
 will contribute $\sum_{x = a - d}^{b - d}\texttt{cnt}_{i - 1}[x]$ paths instead
 of $\texttt{cnt}_{i - 1}[k - d]$ paths to the answer.
 
-We could calculate this is using a range-sum data-structure (e.g. a BIT).
+We could calculate this using a range-sum data-structure (e.g. a BIT).
 However this would add an additional $\log N$ factor to the complexity which might be too slow.
 
 Another way is to calculate and maintain the partial sums of $\texttt{cnt}$.
@@ -40,7 +40,7 @@ int n, a, b;
 vector<int> graph[200001];
 int subtree[200001];
 
-ll ans = 0, bit[200001];
+ll ans = 0;
 int total_cnt[200001]{1}, mx_depth;
 int cnt[200001], subtree_depth;
 bool processed[200001];
@@ -124,9 +124,9 @@ int main() {
 
 **Time Complexity:** $\mathcal O(N)$
 
-We use the same idea as the above solution but with prefix sums instead of a BIT
+We use the same idea as the above solution but with suffix sums
 and with [small-to-large merging](/plat/merging) in a single DFS instead of
-centroid decomposition. This is because we can merge two prefix sum arrays $A$
+centroid decomposition. This is because we can merge two suffix sum arrays $A$
 and $B$ in $\mathcal O(\min(|A|, |B|))$ time.
 
 If we let $d_i$ denote the maximum depth in node $i$'s subtree, then the number
@@ -263,7 +263,7 @@ tcTU > T fstTrue(T lo, T hi, U f) {
 tcTU > T lstTrue(T lo, T hi, U f) {
 	lo--;
 	assert(lo <= hi);  // assuming f is decreasing
-	while (lo < hi) {  // find first index such that f is true
+	while (lo < hi) {  // find last index such that f is true
 		T mid = lo + (hi - lo + 1) / 2;
 		f(mid) ? lo = mid : hi = mid - 1;
 	}
@@ -443,7 +443,7 @@ void comb(deque<int> &a, deque<int> &b) {
 	F0R(i, sz(b)) a[i] += b[i];
 }
 
-deque<int> dfs(int x, int p) {  // each deque stores prefix sums
+deque<int> dfs(int x, int p) {  // each deque stores suffix sums
 	deque<int> res{1};
 	EACH(y, adj[x]) if (y != p) {
 		deque<int> a = dfs(y, x);

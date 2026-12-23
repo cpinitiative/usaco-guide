@@ -237,17 +237,37 @@ public class Replication {
 			}
 		}
 
-		// Set cell to 'x' if it can be occupied by a robot
+		// Multi-source BFS to spread from all centers using their radius
+		int[][] cover = new int[n][n];
+		for (int i = 0; i < n; i++) {
+			Arrays.fill(cover[i], -1);
+			for (int j = 0; j < n; j++) {
+				if (vis[i][j] >= 0) { queue.add(new State(i, j, vis[i][j])); }
+			}
+		}
+		while (!queue.isEmpty()) {
+			State state = queue.remove();
+
+			// Skip if position out of bounds
+			if (state.i < 0 || state.i >= n || state.j < 0 || state.j >= n) {
+				continue;
+			}
+			if (grid[state.i][state.j] == '#') { continue; }
+			if (state.distance <= cover[state.i][state.j]) { continue; }
+			cover[state.i][state.j] = state.distance;
+
+			if (state.distance > 0) {
+				for (int i = -1; i <= 1; i += 2) {
+					queue.add(new State(state.i + i, state.j, state.distance - 1));
+					queue.add(new State(state.i, state.j + i, state.distance - 1));
+				}
+			}
+		}
+
+		// Mark covered cells as 'x'
 		for (int i = 0; i < n; i++) {
 			for (int j = 0; j < n; j++) {
-				for (int di = 0; di <= vis[i][j]; di++) {
-					for (int dj = 0; dj <= vis[i][j] - di; dj++) {
-						grid[i + di][j + dj] = 'x';
-						grid[i - di][j + dj] = 'x';
-						grid[i + di][j - dj] = 'x';
-						grid[i - di][j - dj] = 'x';
-					}
-				}
+				if (cover[i][j] >= 0) { grid[i][j] = 'x'; }
 			}
 		}
 

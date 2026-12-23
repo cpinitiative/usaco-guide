@@ -33,9 +33,9 @@ With this information, how should we construct our cycles to make sure that we'v
 
 <Spoiler title="Hint 2 (answer)">
 
-Since having any set of cycles with common factors could only make our answer worse (diving by their GCD would not change the answer),
+Since having any set of cycles with common factors could only make our answer worse (dividing by their GCD would not change the answer),
 we can assume that all cycles are pairwise coprime. Thus, for any possible $k$-step path, we can construct it with a set of cycles where
-the size of each cycle is a prime factor in $k$. In other words, if $k = \prod p_1^{e_1},p_2^{e_2},\dots, p_n^{e_n}$, the minimum number of
+the size of each cycle is a prime power in the factorization of $k$. In other words, if $k = \prod p_1^{e_1},p_2^{e_2},\dots, p_n^{e_n}$, the minimum number of
 cows we need to have is $\sum p_1^{e_1},p_2^{e_2},\dots, p_n^{e_n}$.
 
 For any remaining cows, we can just cycle them back to themselves. This is because a self-loop is equivalent to removing that cycle from the graph ($\operatorname{lcm}(1, x) = x$),
@@ -56,7 +56,7 @@ We can use [Knapsack DP](/gold/knapsack) for this!
 
 ### States
 
-Since we have to choose to either take or not take some multiple of a prime, we need to keep track of two things:
+Since we have to choose to either take or not take some power of a prime, we need to keep track of two things:
 1. The primes we've considered
 2. The number of cows we've used
 
@@ -67,7 +67,7 @@ Let $\texttt{dp}_{i,j} =$ the answer for the first $i$ primes, given that we can
 The answer will just be $\texttt{dp}_{P, N}$, where $P$ represents the number of primes $\leq N$.
 
 ### Base Cases
-We know we can have if our target array is the identity one, we'll complete our exercise in $0$ steps. Thus, $\texttt{dp}_{0, 0} = 1$.
+We know that if our target array is the identity one, we'll complete our exercise in $1$ step. Thus, $\texttt{dp}_{0, j} = 1$ for all $0 \leq j \leq N$.
 
 ### Transitions
 

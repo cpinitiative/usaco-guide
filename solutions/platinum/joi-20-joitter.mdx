@@ -108,7 +108,7 @@ queue<pair<int, int>> to_merge;
 void insert_weak_connection(int A, int B) {
 	graph[A].insert(B);
 	rgraph[B].insert(A);
-	// If there's A new strong connection between A's and B's components, merge
+	// If there's a new strong connection between A's and B's components, merge
 	// them
 	if (graph[B].count(A)) to_merge.push({A, B});
 }
@@ -165,7 +165,7 @@ int main() {
 		// If A isn't in B's component and doesn't already follow someone in B's
 		// component...
 		if (find(A) != B && !child[B].count(A)) {
-			// We insert A as A follower of B and add sz[find(B)] to the answer
+			// We insert A as a follower of B and add sz[find(B)] to the answer
 			child[B].insert(A);
 			ans += sz[B];
 
