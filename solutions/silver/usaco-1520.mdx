@@ -11,7 +11,7 @@ author: Sachet Abeysinghe
 
 The waypoints and ski runs form a tree rooted at node $1$, since every waypoint has exactly one parent (except the root). Thus, every path from a node to the root is unique. Each edge is assigned a difficulty and enjoyment value, and we must answer $M$ queries to find the maximum total enjoyment for a path from a node to the root, such that at most $c$ edges have difficulty greater than $s$.
 
-We process the tree in increasing node order. We start with node $1$ having a difficulties list of eleven zeros and total enjoyment $0$. Then, for node $i$, its path to the root is just the parent $p_i$'s path plus the edge $(p_i, i)$. Since $p_i < i$, we can incrementally build the information for node $i$ using what we already computed for its parent.
+We process the tree in increasing node order. We start with node $1$ having difficulties list $[0]$ and total enjoyment $0$. Then, for node $i$, its path to the root is just the parent $p_i$'s path plus the edge $(p_i, i)$. Since $p_i < i$, we can incrementally build the information for node $i$ using what we already computed for its parent.
 
 The key observation is that the condition that at most $c$ edges have difficulty greater than $s$ is equivalent to saying that the $c + 1$th highest difficulty on the path $\le s$. Due to the special constraint $c \le 10$, we only ever need to keep track of the eleven highest difficulties along each path. Any smaller difficulties are irrelevant to whether the constraint is satisfied. For each node, we maintain these top difficulties along with the total enjoyment of the path. For each $c$, we store pairs of the ($c + 1$th largest difficulty, enjoyment) for all nodes and sort them by difficulty. To answer a query $(s, c)$, we binary search the difficulty on the corresponding $c$th list to find the maximum index where the difficulty is at most $s$. The answer is then the maximum enjoyment of the prefix up to that index, which can be found efficiently by precomputing prefix maximums.
 
@@ -22,12 +22,21 @@ The key observation is that the condition that at most $c$ edges have difficulty
 <LanguageSection>
 <PySection>
 
+<Warning>
+
+A path with fewer runs than the friend's courage has too short a list of
+difficulties, so it is skipped although it is always allowed. For example, with
+one run from node 1 to node 2 (difficulty 5, enjoyment 10) and the query `0 2`,
+the program prints 0 instead of 10.
+
+</Warning>
+
 ```py
 import bisect
 import itertools
 
 n = int(input())
-waypoints = [[[0] * 11, 0] for i in range(n)]
+waypoints = [[[0], 0] for i in range(n)]
 for waypoint in range(1, n):
 	parent, difficulty, enjoyment = map(int, input().split())
 	waypoints[waypoint][0] = sorted(waypoints[parent - 1][0][:] + [difficulty])[-11:]
