@@ -283,6 +283,14 @@ This way the algorithm only considers the palindrome centers that could lead to 
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+After the last center, `new_center` equals `arr.size()`, so `dp[i]` is read one
+past the end of the vector on every input. The answer is still right, but with
+bounds checks (e.g. `-D_GLIBCXX_DEBUG`) the program aborts.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -354,7 +362,6 @@ string manacher(string s) {
 
 		// Move to the new_center and update the left and right borders.
 		i = new_center;
-		if (i == arr.size()) { break; }
 		right = i + dp[i] / 2;
 		left = i - dp[i] / 2;
 	}
