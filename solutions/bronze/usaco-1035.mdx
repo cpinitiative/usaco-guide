@@ -27,6 +27,15 @@ We can now test all of these cases, and maximize $D$.
 <LanguageSection>
 
 <CPPSection>
+
+<Warning>
+
+If the stalls end in `11`, the program records a gap that isn't there, and a gap
+at the right end is measured one too short. For example, on `10011` it prints 0
+instead of 1.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 
@@ -56,9 +65,9 @@ pair<int, int> get_largest_zeros(string stalls) {
 		if (stalls[i] == '0' && zeros_start == -1) { zeros_start = i; }
 
 		// hit a '1' & we have counted some zeros, or we have reached the end
-		if (zeros_start != -1 && (stalls[i] == '1' || i == stalls.size() - 1)) {
+		if ((stalls[i] == '1' && zeros_start != -1) || i == stalls.size() - 1) {
 			// insert the zero sequence
-			pair<int, int> zero = {zeros_start, stalls[i] == '1' ? i : i + 1};
+			pair<int, int> zero = {zeros_start, i};
 			if ((zero.second - zero.first) > (largestZero.second - largestZero.first)) {
 				largestZero = zero;
 			}
