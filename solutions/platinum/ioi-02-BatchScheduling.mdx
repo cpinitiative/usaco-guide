@@ -46,6 +46,14 @@ This means the best line only goes in one direction through the hull. Once a lin
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+The program stores the costs in `int`. The hull comparison multiplies them and
+overflows for a few hundred jobs, and with 3000 jobs the minimum cost itself
+passes $2^{31}$, so the program prints a wrong (even negative) answer.
+
+</Warning>
+
 ```cpp
 #include <deque>
 #include <iostream>
@@ -58,15 +66,15 @@ int main() {
 	for (int i = 1; i <= n; i++) std::cin >> t[i] >> f[i];
 
 	// calculate prefix sum of times
-	std::vector<long long> prefTime(n + 2);
+	std::vector<int> prefTime(n + 2);
 	for (int i = 1; i <= n; i++) { prefTime[i] = prefTime[i - 1] + t[i]; }
 
 	// calculate suffix sum of cost factors
-	std::vector<long long> sufCost(n + 2);
+	std::vector<int> sufCost(n + 2);
 	for (int i = n; i >= 1; i--) { sufCost[i] = sufCost[i + 1] + f[i]; }
 
 	// dp[i] = min cost for jobs i to n
-	std::vector<long long> dp(n + 2);
+	std::vector<int> dp(n + 2);
 
 	std::deque<int> q;   // convex hull
 	q.push_back(n + 1);  // no jobs left
