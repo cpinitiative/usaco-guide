@@ -26,6 +26,14 @@ Within each class, sort the elements in the direction of $K$ (ascending if $K > 
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`prev` and `next` are `int`s, but with many equal values and a large $K$, `prev`
+grows to about $N \cdot K = 4 \cdot 10^{10}$, which overflows and makes the
+count wrong.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -56,14 +64,14 @@ int main() {
 				sort(v.begin(), v.end(), greater<int>());
 			}
 
-			long long prev = v[0];
+			int prev = v[0];
 			for (int i = 1; i < v.size(); i++) {
 				if (k > 0) {
-					long long next = max((long long)v[i], prev + absk);
+					int next = max(v[i], prev + absk);
 					ans += (next - v[i]) / absk;
 					prev = next;
 				} else {
-					long long next = min((long long)v[i], prev - absk);
+					int next = min(v[i], prev - absk);
 					ans += (v[i] - next) / absk;
 					prev = next;
 				}
