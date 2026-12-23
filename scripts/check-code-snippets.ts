@@ -11,10 +11,11 @@ import { availableParallelism, tmpdir } from 'os';
 import path, { join, relative } from 'path';
 import { fileURLToPath } from 'url';
 import { promisify } from 'util';
+import { expandCodeSnips } from '../src/mdx-plugins/code-snips.js';
 
 /**
  * Checks the code snippets in .mdx files: C++ is compiled with g++
- * -fsyntax-only, Python is parsed.
+ * -fsyntax-only, Java with javac, Python is parsed.
  *
  * Only C++ snippets that look like a whole program are compiled — the block
  * has to contain both an #include and a main (see MAIN). Fragments illustrating one
@@ -22,6 +23,11 @@ import { promisify } from 'util';
  * as grader.h, are skipped; neither is meant to compile alone. Python is
  * parsed rather than run, so fragments are fine as long as they stand on their
  * own, and blocks that open mid-indentation are skipped.
+ *
+ * Java is compiled only when the block is a whole program: a class (or other
+ * type) with a `static void main`. A bare method shown on its own is a fragment.
+ * CodeSnip markers such as `// CodeSnip{Kattio}` are expanded first, exactly as
+ * the site does, so what is compiled is what readers see.
  *
  * Pass the files to check, --all to sweep every .mdx under content/ and
  * solutions/, or nothing to check the ones this branch changed (against
@@ -59,6 +65,27 @@ const ERRORS = ['-Werror=vla', '-Werror=return-type'];
 /** Each check is its own process, so the pool can be as wide as the machine. */
 const JOBS = Number(process.env.JOBS) || availableParallelism();
 const PYTHON = process.env.PYTHON ?? 'python3';
+const JAVAC = process.env.JAVAC ?? 'javac';
+
+/**
+ * javac is a JVM, and most of a small compile goes to starting it and warming
+ * up the JIT. The C1 compiler alone and the serial collector make each compile
+ * about a third faster here and keep many of them in parallel from crowding
+ * memory; neither changes what compiles.
+ */
+const JAVAC_FLAGS = [
+  '-J-XX:TieredStopAtLevel=1',
+  '-J-XX:+UseSerialGC',
+  '-proc:none',
+  '-nowarn',
+  '-Xmaxerrs',
+  '20',
+];
+
+/** A whole Java program: a top-level type and a main method. */
+const JAVA_TYPE =
+  /^(?:(?:public|final|abstract)\s+)*(?:class|interface|enum|record)\s+([A-Za-z_$][\w$]*)/m;
+const JAVA_MAIN = /\bstatic\s+void\s+main\s*\(/;
 
 /** Reports a syntax error as `file:line:col: message`, without a traceback. */
 const PARSE_PYTHON = `
@@ -105,7 +132,7 @@ const X86_ONLY = /immintrin\.h|target\s*\(\s*"[^"]*(avx|sse|bmi|popcnt)/i;
 const MAIN =
   /^\s*(?:(?:signed|unsigned|int|long|short|void|auto|int32_t|int64_t)\s+)+main\s*\(|^\s*main\s*\([^;)]*\)\s*\{/m;
 
-type Lang = 'cpp' | 'py';
+type Lang = 'cpp' | 'py' | 'java';
 
 type Snippet = {
   file: string;
@@ -113,6 +140,11 @@ type Snippet = {
   line: number;
   code: string;
   lang: Lang;
+  /**
+   * For code that was expanded before compiling: the 0-indexed line of the
+   * snippet as written that each compiled line came from.
+   */
+  origin?: number[];
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -179,18 +211,45 @@ async function main() {
       }
     }
 
-    const cpp = snippets.filter(s => s.lang === 'cpp').length;
-    const py = snippets.length - cpp;
+    // Unlike a missing header, a missing JDK says nothing about the
+    // snippets. Locally that is a reason to skip them; CI has to have one.
+    if (snippets.some(s => s.lang === 'java') && !hasJavac()) {
+      if (process.env.CI) {
+        throw new Error(`No Java compiler found (tried ${JAVAC}).`);
+      }
+      const before = snippets.length;
+      snippets = snippets.filter(s => s.lang !== 'java');
+      const skipped = before - snippets.length;
+      console.warn(
+        `${JAVAC} was not found, so ${skipped} Java snippet${skipped === 1 ? '' : 's'} ` +
+          `${skipped === 1 ? 'was' : 'were'} skipped. Install a JDK to check ` +
+          `${skipped === 1 ? 'it' : 'them'} locally.`
+      );
+    }
+
+    const count = (lang: Lang) => snippets.filter(s => s.lang === lang).length;
+    const [cpp, java, py] = [count('cpp'), count('java'), count('py')];
+    const plural = (n: number) => (n === 1 ? '' : 's');
     console.log(
-      `Checking ${cpp} C++ snippet${cpp === 1 ? '' : 's'} with ${cxx} -std=${STANDARD} ` +
-        `and ${py} Python snippet${py === 1 ? '' : 's'} with ${PYTHON}, ` +
-        `in ${mdx.length} file${mdx.length === 1 ? '' : 's'}, ` +
+      `Checking ${cpp} C++ snippet${plural(cpp)} with ${cxx} -std=${STANDARD}, ` +
+        `${java} Java snippet${plural(java)} with ${JAVAC} ` +
+        `and ${py} Python snippet${plural(py)} with ${PYTHON}, ` +
+        `in ${mdx.length} file${plural(mdx.length)}, ` +
         `${Math.min(JOBS, snippets.length)} at a time...`
     );
 
     const include = precompileStdcxx(cxx, dir, snippets);
 
     const jobs = snippets.map((snippet, i) => {
+      if (snippet.lang === 'java') {
+        // javac wants a public class in a file of its own name, and two
+        // snippets may well both be called Main, so each gets a directory.
+        const own = join(dir, `snippet${i}`);
+        mkdirSync(own);
+        const source = join(own, `${javaFileName(snippet.code)}.java`);
+        writeFileSync(source, snippet.code);
+        return { snippet, source };
+      }
       const source = join(dir, `snippet${i}.${snippet.lang}`);
       writeFileSync(source, snippet.code);
       return { snippet, source };
@@ -217,7 +276,17 @@ async function main() {
                     source,
                   ],
                 ]
-              : [PYTHON, ['-c', PARSE_PYTHON, source]];
+              : snippet.lang === 'java'
+                ? [
+                    JAVAC,
+                    [
+                      ...JAVAC_FLAGS,
+                      '-d',
+                      join(path.dirname(source), 'classes'),
+                      source,
+                    ],
+                  ]
+                : [PYTHON, ['-c', PARSE_PYTHON, source]];
           try {
             await execFileAsync(command, args, { maxBuffer: 32 << 20 });
           } catch (err) {
@@ -277,17 +346,24 @@ function changedMdxFiles(): string[] {
     .filter(f => f.startsWith('content/') || f.startsWith('solutions/'));
 }
 
+const FENCES: Record<string, Lang | undefined> = {
+  '```cpp': 'cpp',
+  '```java': 'java',
+  '```py': 'py',
+};
+
 export function extractSnippets(file: string, source: string): Snippet[] {
   const snippets: Snippet[] = [];
   const lines = source.split('\n');
   for (let i = 0; i < lines.length; i++) {
     const fence = lines[i].trim();
-    if (fence !== '```cpp' && fence !== '```py') continue;
-    const lang: Lang = fence === '```cpp' ? 'cpp' : 'py';
+    const lang = FENCES[fence];
+    if (lang === undefined) continue;
     const start = i + 1;
     let end = start;
     while (end < lines.length && lines[end].trim() !== '```') end++;
-    const code = lines.slice(start, end).join('\n');
+    let code = lines.slice(start, end).join('\n');
+    let origin: number[] | undefined;
     i = end;
 
     if (lang === 'cpp') {
@@ -298,6 +374,11 @@ export function extractSnippets(file: string, source: string): Snippet[] {
       // the GCC catch-all is just a style, not a missing header -- seven whole
       // programs were being skipped over that.
       if (/^\s*#include\s*"(?!bits\/stdc\+\+\.h")/m.test(code)) continue;
+    } else if (lang === 'java') {
+      // A whole program, not a method shown on its own.
+      if (!JAVA_TYPE.test(code) || !JAVA_MAIN.test(code)) continue;
+      // Compile what the site shows, with Kattio and the like filled in.
+      ({ code, origin } = expandCodeSnips(code));
     } else {
       // An excerpt lifted out of a function, which will not parse alone.
       const first = code.split('\n').find(l => l.trim() !== '');
@@ -309,9 +390,31 @@ export function extractSnippets(file: string, source: string): Snippet[] {
       line: start + 1,
       code,
       lang,
+      origin,
     });
   }
   return snippets;
+}
+
+/**
+ * The name the file must have: that of the public top-level type if there is
+ * one, since javac insists, and otherwise any type's, so that a class name in
+ * a diagnostic matches the file it names.
+ */
+function javaFileName(code: string): string {
+  const pub = code.match(
+    /^public\s+(?:(?:final|abstract)\s+)*(?:class|interface|enum|record)\s+([A-Za-z_$][\w$]*)/m
+  );
+  return (pub ?? code.match(JAVA_TYPE))?.[1] ?? 'Main';
+}
+
+function hasJavac(): boolean {
+  try {
+    execFileSync(JAVAC, ['-version'], { stdio: 'pipe' });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** The first candidate that exists, preferring one with <bits/stdc++.h>. */
@@ -411,13 +514,22 @@ function rewritePaths(
   return stderr
     .replace(
       new RegExp(`(?:${at}):(\\d+)`, 'g'),
-      (_, line: string) => `${snippet.file}:${snippet.line + Number(line) - 1}`
+      (_, line: string) => `${snippet.file}:${pageLine(snippet, line)}`
     )
     .replace(
       new RegExp(`File "(?:${at})", line (\\d+)`, 'g'),
       (_, line: string) =>
-        `File "${snippet.file}", line ${snippet.line + Number(line) - 1}`
+        `File "${snippet.file}", line ${pageLine(snippet, line)}`
     );
+}
+
+/**
+ * The .mdx line of a 1-indexed line in the compiled code. A line that an
+ * expanded CodeSnip produced points at the marker that stands for it.
+ */
+function pageLine(snippet: Snippet, line: string): number {
+  const at = Number(line) - 1;
+  return snippet.line + (snippet.origin?.[at] ?? at);
 }
 
 function escape(s: string): string {
