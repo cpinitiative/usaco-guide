@@ -95,9 +95,10 @@ class DisjointSet:
 			self.sz.append(1)
 
 	def find(self, k: int) -> int:  # Find the root of k's component
-		if self.parent[k] == k:
-			return k
-		return self.find(self.parent[k])
+		while self.parent[k] != k:
+			self.parent[k] = self.parent[self.parent[k]]
+			k = self.parent[k]
+		return k
 
 	def find_size(self, x: int) -> int:  # Find x's component's size
 		return self.sz[self.find(x)]
@@ -157,9 +158,10 @@ class DisjointSet:
 			self.sz.append(1)
 
 	def find(self, k: int) -> int:
-		if self.parent[k] == k:
-			return k
-		return self.find(self.parent[k])
+		while self.parent[k] != k:
+			self.parent[k] = self.parent[self.parent[k]]
+			k = self.parent[k]
+		return k
 
 	def find_size(self, x: int) -> int:
 		return self.sz[self.find(x)]
