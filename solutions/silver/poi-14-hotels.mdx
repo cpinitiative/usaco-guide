@@ -86,6 +86,14 @@ $\texttt{after}_i[d]$ directly, which is still fast enough to pass.
 
 **Time Complexity:** $\mathcal{O}(N^2)$
 
+<Warning>
+
+The product of the three counts is computed in `int`. For example, if node 1 has
+three children that each have 1665 leaves ($N = 4999$), it overflows and this
+program prints 2628663810 instead of 6923631106.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -134,8 +142,8 @@ int main() {
 
 		for (int j = 0; j < m; j++) {
 			for (int k = 0; k < dep[j].first; k++) {
-				ans += 1LL * (tot[k] - dep[j].second[k] - aft[j][k]) *
-				       dep[j].second[k] * aft[j][k];
+				ans += (tot[k] - dep[j].second[k] - aft[j][k]) * dep[j].second[k] *
+				       aft[j][k];
 			}
 		}
 	}
