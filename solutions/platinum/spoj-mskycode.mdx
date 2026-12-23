@@ -16,10 +16,14 @@ In this particular case the set $A_i$ - previously mentioned in the tutorial sec
 
 <Warning>
 
-`comb` holds `int`s, and the product `comb[i - 1] * i` overflows from
+This solution doesn't pass on SPOJ: it gets TLE. For each $i$ up to
+$\text{max\_val}$ it checks all $n$ numbers, which is about $10^8$ operations
+per test case. Counting the multiples of each $i$ with a frequency array instead
+takes $\mathcal{O}(\text{max\_val} \log \text{max\_val})$ per test case.
+
+Also, `comb` holds `int`s, and the product `comb[i - 1] * i` overflows from
 $i = 141$ on (and $\binom{i}{4}$ itself from $i = 478$). For the 141 numbers
-$1, 2, \ldots, 141$, the program prints $-16684109$ instead of $14666017$. It
-passes the example.
+$1, 2, \ldots, 141$, the program prints $-16684109$ instead of $14666017$.
 
 </Warning>
 
