@@ -14,13 +14,22 @@ In this particular case the set $A_i$ - previously mentioned in the tutorial sec
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`comb` holds `int`s, and the product `comb[i - 1] * i` overflows from
+$i = 141$ on (and $\binom{i}{4}$ itself from $i = 478$). For the 141 numbers
+$1, 2, \ldots, 141$, the program prints $-16684109$ instead of $14666017$. It
+passes the example.
+
+</Warning>
+
 ```cpp
 #include <iostream>
 #include <vector>
 
 using namespace std;
 
-void precompute(vector<int> &mobius, vector<long long> &comb) {
+void precompute(vector<int> &mobius, vector<int> &comb) {
 	mobius[1] = -1;
 	for (int i = 1; i < (int)mobius.size(); i++) {
 		if (mobius[i]) {
@@ -31,16 +40,12 @@ void precompute(vector<int> &mobius, vector<long long> &comb) {
 		}
 	}
 	comb[4] = 1;
-	for (int i = 5; i < (int)comb.size(); i++) {
-		// C(i, 4) = C(i - 1, 4) + C(i - 1, 3)
-		comb[i] = comb[i - 1] + 1LL * (i - 1) * (i - 2) * (i - 3) / 6;
-	}
+	for (int i = 5; i < (int)comb.size(); i++) { comb[i] = comb[i - 1] * i / (i - 4); }
 }
 
 int main() {
 	const int MAX_N = 1e5 + 1;
-	vector<int> mobius(MAX_N, 0);
-	vector<long long> comb(MAX_N, 0);
+	vector<int> mobius(MAX_N, 0), comb(MAX_N, 0);
 	precompute(mobius, comb);
 	int n;
 	while (cin >> n) {
