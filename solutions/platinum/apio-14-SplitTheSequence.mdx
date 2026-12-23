@@ -77,6 +77,14 @@ pass.
 
 **Memory Complexity:** $\mathcal{O}(nk)$
 
+<Warning>
+
+With zeros in the sequence, states with fewer splits than required can tie with
+the optimum, so the program can print 0 as a split position, which is not
+legal. For example, on `3 2` / `1 1 0` it prints `1 0`.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 #define FOR(i, x, y) for (int i = x; i < y; i++)
@@ -108,8 +116,8 @@ int main() {
 
 	fill(dp[0], dp[0] + n + 1, 0);
 	FOR(i, 1, k + 1) {
-		q[r++] = i - 1;
-		FOR(j, i, n + 1) {
+		q[r++] = 0;
+		FOR(j, 1, n + 1) {
 			while (r - l > 1 && case1(q[l], q[l + 1], j)) l++;
 
 			ll x = q[l];
@@ -125,7 +133,7 @@ int main() {
 
 	ll mx = -1;
 	int indx = -1;
-	FOR(i, k, n) {
+	FOR(i, 1, n + 1) {
 		if (dp[0][i] > mx) mx = dp[0][i], indx = i;
 	}
 	cout << mx << '\n';
