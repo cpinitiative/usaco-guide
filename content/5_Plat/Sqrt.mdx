@@ -197,10 +197,17 @@ Doing this problem with DP has a time complexity of $\mathcal{O}(N^2)$.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+When `x` reaches `n` (for example when `a[n - 1] = 1`), the loop reads `dp[n]`,
+one element past the end of `dp`.
+
+</Warning>
+
 ```cpp
 vector<int> dp(n, 1);
 for (int i = n - 1; i >= 0; i--) {
-	for (int x = i + a[i]; x < n; x += a[i]) { dp[i] = (dp[i] + dp[x]) % MOD; }
+	for (int x = i + a[i]; x <= n; x += a[i]) { dp[i] = (dp[i] + dp[x]) % MOD; }
 }
 ```
 
