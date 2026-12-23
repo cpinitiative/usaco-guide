@@ -36,6 +36,14 @@ After this, the check isn't triggered anymore, so we end up with $\texttt{whatth
 <LanguageSection>
 <PySection>
 
+<Warning>
+
+Python strings can't be changed in place, so each `+=` and each removal copies
+the whole censored string, and this program takes $\mathcal{O}(S^2)$ time,
+which is slow for $|S| = 10^6$. It passes the example.
+
+</Warning>
+
 ```py
 import sys
 
@@ -43,17 +51,17 @@ sys.stdin = open("censor.in", "r")
 sys.stdout = open("censor.out", "w")
 
 s = input().strip()
-t = list(input().strip())
+t = input().strip()
 
-censored = []
+censored = ""
 # Add each character to the censored string
 for char in s:
-	censored.append(char)
+	censored += char
 	# If the end of the string is t, we remove t from the end
 	if censored[-len(t) :] == t:
-		del censored[-len(t) :]
+		censored = censored[: -len(t)]
 
-print("".join(censored))
+print(censored)
 ```
 </PySection>
 <CPPSection>
