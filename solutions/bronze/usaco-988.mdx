@@ -21,6 +21,14 @@ Since $N \leq 1000$, we can simulate this process for every possible starting co
 
 **Time Complexity:** $\mathcal{O}(N^2)$
 
+<Warning>
+
+`unique` only removes equal neighbors, so this program misses a repeated value
+that isn't next to its copy. For $N = 5$ and the sums `3 6 9 7`, it prints
+`1 2 4 5 2` instead of `2 1 5 4 3`. It passes the example.
+
+</Warning>
+
 ```cpp
 #include <algorithm>
 #include <cstdio>
@@ -53,17 +61,15 @@ int main() {
 		}
 
 		bool flag = false;
-		vector<bool> used(n + 1);
 		for (int i = 0; i < n; i++) {
-			// all cows have to be in the range 1 - N, without duplicates.
-			if (ans[i] <= 0 || ans[i] > n || used[ans[i]]) {
+			// all cows have to be in the range 1 - N.
+			if (ans[i] <= 0 || ans[i] > n) {
 				flag = true;
 				break;
 			}
-			used[ans[i]] = true;
 		}
 
-		if (flag) {
+		if (unique(begin(ans), begin(ans) + n) != begin(ans) + n || flag) {
 			// permutation invalid, try the next one.
 			fill_n(begin(ans), n, 0);
 			count++;
