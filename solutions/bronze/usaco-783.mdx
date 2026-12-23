@@ -287,6 +287,16 @@ public class Billboard {
 </JavaSection>
 
 <PySection>
+
+<Warning>
+
+When two corners are covered, this program computes the uncovered width or height
+from the wrong corner and doesn't check that the billboards overlap. For example,
+for the lawnmower billboard `2 1 3 5` and the feed billboard `2 1 5 2` it prints
+0 instead of 3.
+
+</Warning>
+
 ```py
 fin, fout = open("billboard.in"), open("billboard.out", "w")
 
@@ -308,16 +318,16 @@ elif corner_num in [0, 1]:
 	fout.write(str(abs(x2 - x1) * abs(y2 - y1)))
 
 elif br_corner and tr_corner:
-	fout.write(str(abs(y2 - y1) * (min(x2, x3) - x1)))
+	fout.write(str(abs(y2 - y1) * abs(x2 - x4)))
 
 elif bl_corner and tl_corner:
-	fout.write(str(abs(y2 - y1) * (x2 - max(x1, x4))))
+	fout.write(str(abs(y2 - y1) * abs(x2 - x4)))
 
 elif tr_corner and tl_corner:
-	fout.write(str(abs(x2 - x1) * (min(y2, y3) - y1)))
+	fout.write(str(abs(x2 - x1) * abs(y3 - y1)))
 
 elif br_corner and bl_corner:
-	fout.write(str(abs(x2 - x1) * (y2 - max(y1, y4))))
+	fout.write(str(abs(x2 - x1) * abs(y3 - y1)))
 ```
 
 </PySection>
