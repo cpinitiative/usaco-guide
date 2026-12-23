@@ -29,6 +29,15 @@ aren't in the same component, so this width wouldn't work.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+This program marks a position only when it is popped from `frontier`, so a
+position can be pushed once for each of its wormholes, and every copy scans
+all of its wormholes again. A check can then take $\mathcal{O}(M^2)$ time
+instead of $\mathcal{O}(N + M)$. It passes the examples.
+
+</Warning>
+
 ```cpp
 #include <fstream>
 #include <iostream>
@@ -73,15 +82,12 @@ int main() {
 		for (int c = 0; c < cow_num; c++) {
 			if (component[c] != -1) { continue; }
 			vector<int> frontier{c};
-			component[c] = curr_comp;
 			while (!frontier.empty()) {
 				int curr = frontier.back();
 				frontier.pop_back();
+				component[curr] = curr_comp;
 				for (const auto &[n, w] : neighbors[curr]) {
-					if (component[n] == -1 && w >= mid) {
-						component[n] = curr_comp;
-						frontier.push_back(n);
-					}
+					if (component[n] == -1 && w >= mid) { frontier.push_back(n); }
 				}
 			}
 			curr_comp++;
