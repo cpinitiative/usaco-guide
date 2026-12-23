@@ -124,6 +124,14 @@ print(left, file=open("socdist.out", "w"))
 </PySection>
 <JavaSection>
 
+<Warning>
+
+`compareTo` casts the difference of two `long` values up to $10^{18}$ to `int`,
+which can flip its sign (e.g. comparing 0 with $2^{31} + 1$), so the intervals can be
+sorted in the wrong order.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -138,8 +146,8 @@ public class SocDist {
 		}
 
 		public int compareTo(Pair x) {
-			if (this.first == x.first) return Long.compare(this.second, x.second);
-			return Long.compare(this.first, x.first);
+			if (this.first == x.first) return (int)(this.second - x.second);
+			return (int)(this.first - x.first);
 		}
 	}
 
