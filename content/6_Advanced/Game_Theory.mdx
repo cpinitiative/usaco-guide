@@ -476,13 +476,21 @@ int main() {
 </CPPSection>
 <PySection>
 
+<Warning>
+
+`@lru_cache` keeps only 128 values by default, fewer than the board's 225
+squares, so nimbers that were evicted are computed again: a single coin can take
+thousands of calls instead of a cache lookup.
+
+</Warning>
+
 ```py
 from functools import lru_cache
 
 BOARD_LEN = 15
 
 
-@lru_cache(maxsize=None)
+@lru_cache
 def nimber(r: int, c: int) -> int:
 	""":return: The nimber value of a coin at a single position"""
 	if not (0 <= r < BOARD_LEN and 0 <= c < BOARD_LEN):
