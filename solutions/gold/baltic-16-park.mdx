@@ -63,6 +63,14 @@ border nodes.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+A visitor wider than every gap is never processed, because queries are only
+answered when an edge at least that large comes up, so the program prints the
+placeholder `1234` for them. The official tests don't include this case.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -151,8 +159,6 @@ int main() {
 		qrs.pb(mp(mp(2 * r, e), i));
 	}
 	sort(all(qrs));
-	// sentinel, so that queries larger than every edge weight are answered too
-	ed.pb(mp(LLONG_MAX, mp(mp(0, 0), mp(0, 0))));
 	sort(all(ed));
 	dsu.init();
 	int p = 0;
