@@ -74,8 +74,9 @@ waypoints = [i * m + j for i in range(n) for j in range(m) if waypoint_graph[i][
 counts = [0] * (n * m)  # stores number of starting points for each DSU root
 
 dsu = DisjointSets(n * m)
-for i in waypoints:
-	counts[i] = 1
+if t > 1:  # for t = 1 all difficulties are 0
+	for i in waypoints:
+		counts[i] = 1
 
 edges = []
 moves = [(0, 1), (1, 0)]
@@ -116,8 +117,6 @@ print(total)
 </PySection>
 
 <CPPSection>
-
-Interestingly, the following code passes all test cases but won't pass if $T = 1$; you'd have to make a separate edge case for that.
 
 ```cpp
 #include <bits/stdc++.h>
@@ -184,10 +183,10 @@ int main() {
 
 	DSU dsu(n * m);
 
-	// initialize in dsu if this is a starting point
+	// initialize in dsu if this is a starting point (for t = 1 all difficulties are 0)
 	for (int i = 0; i < n; i++) {
 		for (int j = 0; j < m; j++) {
-			if (is_start[i][j]) { dsu.unprocessed_starts[to_int(i, j)] = 1; }
+			if (is_start[i][j] && t > 1) { dsu.unprocessed_starts[to_int(i, j)] = 1; }
 		}
 	}
 
