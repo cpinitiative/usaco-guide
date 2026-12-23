@@ -123,17 +123,29 @@ SNIPPET_LANGUAGES = {"cpp", "java", "py", "python"}
 BEGIN_SNIP = re.compile(r"BeginCodeSnip\{(.*?)\}")
 END_SNIP = re.compile(r"EndCodeSnip")
 BARE_SNIP = re.compile(r"(?<!Begin)(?<!End)CodeSnip\{(.*?)\}")
-SNIPPETS_JS = ROOT / "src/mdx-plugins/rehype-snippets.js"
+# The table lives in code-snips.js, which rehype-snippets.js and the snippet
+# checker both import; older trees keep it in rehype-snippets.js itself.
+SNIPPETS_JS = [
+	ROOT / "src/mdx-plugins/code-snips.js",
+	ROOT / "src/mdx-plugins/rehype-snippets.js",
+]
 
 
 def snippet_names() -> set[str]:
-	"""The keys of the ``replacements`` table in rehype-snippets.js."""
-	source = SNIPPETS_JS.read_text()
-	table = re.search(r"const replacements = \{(.*?)\n\};", source, re.S)
-	names = set(re.findall(r"^\s*(\w+):\s*`", table.group(1), re.M)) if table else set()
-	if not names:
-		raise SystemExit(f"could not read the replacements table in {SNIPPETS_JS}")
-	return names
+	"""The keys of the ``replacements`` table the site expands CodeSnip markers from."""
+	for path in SNIPPETS_JS:
+		if not path.exists():
+			continue
+		table = re.search(r"const replacements = \{(.*?)\n\};", path.read_text(), re.S)
+		names = (
+			set(re.findall(r"^\s*(\w+):\s*`", table.group(1), re.M)) if table else set()
+		)
+		if names:
+			return names
+	raise SystemExit(
+		"could not read the replacements table in "
+		+ " or ".join(str(p.relative_to(ROOT)) for p in SNIPPETS_JS)
+	)
 
 
 SNIPPET_NAMES: set[str] = set()
