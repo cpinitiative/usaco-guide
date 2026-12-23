@@ -14,6 +14,15 @@ author: Justin Ji
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+The lazy tag is an `int` and the neutral value for the minimum is only
+`INT32_MAX`, but sums of updates reach $10^{10}$. For example, with $N = 2$, 25000
+updates `P 1 2 100000` and then `M 1 1` this program prints -1794967296 instead
+of 2500000000.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -21,11 +30,11 @@ using ll = long long;
 
 class LazySegtree {
   private:
-	static constexpr array<ll, 2> ID = {0, INT64_MAX};  // default tree value
+	static constexpr array<ll, 2> ID = {0, INT32_MAX};  // default tree value
 	static constexpr int LZ_ID = 0;                     // default lazy value
 	const int sz;
 	vector<array<ll, 2>> t;  // t[v] = {sum, minimum}
-	vector<ll> lz;           // lz[v] = lazy add
+	vector<int> lz;          // lz[v] = lazy add
 
 	/** @return the result of joining two tree nodes */
 	inline array<ll, 2> join(const array<ll, 2> &a, const array<ll, 2> &b) {
@@ -58,7 +67,7 @@ class LazySegtree {
 	}
 
 	/** applies an update to node v and adds to the lazy tag */
-	void apply(int v, int len, ll add) {
+	void apply(int v, int len, int add) {
 		t[v][0] += 1ll * len * add;
 		t[v][1] += add;
 		lz[v] += add;
