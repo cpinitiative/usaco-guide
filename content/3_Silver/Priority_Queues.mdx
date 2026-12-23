@@ -190,6 +190,13 @@ so we have to use [`FastIO`](/general/fast-io?lang=java#even-faster-methods-1) (
 
 </Warning>
 
+<Warning>
+
+With one customer the loop that updates `k` never runs, so this program prints
+0 rooms although it gives out room 1.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -213,7 +220,7 @@ public class RoomAllocation {
 		    // order rooms by departure
 		    Comparator.comparingInt(r -> r.departure));
 
-		int k = 1;
+		int k = 0;
 		// the room numbers allocated to each customer
 		int[] roomAllocations = new int[n];
 		// the number of the last new room we've allocated
