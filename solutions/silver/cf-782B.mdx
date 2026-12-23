@@ -184,6 +184,15 @@ public class MeetingPlace {
 </JavaSection>
 <PySection>
 
+<Warning>
+
+Raising the lower bound to `mid + diff` can jump over the true time, so the
+answer can be off by up to $1.5 \cdot 10^{-6}$. On the second sample it prints
+1.400001268, which is accepted only because its relative error is just under
+$10^{-6}$.
+
+</Warning>
+
 ```py
 num_friends = int(input())
 friend_coords = list(map(int, input().split()))
@@ -220,7 +229,7 @@ while left + diff < right:
 	if last_comparison:
 		right = mid
 	else:
-		left = mid
+		left = mid + diff
 
 # We make our output slightly more accurate
 print(((left + mid) / 2) if last_comparison else ((mid + right) / 2))
