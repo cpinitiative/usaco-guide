@@ -16,6 +16,16 @@ The code below is basically a spruced-up version of the code provided on the sit
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`norm()` divides the line's coefficients by its length, which makes them
+inexact, and for long, almost parallel segments the comparisons with `EPS` can
+then go wrong. For the segments from $(7368, -9050)$ to $(-1630, 1748)$ and
+from $(-1630, 1748)$ to $(7369, -9051)$, which share an end point, the program
+prints `none`. It passes the examples.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -35,14 +45,18 @@ struct Line {
 	double a, b, c;
 
 	Line() {}
-	// not divided by the length: with integer input all values stay exact
 	Line(Point p, Point q) {
 		a = p.y - q.y;
 		b = q.x - p.x;
 		c = -a * p.x - b * p.y;
+		norm();
 	}
 
-	// 0 if p is on the line
+	void norm() {
+		double z = sqrt(a * a + b * b);
+		if (abs(z) > EPS) { a /= z, b /= z, c /= z; }
+	}
+
 	double dist(Point p) const { return a * p.x + b * p.y + c; }
 };
 
