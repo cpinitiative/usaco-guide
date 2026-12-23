@@ -209,6 +209,13 @@ is the approach that the first analysis solution takes, although it includes an
 extra $\log N$ factor due to `upper_bound`. I have removed this in my solution
 below.
 
+<Warning>
+
+This program crashes if every location has only one model: `v` is then empty
+and the program reads `v[0]`. The official tests don't include this case.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -260,10 +267,6 @@ int main() {
 		tot += p[0];
 		for (int j = m - 1; j >= 0; --j) p[j] -= p[0];
 		if (p.size() > 1) v.push_back(p);
-	}
-	if (v.empty()) {  // every location has one model, so there's only one robot
-		cout << tot << "\n";
-		return 0;
 	}
 	sort(begin(v), end(v));  // sort by second-cheapest
 	ll lo = 0, hi = 1e13;
@@ -332,6 +335,13 @@ for the $i$-th location. Then the transitions are as follows:
 Since there exists exactly one way to get from the cheapest robot to every
 possible robot, we can use a priority queue.
 
+<Warning>
+
+This program crashes if every location has only one model: `v` is then empty
+and the program reads `v[0]`. The official tests don't include this case.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -364,10 +374,6 @@ int main() {
 		tot += p[0];
 		for (int j = m - 1; j >= 0; --j) p[j] -= p[0];
 		if (p.size() > 1) v.push_back(p);
-	}
-	if (v.empty()) {  // every location has one model, so there's only one robot
-		cout << tot << "\n";
-		return 0;
 	}
 	sort(begin(v), end(v));  // sort by second-cheapest
 	pq.push({0, {0, 0}});
