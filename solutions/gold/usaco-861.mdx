@@ -136,6 +136,23 @@ it prints 0 for the first cow instead of 1.
 
 </Warning>
 
+<Warning>
+
+-1 marks a state as unvisited, but a distance minus the yumminess can really be
+-1; such a state is visited again and overwritten with a larger distance. For
+example, on
+
+```
+2 2 1
+1 2 1
+1 2 10
+2 2
+```
+
+it prints 0 instead of 1.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -171,8 +188,8 @@ public class FineDining {
 		 */
 		int[][] dist = new int[n][2];
 		for (int i = 0; i < n; i++) {
-			dist[i][0] = Integer.MAX_VALUE;
-			dist[i][1] = Integer.MAX_VALUE;
+			dist[i][0] = -1;
+			dist[i][1] = -1;
 		}
 
 		// run Dijkstra's to find the shortest distances
@@ -180,7 +197,7 @@ public class FineDining {
 		pq.add(new State(n - 1, 0, 0));
 		while (!pq.isEmpty()) {
 			State state = pq.remove();
-			if (dist[state.pos][state.eaten] != Integer.MAX_VALUE) { continue; }
+			if (dist[state.pos][state.eaten] != -1) { continue; }
 			dist[state.pos][state.eaten] = state.time;
 
 			// add all the neighbors
