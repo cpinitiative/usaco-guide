@@ -82,6 +82,15 @@ When we expand this, we get the exact same distribution of the powers in the pol
 
 **Time Complexity:** $\mathcal{O}(NK+(N+M)\log M)$
 
+<Warning>
+
+These programs print 0 as soon as `dp[k]` is 0, but `dp[k]` is taken modulo
+$10^9 + 7$: if the number of ways to fill a line of $K$ syllables is a nonzero
+multiple of $10^9 + 7$, they print 0 instead of the answer. They pass the
+example.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -139,6 +148,10 @@ int main() {
 		for (int j = 0; j < type[i].size(); j++) {
 			total[i] = (total[i] + dp[k - type[i][j]]) % MOD;
 		}
+	}
+	if (dp[k] == 0) {
+		fout << 0;
+		return 0;
 	}
 
 	// Second part
@@ -213,6 +226,12 @@ public class CowPoetry {
 			for (int j = 0; j < type[i].size(); j++) {
 				total[i] = (total[i] + dp[k - type[i].get(j)]) % MOD;
 			}
+		}
+
+		if (dp[k] == 0) {
+			io.println(0);
+			io.close();
+			return;
 		}
 
 		Arrays.sort(rhyme);
@@ -300,6 +319,10 @@ total = [0] * (n + 1)
 for i in range(1, n + 1):
 	for j in range(len(type[i])):
 		total[i] = (total[i] + dp[k - type[i][j]]) % MOD
+
+if dp[k] == 0:
+	print(0, file=open("poetry.out", "w"))
+	exit(0)
 
 rhyme.sort()
 groups = []
