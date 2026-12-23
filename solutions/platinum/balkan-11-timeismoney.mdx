@@ -24,6 +24,14 @@ Since $T$ and $C$ are positive integers, the lower convex hull between $A$ and $
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`area` computes the cross product in `int`. Total times and costs can reach
+50745, so the products can pass $2^{31}$ and overflow, and the search can then
+stop too early.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -89,7 +97,7 @@ pair<pii, vector<int>> kruskal(int n, vector<Edge> &edges, vector<int> &weights)
 ll area(pii A, pii B, pii P) {
 	pii AB = {B.first - A.first, B.second - A.second};
 	pii AP = {P.first - A.first, P.second - A.second};
-	return (ll)AB.first * AP.second - (ll)AB.second * AP.first;
+	return AB.first * AP.second - AB.second * AP.first;
 }
 
 int main() {
