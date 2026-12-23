@@ -22,7 +22,7 @@ frequency: 1
 
 The inclusion-exclusion principle relates to finding the size of the union of some sets.
 
-Verbally it can be stated as following:
+Verbally it can be stated as follows:
 <center>
 
 Sum the sizes of the sets separately, subtract the sizes of all pairwise intersections of the sets, add back the sizes of intersections of triples of the sets, subtract the size of quadruples of the sets, ...
@@ -43,7 +43,7 @@ $$
 
 ## Mobius Function
 
-The [Mobius function](https://en.wikipedia.org/wiki/M%C3%B6bius_function) is a multiplicative function that comes in handy when dealing with inclusion-exclusion technique and divisors-related problems. It has values in $\{-1, 0, 1\}$  depending on number's factorization.
+The [Mobius function](https://en.wikipedia.org/wiki/M%C3%B6bius_function) is a multiplicative function that comes in handy when dealing with inclusion-exclusion technique and divisors-related problems. It has values in $\{-1, 0, 1\}$  depending on the number's factorization.
 
 $$
 \mu(n)=\begin{cases}
@@ -278,9 +278,9 @@ int howMany(vector<string> patterns, int k) {
 
 The problem can also be solved using the inclusion exclusion principle.
 
-An important observation is that we can easily count the strings that satisfy some specific patterns. Simply iterate through the positions of all patterns. If all the patterns contain $?$ then we can use any letter from $a$ to $z$ giving us $26$ solution, otherwise we can only put the fixed letter contained by a pattern. The answer is the product.
+An important observation is that we can easily count the strings that satisfy some specific patterns. Simply iterate through the positions of all patterns. If all the patterns contain $?$ then we can use any letter from $a$ to $z$ giving us $26$ solutions, otherwise we can only put the fixed letter contained by a pattern. The answer is the product.
 
-Iterate over subsets - denoted by $A$ - of patterns consisting of exactly $k$ strings. For this specific subset count the number of string that can only match all the patterns in subset $A$. Apply the inclusion-exclusion principle over all supersets $B$ such that $A \subset B$.
+Iterate over subsets - denoted by $A$ - of patterns consisting of exactly $k$ strings. For this specific subset count the number of strings that can only match all the patterns in subset $A$. Apply the inclusion-exclusion principle over all supersets $B$ such that $A \subset B$.
 
 $$
 solve(A) = \sum_{B \supseteq A} (-1)^{|B|-k} \cdot f(B)
@@ -308,7 +308,7 @@ int howMany(vector<string> patterns, int k) {
 	int m = patterns[0].size();
 	int ans = 0;
 	for (int mask = 0; mask < (1 << n); mask++) {
-		// subsets with exactly k patterns matters
+		// only subsets with exactly k patterns matter
 		if (__builtin_popcount(mask) != k) { continue; }
 		// iterate over all superset of current subset mask
 		for (int supermask = mask; supermask < (1 << n); supermask++) {

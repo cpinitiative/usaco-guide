@@ -25,8 +25,8 @@ For a string $S$:
 - $S[i]$ denotes the character at index $i$ starting from $0$
 - $S[l:r]$ denotes the substring beginning at index $l$ and ending at index $r$
 - $S[:r]$ is equivalent to $S[0:r]$, represents the prefix ending at $r$
-- $S[l:]$ is equivalent to $S[l:|S| - 1]$, represents the suffix beginning of $l$.
-- $S + T$ denotes concactinating $T$ to the end of $S$. Note that this implies that addition is **non-commutative**.
+- $S[l:]$ is equivalent to $S[l:|S| - 1]$, represents the suffix beginning at $l$.
+- $S + T$ denotes concatenating $T$ to the end of $S$. Note that this implies that addition is **non-commutative**.
 
 </Info>
 
@@ -273,7 +273,7 @@ print(len(s))
 determines the longest palindrome centered at each character.
 
 Let's denote $dp_i$ as the maximum diameter of a palindrome centered at $i$.
-Manacher's algorithm makes use of the previously determined $dp_j$, where $j < i$ incalculating $dp_i$. The main idea is that for a palindrome centered at $i$ with the borders $left$ and $right$ the $dp_j$ ($i < j \le right$) values are - probably - mirrors
+Manacher's algorithm makes use of the previously determined $dp_j$, where $j < i$ in calculating $dp_i$. The main idea is that for a palindrome centered at $i$ with the borders $left$ and $right$ the $dp_j$ ($i < j \le right$) values are - probably - mirrors
 of the $dp_k$ ($left \le k < i$) values on the left side of the palindrome.
 Probably because for some $j$ the maximum palindrome might cross the right border.
 This way the algorithm only considers the palindrome centers that could lead to the expansion of the maximum palindrome.
@@ -287,7 +287,7 @@ This way the algorithm only considers the palindrome centers that could lead to 
 #include <bits/stdc++.h>
 using namespace std;
 
-string menacher(string s) {
+string manacher(string s) {
 	// Preprocess the input so it can handle even length palindromes
 	string arr;
 	for (int i = 0; i < s.size(); i++) {
@@ -370,7 +370,7 @@ string menacher(string s) {
 int main() {
 	string s;
 	cin >> s;
-	cout << menacher(s) << endl;
+	cout << manacher(s) << endl;
 }
 ```
 
@@ -511,7 +511,7 @@ int main() {
 </Resources>
 
 The Aho-Corasick algorithm stores the pattern words in a trie structure, described above.
-It uses the trie to transition from a state to anoother.
+It uses the trie to transition from a state to another.
 Similar to KMP algorithm, we want to reuse the information we have already processed.
 
 A **suffix link** or **failure link** for a node $u$ is a special edge that points to the longest proper suffix of the string corresponding to node $u$ that is also in the trie.
@@ -526,14 +526,14 @@ For example, when transitioning from $i$ to $i+1$ in $S$ there only are two choi
 1. If $node$ does have an outgoing edge with letter $S_{i+1}$, then move down the edge.
 2. Otherwise, follow the failure link of $node$ and transition to letter $S_{i+1}$ from there.
 
-The image below depicts how the structure looks like for the words $[a, ag, c, caa, gag, gc, gca]$.
+The image below depicts what the structure looks like for the words $[a, ag, c, caa, gag, gc, gca]$.
 
 <center>
 ![Trie](/content/6_Advanced/Trie.png)
 <i> An Aho-Corasick trie with failure links as light edges. </i>
 </center>
 
-There is a special case when some words are substring of other words in the wordlist. This could lead to some problems depending on the implementation. [Dictionary links](https://www.youtube.com/watch?v=OFKxWFew_L0) can solve this problem.
+There is a special case when some words are substrings of other words in the wordlist. This could lead to some problems depending on the implementation. [Dictionary links](https://www.youtube.com/watch?v=OFKxWFew_L0) can solve this problem.
 They act like suffix links that point to the first suffix that is also a word in the wordlist. The code below constructs the structure using a BFS.
 
 **Time Complexity:** $\mathcal{O}(m\sigma)$ - where $m$ is the total length of the words and $\sigma$ the size of the alphabet
@@ -572,7 +572,7 @@ void add_word(const string &word, const int &idx) {
 	leaf[node].push_back(idx);
 }
 
-/** BFS to building the failure and suffix links */
+/** BFS to build the failure and suffix links */
 void build() {
 	queue<int> q;
 	int node = 1;
