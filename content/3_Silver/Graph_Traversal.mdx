@@ -408,8 +408,8 @@ When implementing BFS, we often use a queue to track the next vertex to visit. L
 
 <Warning>
 
-Unlike the C++ program, the Python program marks a node as visited only when it
-leaves the queue, so a node can be added to the queue many times, and the
+Unlike the C++ program, the Java and Python programs mark a node as visited
+only when it leaves the queue, so a node can be added to the queue many times, and the
 copies can multiply with every level: on some graphs this takes exponential
 time instead of $\mathcal{O}(N + M)$. Mark a node when you add it to the queue
 instead.
@@ -444,17 +444,15 @@ public class Main {
 			if (!visited[i]) {
 				Queue<Integer> q = new LinkedList<Integer>();
 				q.add(i);
-				visited[i] = true;
 
 				while (q.size() > 0) {
 					int currentNode = q.peek();
 					q.poll();
 
+					visited[currentNode] = true;
+
 					for (int neighbor : adj[currentNode]) {
-						if (!visited[neighbor]) {
-							visited[neighbor] = true;
-							q.add(neighbor);
-						}
+						if (!visited[neighbor]) { q.add(neighbor); }
 					}
 				}
 			}
