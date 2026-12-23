@@ -22,6 +22,14 @@ You can read an in-depth explanation [here](https://en.wikipedia.org/wiki/Catala
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+When every remaining character must be a closing bracket (for example $n = 4$
+and the prefix `((`), `choose(n, r)` is called with `r = n + 1` and reads
+`inv[-1]`.
+
+</Warning>
+
 ```cpp
 #include <iostream>
 
@@ -56,7 +64,6 @@ void inverses(long long p) {
 }
 
 long long choose(long long n, long long r, long long p) {
-	if (n < r) { return 0; }
 	return fac[n] * inv[r] % p * inv[n - r] % p;
 }
 // EndCodeSnip
