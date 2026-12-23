@@ -71,6 +71,14 @@ placeholder `1234` for them. The official tests don't include this case.
 
 </Warning>
 
+<Warning>
+
+`dist` takes the square root of a `double`, and for large coordinates $\sqrt{k^2
+- 1}$ rounds up to $k$, so a gap slightly narrower than a visitor can count as
+wide enough.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -124,7 +132,7 @@ int main() {
 	vector<pair<pair<ll, ll>, int>> trees(n);
 	set<pi> pts;
 	auto dist = [&](int x1, int y1, int x2, int y2) {
-		return sqrtl((1LL * (x2 - x1) * (x2 - x1)) + (1LL * (y2 - y1) * (y2 - y1)));
+		return sqrt((1LL * (x2 - x1) * (x2 - x1)) + (1LL * (y2 - y1) * (y2 - y1)));
 	};
 	auto add = [&](int x1, int y1, int x2, int y2, ll r1, ll r2) {
 		ll ndist = dist(x1, y1, x2, y2) - r1 - r2;
