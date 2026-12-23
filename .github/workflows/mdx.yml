@@ -3,7 +3,11 @@
 # Adding_Solution.mdx as a call that does nothing -- stays out of C++ snippets,
 # and operator names and Greek letters in math keep their backslash ($\min$, not
 # $min$). All are scoped by fenced code block; see py/check_mdx.py for why each
-# rule is noise without that.
+# rule is noise without that. It also checks that CodeSnip markers in code
+# blocks are well formed -- every BeginCodeSnip{...} closed by an EndCodeSnip,
+# no stray EndCodeSnip, and every bare CodeSnip{Name} naming a snippet in
+# src/mdx-plugins/rehype-snippets.js -- as the site would otherwise show them as
+# stray comments, or drop the Kattio class a Java solution needs to compile.
 name: MDX
 
 on:
@@ -14,6 +18,8 @@ on:
       - 'content/**/*.mdx'
       - 'solutions/**/*.mdx'
       - 'py/check_mdx.py'
+      # The CodeSnip rule reads its snippet names from here.
+      - 'src/mdx-plugins/rehype-snippets.js'
       - '.github/workflows/mdx.yml'
 
 # A new push supersedes whatever the previous one was still checking. Cancelling
@@ -33,7 +39,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      # All three rules hold repo-wide today, so this sweeps everything rather
+      # The rules are meant to hold repo-wide, so this sweeps everything rather
       # than only the changed files.
       - name: Check MDX
         run: python py/check_mdx.py --all

@@ -37,6 +37,27 @@ All are scoped by fenced code block, because all are noise without it.
    So is ``\\mathcal{O(n)}``, which sets the whole argument in the calligraphic
    font. Same scope as rule 3. The contributor guide's demo quiz, which shows
    the bare form on purpose, is exempt.
+
+5. ``CodeSnip`` markers in ```cpp, ```java and ```py fences are well formed.
+   The rules mirror the two places that read them, rather than any spec:
+
+   - ``src/mdx-plugins/rehype-snippets.js`` replaces a line containing
+     ``CodeSnip{Name}`` (not ``BeginCodeSnip``/``EndCodeSnip``) with the
+     snippet ``Name`` from its ``replacements`` table, which then arrives with
+     its own ``//BeginCodeSnip{Name}`` ... ``//EndCodeSnip``. A name not in the
+     table is left as a stray comment, and the snippet the author meant is
+     missing.
+   - ``CodeBlock.tsx`` then collapses a line matching ``BeginCodeSnip{...}``
+     through the next line containing ``EndCodeSnip`` (the End takes no name).
+     Snippets do not nest: a Begin inside an open snippet is ordinary text, and
+     the first End closes the outer snippet. A Begin with no End after it in
+     the block collapses nothing and shows as a stray comment -- and where a
+     lone ``BeginCodeSnip{Kattio}`` was written for ``CodeSnip{Kattio}``, the
+     Kattio class is never inserted and the program does not compile. An End
+     with nothing open also shows as a stray comment.
+
+   Fences in any other language are left alone: CodeBlock renders them
+   verbatim, which ``Working_MDX.mdx`` relies on to show the markers' source.
 """
 
 from __future__ import annotations
@@ -94,6 +115,28 @@ BARE_O = re.compile(r"(?<![\\\w])O\s*\(")
 # Working_MDX's demo quiz marks $O(\log n)$ wrong for this very reason, and
 # renders a quiz whose source it quotes verbatim.
 BIG_O_EXEMPT = {"content/1_General/Working_MDX.mdx"}
+
+# Rule 5. Begin and End are matched as CodeBlock.tsx matches them, and a bare
+# marker as rehype-snippets.js does (without the lookbehinds it needs only to
+# skip a snippet it has already expanded).
+SNIPPET_LANGUAGES = {"cpp", "java", "py", "python"}
+BEGIN_SNIP = re.compile(r"BeginCodeSnip\{(.*?)\}")
+END_SNIP = re.compile(r"EndCodeSnip")
+BARE_SNIP = re.compile(r"(?<!Begin)(?<!End)CodeSnip\{(.*?)\}")
+SNIPPETS_JS = ROOT / "src/mdx-plugins/rehype-snippets.js"
+
+
+def snippet_names() -> set[str]:
+	"""The keys of the ``replacements`` table in rehype-snippets.js."""
+	source = SNIPPETS_JS.read_text()
+	table = re.search(r"const replacements = \{(.*?)\n\};", source, re.S)
+	names = set(re.findall(r"^\s*(\w+):\s*`", table.group(1), re.M)) if table else set()
+	if not names:
+		raise SystemExit(f"could not read the replacements table in {SNIPPETS_JS}")
+	return names
+
+
+SNIPPET_NAMES: set[str] = set()
 
 
 def mdx_files() -> list[Path]:
@@ -154,10 +197,80 @@ def bare_big_o(prose: str) -> list[tuple[int, str]]:
 	return errors
 
 
+def lone_begin(name: str) -> str:
+	if name in SNIPPET_NAMES:
+		return (
+			f"lone BeginCodeSnip{{{name}}} with no EndCodeSnip after it: "
+			f"did you mean // CodeSnip{{{name}}}, which inserts the {name} snippet?"
+		)
+	return (
+		f"BeginCodeSnip{{{name}}} has no EndCodeSnip after it in this code block, "
+		"so nothing is collapsed and the marker shows as a comment; "
+		"add // EndCodeSnip after the snippet"
+	)
+
+
+def code_snips(block: list[tuple[int, str]]) -> list[tuple[int, str]]:
+	"""Rule 5, over one fenced block's numbered lines."""
+	errors: list[tuple[int, str]] = []
+	open_at: tuple[int, str] | None = None  # the open snippet's line and name
+	for number, line in block:
+		begin = BEGIN_SNIP.search(line)
+		bare = BARE_SNIP.search(line)
+		if open_at is None:
+			if begin:
+				open_at = (number, begin.group(1))
+			elif END_SNIP.search(line):
+				errors.append(
+					(
+						number,
+						"EndCodeSnip with no BeginCodeSnip{...} open before it; "
+						"remove it, or add // BeginCodeSnip{Title} where the snippet starts",
+					)
+				)
+			elif bare and bare.group(1) not in SNIPPET_NAMES:
+				name = bare.group(1)
+				known = ", ".join(f"CodeSnip{{{n}}}" for n in sorted(SNIPPET_NAMES))
+				errors.append(
+					(
+						number,
+						f"CodeSnip{{{name}}} is not a snippet rehype-snippets.js knows "
+						f"(only {known}) and shows as a stray comment; "
+						f"did you mean // BeginCodeSnip{{{name}}}, closed by // EndCodeSnip?",
+					)
+				)
+		elif END_SNIP.search(line):
+			open_at = None
+		elif begin or bare:
+			inner = (
+				f"BeginCodeSnip{{{begin.group(1)}}}"
+				if begin
+				else f"CodeSnip{{{bare.group(1)}}}"
+			)
+			outer_line, outer = open_at
+			hint = (
+				f"; did you mean // CodeSnip{{{outer}}} there?"
+				if outer in SNIPPET_NAMES
+				else f"; end BeginCodeSnip{{{outer}}} with // EndCodeSnip before this line"
+			)
+			errors.append(
+				(
+					number,
+					f"{inner} inside BeginCodeSnip{{{outer}}} from line {outer_line}: "
+					"snippets do not nest, so the first EndCodeSnip closes the outer "
+					f"one{hint}",
+				)
+			)
+	if open_at is not None:
+		errors.append((open_at[0], lone_begin(open_at[1])))
+	return errors
+
+
 def check_file(path: Path) -> list[tuple[int, str]]:
 	errors: list[tuple[int, str]] = []
 	language: str | None = None  # the open fence's language, None outside a fence
 	prose: list[str] = []  # the file with fences blanked, for rules 3 and 4
+	block: list[tuple[int, str]] = []  # the open fence's lines, for rule 5
 
 	for number, line in enumerate(path.read_text().splitlines(), 1):
 		fence = FENCE.match(line)
@@ -165,8 +278,13 @@ def check_file(path: Path) -> list[tuple[int, str]]:
 			INLINE_CODE.sub(blank, line) if language is None and not fence else ""
 		)
 		if fence:
+			if language in SNIPPET_LANGUAGES:
+				errors += code_snips(block)
+			block = []
 			language = fence.group(1) if language is None else None
 			continue
+		if language is not None:
+			block.append((number, line))
 
 		if language is None:
 			for match in ABSOLUTE_LINK.finditer(line):
@@ -194,6 +312,7 @@ def main() -> int:
 	parser.add_argument("paths", nargs="*", type=Path)
 	parser.add_argument("--all", action="store_true", help="check every .mdx")
 	args = parser.parse_args()
+	SNIPPET_NAMES.update(snippet_names())
 
 	if args.all or not args.paths:
 		paths = mdx_files()
