@@ -250,7 +250,8 @@ public class Multimoo {
 
 		int res2 = res1;
 		// compute two-color regions using component graph traversal
-		Set<String> processedPairs = new HashSet<>();
+		// for each pair of colors, the components that have been processed already
+		Map<String, Set<Integer>> processed = new HashMap<>();
 
 		for (Map.Entry<Integer, List<Integer>> entry : componentAdj.entrySet()) {
 			int compId = entry.getKey();
@@ -268,12 +269,14 @@ public class Multimoo {
 				}
 
 				String colorPair = color1 + "," + color2;
-				if (processedPairs.contains(colorPair)) { continue; }
-				processedPairs.add(colorPair);
+				Set<Integer> done =
+				    processed.computeIfAbsent(colorPair, k -> new HashSet<>());
+				if (done.contains(compId)) { continue; }
 
 				// traverse the two-color region starting from this component
 				Map<Integer, Boolean> visited = new HashMap<>();
 				int regionSize = dfsTwoColor(compId, color1, color2, visited);
+				done.addAll(visited.keySet());
 				res2 = Math.max(res2, regionSize);
 			}
 		}
