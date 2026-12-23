@@ -442,6 +442,13 @@ public class DRSQ {
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+The window starts as `[-1, -1]` instead of empty, so the first query calls
+`remove(-1)` and reads `v[-1]`, before the start of the vector.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -487,7 +494,7 @@ int main() {
 		if (values[v[idx]] == 1) { different_values++; }
 	};
 
-	int mo_left = 0;
+	int mo_left = -1;
 	int mo_right = -1;
 	vector<int> ans(q);
 	for (int i = 0; i < q; i++) {
