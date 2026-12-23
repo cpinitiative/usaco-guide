@@ -59,6 +59,16 @@ Evidently, $\texttt{dp}[4]$ is counted twice in $\texttt{dp}[1]$.
 
 <CPPSection>
 
+<Warning>
+
+This program pushes `dp` values along reverse edges instead of following the
+outgoing edges in the formula above. A vertex can finish before the rest of its
+component and then passes on a value that is still too small: for the edges
+$1 \to 2$, $2 \to 1$, $1 \to 4$ and $3 \to 2$, it prints 2 instead of 3 for
+intersection 3.
+
+</Warning>
+
 ```cpp
 // BeginCodeSnip{Benq Template}
 #include <bits/stdc++.h>
@@ -415,9 +425,9 @@ int main() {
 	reverse(all(scc.todo));
 
 	each(c, scc.todo) {
-		// vertices are in finishing order, so dp[scc.comp[e]] is already final
-		each(e, scc.adj[c]) {
-			if (scc.comp[c] != scc.comp[e]) { dp[scc.comp[c]] += dp[scc.comp[e]]; }
+		// use reverse edges since we process in reverse order
+		each(e, scc.radj[c]) {
+			if (scc.comp[c] != scc.comp[e]) { dp[scc.comp[e]] += dp[scc.comp[c]]; }
 		}
 	}
 
