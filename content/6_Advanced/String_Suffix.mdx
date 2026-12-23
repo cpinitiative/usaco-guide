@@ -264,6 +264,14 @@ void build_tree() {
 
 <!-- Checked via USACO Practice -->
 
+<Warning>
+
+With a single cow, the root of the automaton also belongs to that cow, so the
+empty string is counted too: for the one name `a` the program prints 2 instead
+of 1.
+
+</Warning>
+
 ```cpp
 #include <cstdio>
 #include <cstring>
@@ -376,7 +384,7 @@ int main() {
 		for (int j = 0; j < 26; ++j)
 			if (~c[x][j])
 				cnt[c[x][j]] += cnt[x];  // count number of paths from root to a node
-		if (x != 0 && v[x] >= 0)
+		if (v[x] >= 0)
 			f[v[x]] += cnt[x];  // if this node is associated with a unique cow,
 			                    // add to answer
 	}
