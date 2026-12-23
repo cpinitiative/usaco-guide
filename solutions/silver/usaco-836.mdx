@@ -161,7 +161,9 @@ int main() {
 This program measures only the first region it finds for each pair of IDs, so
 it misses a larger region of the same two IDs elsewhere. For the grid with rows
 `6 5 2 1`, `8 7 6 5`, `2 1 2 1` and `1 2 1 2`, it prints 3 instead of 8 on the
-second line. It passes the example.
+second line. Also, the loop that should remove duplicates from the adjacency
+lists only reassigns its loop variable, so the lists keep their duplicates. It
+passes the example.
 
 </Warning>
 
@@ -255,7 +257,11 @@ public class Multimoo {
 		}
 
 		// remove duplicates from adjacency lists
-		componentAdj.replaceAll((comp, adj) -> new ArrayList<>(new TreeSet<>(adj)));
+		for (List<Integer> neighbors : componentAdj.values()) {
+			Collections.sort(neighbors);
+			neighbors = neighbors.stream().distinct().collect(
+			    java.util.stream.Collectors.toList());
+		}
 
 		int res2 = res1;
 		// compute two-color regions using component graph traversal
