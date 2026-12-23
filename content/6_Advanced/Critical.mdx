@@ -45,13 +45,13 @@ These critical nodes that the problem talks about are commonly known as **domina
 Let's define $\texttt{dom}(u)$ as the set of nodes that dominate node $u$.
 
 The dominator of the starting node is itself, and the set of dominators
-for any other node $u$ is the intersection of the set of dominators for all ancestors $p$ of node $u$.
+for any other node $u$ is the intersection of the set of dominators for all direct predecessors $p$ of node $u$ (nodes with an edge to $u$), plus $u$ itself.
 
 $$
 \texttt{dom}(u)=
 \begin{cases}
   u\quad\text{ if } u \text{ is the starting point} \\
-  {u}\cup \left(\bigcap_{p \in \texttt{ancestor}(u)} \texttt{dom}(p)\right)\quad\text{otherwise}
+  {u}\cup \left(\bigcap_{p \in \texttt{pred}(u)} \texttt{dom}(p)\right)\quad\text{otherwise}
 \end{cases}
 $$
 
@@ -139,7 +139,7 @@ Before we discuss this though, let's set up some terms we're going to use throug
 * Let the **immediate dominator** of $u$, or $\texttt{idom}(u)$, be the unique node $v$ such that it strictly dominates node $u$ and every other dominator of node $u$ strictly dominates node $v$.
 * Let $e(u)$ be the entry time in node $u$ doing a [Euler tour](/gold/tree-euler).
 * Let the **semi-dominator** of $u$, or $\texttt{sdom}(u)$, be a $v$ such that there's a path from $v$ to $u$
-  and $e(i) \ge e(u)$ for every intermediate node $i$ along the path from $u$ to $v$, excluding the ends.
+  and $e(i) \ge e(u)$ for every intermediate node $i$ along the path from $v$ to $u$, excluding the ends.
   If there's multiple nodes that satisfy this requirement, we take the node $v$ with the smallest $e(v)$.
 * Let the **relative dominator** of $u$, or $\texttt{rdom}(u)$, be the vertex $x \ne \texttt{sdom}(u)$ on the path from $\texttt{sdom}(u)$ to $u$ in the Euler tour tree with the lowest sdom node number.
   Unlike with the sdom, ties in this function can be broken arbitrarily.
@@ -177,7 +177,7 @@ The first and second steps are awfully vague- let's clear those up now, shall we
 
 ### Computing $\texttt{sdom}$
 
-We can compute $\texttt{sdom}(u)$ as the minimum node in the intersection of the following groups:
+We can compute $\texttt{sdom}(u)$ as the minimum node in the union of the following groups:
 1. All the nodes $y$ such that there's an edge from $y$ to $u$ and $e(y) \le e(u)$.
 2. All the values of $\texttt{sdom}(x)$ where $x$ is any node such that there's an edge from $u$ to $x$ and $e(x) > e(u)$.
    To be more mathematically precise, we can define this group as

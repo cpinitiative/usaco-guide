@@ -47,13 +47,13 @@ $x$ and the element we want to change it to.
 To perform a sum query from $[0\dots r]$, calculate
 
 $$
-\sum_{i = 0}^{R-1} \texttt{blocks}[i] + \sum_{R \cdot \texttt{block\_size}}^r \texttt{nums}[i]
+\sum_{i = 0}^{R-1} \texttt{blocks}[i] + \sum_{i = R \cdot \texttt{block\_size}}^r \texttt{nums}[i]
 $$
 
 where $\texttt{blocks}[i]$ represents the total sum of the $i$-th block, the
 $i$-th block represents the sum of the elements from the range $[i\cdot
-\texttt{block\_size},(i + 1)\cdot \texttt{block\_size})$, and $R=\left\lceil
-\frac{r}{\texttt{block\_size}} \right\rceil$.
+\texttt{block\_size},(i + 1)\cdot \texttt{block\_size})$, and $R=\left\lfloor
+\frac{r}{\texttt{block\_size}} \right\rfloor$.
 
 Finally, $\sum_{i=l}^{r} \texttt{nums}[i]$ is the difference between the two
 sums $\sum_{i=0}^{r}\texttt{nums}[i]$ and $\sum_{i=0}^{l-1}\texttt{nums}[i]$,
@@ -227,8 +227,8 @@ for (int i = n - 1; i >= 0; i--) {
 </CPPSection>
 </LanguageSection>
 
-We can apply the DP algorithm to the steps where $A_i \cdot x \ge \sqrt{N}$ because the jump is bigger, thus resulting in a faster loop
-We can apply prefix sums for the remaining cases where $A_i \cdot x < \sqrt{N}$.
+We can apply the DP algorithm to the steps where $A_i > \sqrt{N}$ because the jump is bigger, thus resulting in a faster loop
+We can apply prefix sums for the remaining cases where $A_i \le \sqrt{N}$.
 
 This trick allows us to combine two $\mathcal{O}(N^2)$ algorithm into one $\mathcal{O}(N\sqrt{N})$ algorithm.
 

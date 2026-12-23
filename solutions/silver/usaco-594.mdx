@@ -30,7 +30,7 @@ Notice that for any blast radius $x$, If $x$ can not detonate all the bales when
 
 We simply need to test if a given blast radius will detonate all the bales, which can be done by calculating the minimum number of cows needed to do so with a given blast radius, and comparing it to the total number of cows we are given ($k$).
 
-We sort the list of hay bales by increasing position to let us easily determine if a bale is exploded or not. Let us consider the first (leftmost) haybale. We need one cow to detonate this haybale, and it is always most efficient to set the blast position of this cow as far to the right as possible, so we can detonate the maximum number of other bales. Thus, the position of the blast would be `cow position + radius`.
+We sort the list of hay bales by increasing position to let us easily determine if a bale is exploded or not. Let us consider the first (leftmost) haybale. We need one cow to detonate this haybale, and it is always most efficient to set the blast position of this cow as far to the right as possible, so we can detonate the maximum number of other bales. Thus, the position of the blast would be `bale position + radius`.
 
 This can be applied for every hay bale. We iterate through the sorted list of hay bales and detonate every one of them, storing the number of cows needed and the position of the last blast. If the current hay bale is in the radius of the last blast, the bale is already detonated. Otherwise, we need one more cow to detonate the current bale, and we reset the last blast position optimally.
 

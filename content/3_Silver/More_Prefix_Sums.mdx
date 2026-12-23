@@ -852,15 +852,15 @@ for i in range(1, n + 1):
     </Quiz.Answer>
   </Quiz.Question>
   <Quiz.Question>
-    Given that $\texttt{pref}[i][j]$ gives us the sum of the grid for every element with $0 \leq x \leq i$ and $0 \leq y \leq j$, what would be the most optimal way to compute $\texttt{pref}[i][j]$ given only $\texttt{pref}[0 \leq x \le i][0 \leq y \le j]$?
+    Given that $\texttt{pref}[i][j]$ gives us the sum of the grid for every element with $0 \leq x \leq i$ and $0 \leq y \leq j$, what would be the most optimal way to compute $\texttt{pref}[i][j]$ given only $\texttt{grid}$ and $\texttt{pref}[0 \leq x \le i][0 \leq y \le j]$?
     <Quiz.Answer>
-      $\texttt{pref}[i][j]$ = $\texttt{pref}[i - 1][j] + \texttt{pref}[i][j - 1]$
+      $\texttt{pref}[i][j]$ = $\texttt{pref}[i - 1][j] + \texttt{pref}[i][j - 1] + \texttt{grid}[i][j]$
       <Quiz.Explanation>
         Incorrect. We double count $\texttt{pref}[i - 1][j - 1]$.
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer>
-      $\texttt{pref}[i][j] = \texttt{pref}[i - 1][j - 1] + \texttt{pref}[i][j - 1] + \texttt{pref}[i - 1][j]$
+      $\texttt{pref}[i][j] = \texttt{pref}[i - 1][j - 1] + \texttt{pref}[i][j - 1] + \texttt{pref}[i - 1][j] + \texttt{grid}[i][j]$
       <Quiz.Explanation>
         Incorrect. You should try visualizing the subgrids you're adding in the interactive example above.
       </Quiz.Explanation>
@@ -872,7 +872,7 @@ for i in range(1, n + 1):
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer correct>
-      $\texttt{pref}[i][j] = \texttt{pref}[i][j - 1] + \texttt{pref}[i - 1][j] - \texttt{pref}[i - 1][j - 1]$
+      $\texttt{pref}[i][j] = \texttt{pref}[i][j - 1] + \texttt{pref}[i - 1][j] - \texttt{pref}[i - 1][j - 1] + \texttt{grid}[i][j]$
       <Quiz.Explanation>
         Correct. This accurately subtracts the double counted area.
       </Quiz.Explanation>

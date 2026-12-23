@@ -265,7 +265,7 @@ def binomial(n: int, k, p):
 
 ### Method 2: Factorial Definition (Modular Inverses) - $\mathcal{O}(n + \log MOD)$
 
-Define $n!$ as $n \times (n - 1) \times (n - 2) \times \dots 1$. $n!$
+Define $n!$ as $n \times (n - 1) \times (n - 2) \times \dots \times 1$. $n!$
 represents the number of permutations of a set of $n$ elements. See [this AoPS
 Article](https://artofproblemsolving.com/wiki/index.php/Factorial) for more
 details.
@@ -286,7 +286,7 @@ not matter, so the result is divided by $k!$ and $(n − k)!$.
 Since these binomial coefficients are large, problems typically require us to
 output the answer modulo a large prime $p$ such as $10^9 + 7$. Fortunately, we
 can use [modular inverses](/gold/modular) to divide $n!$ by $k!$ and $(n - k)!$
-modulo $p$ for any prime $p$. Computing inverse factorials **online** can be
+modulo $p$ for any prime $p > n$. Computing inverse factorials **online** can be
 very time-consuming. Instead, we can **precompute** all factorials in
 $\mathcal{O}(n)$ time and inverse factorials in $\mathcal{O}(n + \log MOD)$.
 First, we compute the modular inverse of the largest factorial using binary
@@ -432,7 +432,7 @@ def choose(n: int, r: int, p: int):
 ### Solution - Binomial Coefficients
 
 The first method for calculating binomial factorials is too slow for this
-problem since the constraints on $a$ and $b$ are $(1 \leq b \leq a \leq 10^6)$
+problem since the constraints on $a$ and $b$ are $(0 \leq b \leq a \leq 10^6)$
 (recall that the first implementation runs in $\mathcal{O}(n^2)$ time
 complexity). However, we can use the second method to answer each of the $n$
 queries in constant time by precomputing factorials and their modular inverses.
@@ -622,7 +622,7 @@ for two events to occur. We can continue this process for every size of subsets
 of indices. The expression is now of the form:
 
 $$
-n! - \lvert E_1 \cup E_2 \cup \dots \cup E_n \rvert = \sum_{k = 1}^n (-1)^k \cdot (\text{number of permutations with $k$ fixed points})
+n! - \lvert E_1 \cup E_2 \cup \dots \cup E_n \rvert = \sum_{k = 0}^n (-1)^k \cdot (\text{number of permutations with $k$ fixed points})
 $$
 
 For a set size of $k$, the number of permutations with at least $k$ indices can
@@ -838,10 +838,10 @@ separated into groups by bars:
 
 $$
 \begin{gathered}
-||\bigstar \bigstar \bigstar \\
-|\bigstar |\bigstar \bigstar \\
-|\bigstar \bigstar| \bigstar \\
-\bigstar \bigstar \bigstar ||
+|\bigstar \bigstar \bigstar \\
+\bigstar |\bigstar \bigstar \\
+\bigstar \bigstar| \bigstar \\
+\bigstar \bigstar \bigstar |
 \end{gathered}
 $$
 

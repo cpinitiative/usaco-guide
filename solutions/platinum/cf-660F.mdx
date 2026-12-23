@@ -14,11 +14,11 @@ The Official Editorialuses a divide and conquer approach. However, like many div
 First, define the following:
 
 $$
-\texttt{pre}[i] = \sum_{i = 1}^i a_i
+\texttt{pre}[i] = \sum_{k = 1}^i a_k
 $$
 
 $$
-\texttt{ips}[i] = \sum_{i = 1}^i a_i \cdot i
+\texttt{ips}[i] = \sum_{k = 1}^i a_k \cdot k
 $$
 
 We would like to find the score of some subarray $[l, r]$, defined as
@@ -40,7 +40,7 @@ $$
 f(r) &= \max_{1 \leq l \leq r} \{\texttt{ips}[r] - \texttt{ips}[l - 1] - (l - 1)(\texttt{pre}[r] - \texttt{pre}[l - 1])\}\\
 &=\max_{1 \leq l \leq r} \{\texttt{ips}[r] - \texttt{ips}[l - 1] - (l - 1)\texttt{pre}[r] + (l - 1)\texttt{pre}[l - 1]\}\\
 &=\max_{1 \leq l \leq r} \{\texttt{ips}[r] - \texttt{ips}[l - 1] - l \cdot \texttt{pre}[r] + \texttt{pre}[r] + l \cdot \texttt{pre}[l - 1] - \texttt{pre}[l - 1]\}\\
-&= \max_{1 \leq l \leq r} \{(\texttt{ips}[l - 1] - \texttt{pre}[l - 1] + l \cdot \texttt{pre}[l - 1]) - l \cdot \texttt{pre}[r]\} + \texttt{ips}[r] + \texttt{pre}[r]
+&= \max_{1 \leq l \leq r} \{(-\texttt{ips}[l - 1] - \texttt{pre}[l - 1] + l \cdot \texttt{pre}[l - 1]) - l \cdot \texttt{pre}[r]\} + \texttt{ips}[r] + \texttt{pre}[r]
 \end{align*}
 $$
 
@@ -49,7 +49,7 @@ We rearrange the equation such that terms that depend only on $l$ are wrapped in
 Because of this property, we can use the convex hull trick. Each value can be represented as a linear function of the form
 
 $$
-g_l(x) = l \cdot x + (\texttt{ips}[l - 1] - \texttt{pre}[l - 1] + l \cdot \texttt{pre}[l - 1])
+g_l(x) = -l \cdot x + (-\texttt{ips}[l - 1] - \texttt{pre}[l - 1] + l \cdot \texttt{pre}[l - 1])
 $$
 
 The original equation can thus be expressed as:

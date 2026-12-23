@@ -41,11 +41,11 @@ Let's define $l$ to be the sorted array of all occurrences of $v$ in our array $
 and have $b$ be the array we run our max-subarray algorithm on, where $l[i]$
 directly corresponds to $b[i]$. Initially, every element in $b[i]$ is set to $1$.
 Now, to handle occurrences of $c$ in a possible subarray, we compress the intervals
-between each value of $l$. More specifically, we perform the following operation
-for all valid $i$:
+between each value of $l$. More specifically, we insert the following element
+between $b[i - 1]$ and $b[i]$ for all valid $i$:
 
 $$
-b[i] \mathrel{-}= \texttt{freq}(l[i - 1] + 1, l[i] - 1, c).
+-\texttt{freq}(l[i - 1] + 1, l[i] - 1, c).
 $$
 
 With this transformation, we can apply our max-subarray algorithm of choice to get our answer.

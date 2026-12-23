@@ -221,7 +221,7 @@ terrible; a better solution is to compress the points to be updated so that you 
 $\mathcal{O}(N\log N)$ memory.
 
 The idea is to first figure out which BIT values **along one dimension** each update will affect.
-In the below table, the updates are $(1, 1), (3, 3),$ and $(4, 2)$, and the cells they affect are blue, red, and green respectively.
+In the below table, the updates are $(1, 1), (3, 3),$ and $(2, 4)$, and the cells they affect are blue, red, and green respectively.
 
 <center>
 <table className="text-center">
@@ -255,7 +255,7 @@ In the below table, the updates are $(1, 1), (3, 3),$ and $(4, 2)$, and the cell
 </center>
 
 We can now compress each row in the same fashion as an offline 1D BIT (remember, each row in a 2D BIT is another 1D BIT)!
-For example, we can compress the second row to a BIT of size 2, and map range queries $[1, y)$ with $y \in [1, 4)$ to a range query of $[1, 2)$,
+For example, we can compress the second row to a BIT of size 2, and map range queries $[1, y]$ with $y \in [1, 4)$ to a range query of $[1, 2)$,
 and queries with $y \in [4, \infty)$ to a range query of $[1, 3)$.
 
 Similarly, for row 4 (which becomes a BIT of size 3):

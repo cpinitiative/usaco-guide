@@ -54,7 +54,7 @@ For a string $S$:
 Define an array $\pi_S$ of size $|S|$ such that $\pi_S[i]$ is equal to the length of the longest nontrivial suffix of the prefix ending at position $i$ that coincides with a prefix of the entire string. Formally,
 
 $$
-\pi_S[i] = \max \{k \: | \: 1 \leq k < i \text{ and } S[0:k - 1] \equiv S[i - (k - 1): i] \}
+\pi_S[i] = \max \{k \: | \: 1 \leq k \leq i \text{ and } S[0:k - 1] \equiv S[i - (k - 1): i] \}
 $$
 
 In other words, for a given index $i$, we would like to compute the length of the longest substring that ends at $i$, such that this string also happens to be a prefix of the *entire* string. One such string that satisfies this criteria is the prefix ending at $i$; we will be disregarding this solution for obvious reasons.
@@ -76,7 +76,7 @@ In the general case, however, this is not necessarily true. That is to say, $S[\
 
 In the second example above, we let $j = 2$.
 
-The only thing that remains is to be able to efficiently find all the $j$ that we might possibly need. To recap, if the position we're currently at is $j$, to handle transitions we need to find the largest index $k$ that satisfies the prefix property $S[:k - 1] \equiv S[j - k + 1 : j]$. Since $j < i$, this value is simply $\pi_S[j - 1]$, a value that has already been computed. All that remains is to handle the case where $j = 0$. If $S[0] = S[i + 1]$, $\pi_S[i + 1] = 1$, otherwise $\pi_S[i + 1] = 0$.
+The only thing that remains is to be able to efficiently find all the $j$ that we might possibly need. To recap, if the position we're currently at is $j$, to handle transitions we need to find the largest index $k$ that satisfies the prefix property $S[:k - 1] \equiv S[j - k : j - 1]$. Since $j < i$, this value is simply $\pi_S[j - 1]$, a value that has already been computed. All that remains is to handle the case where $j = 0$. If $S[0] = S[i + 1]$, $\pi_S[i + 1] = 1$, otherwise $\pi_S[i + 1] = 0$.
 
 <LanguageSection>
 <CPPSection>
@@ -149,11 +149,11 @@ and of the suffix of $S$ starting at the given position.
 
 Here's some examples of what this function might look like:
 - `aabxaayaab` $\rightarrow$ $Z=[10,1,0,0,2,1,0,3,1,0]$
-- `aabxaabxcaabxaabxay` $\rightarrow$ $Z=[18,1,0,0,4,1,0,0,0,8,1,0,0,5,1,0,0,1,0]$
+- `aabxaabxcaabxaabxay` $\rightarrow$ $Z=[19,1,0,0,4,1,0,0,0,8,1,0,0,5,1,0,0,1,0]$
 
 Let's also take a closer look at $Z_9=8$ (0-indexed) for the second string.
 The value for this position is $8$ because that's the longest common prefix
-between the string itself **aabxaabxcaabx**aabxay and the suffix starting
+between the string itself **aabxaabx**caabxaabxay and the suffix starting
 at position $9$ **aabxaabx**ay (also 0-indexed).
 
 To efficiently compute this array, we maintain the $[l, r]$ interval such that $S_{l\dots r}$ is also a prefix, i.e. $Z_l=r-l+1$.

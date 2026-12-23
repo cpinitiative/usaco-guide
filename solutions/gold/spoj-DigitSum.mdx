@@ -22,13 +22,13 @@ $\mathtt{dp[i][j][b]}$ = number of integers having exactly $i$ digits with sum o
 - If $b = 0$, then the first $i$ digits of the state is equivalent to the first $i$ digits of $x$.
   In this case, when placing the $i+1$'th digit, it cannot exceed the $i+1$'th digit of $x$.
 
-- If $b = 1$, then there exists some $d$ where $d < i$ and the $d$-th digit that we placed is less than the $d$-th digit of $x$.
+- If $b = 1$, then there exists some $d$ where $d \le i$ and the $d$-th digit that we placed is less than the $d$-th digit of $x$.
   In this case, we already know our integer must be less than $x$, regardless of what digit we place next.
 
 For transitions, we must consider the three cases where $b$ remains $0$,
 $b$ remains $1$, and $b$ goes from $0$ to $1$.
 
-Finally, the sum of digits among all integers with exactly $i$ digits and does not exceed $x$ is given by $\sum_{j=0}^{9n} \sum_{b=0}^1 \mathtt{dp[n][j][b]} \cdot j$.
+Finally, the sum of digits among all integers with exactly $n$ digits that do not exceed $x$ is given by $\sum_{j=0}^{9n} \sum_{b=0}^1 \mathtt{dp[n][j][b]} \cdot j$.
 However, we still have to add the sum of digits for all numbers with less than $n$ digits, which can be precalculated.
 
 ## Implementation
