@@ -14,6 +14,14 @@ author: Nathan Gong
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+The queue mixes states with and without hay, and hay states have negative
+costs, so with many haybales each one can improve all distances again: the
+program can make $\mathcal{O}(N^2)$ pushes instead of $\mathcal{O}(M)$.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -24,8 +32,6 @@ struct Pasture {
 	bool had_hay;
 
 	bool operator<(const Pasture &other) const {
-		// handle all states without hay first, then the cheapest one
-		if (had_hay != other.had_hay) { return had_hay; }
 		return cost > other.cost;  // For priority queue
 	}
 };
