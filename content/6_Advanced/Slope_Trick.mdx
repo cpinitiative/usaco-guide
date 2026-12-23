@@ -450,6 +450,13 @@ $j$" corresponds to a point update in the map (`advance()` in the code below).
 
 Code from Alex Wei.
 
+<Warning>
+
+This program reads erased entries of its map when $X = Y = 0$ (buying and
+removing dirt are both free). The official tests don't include this case.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -499,10 +506,6 @@ void advance() {
 
 int main() {
 	fin >> N >> X >> Y >> Z;
-	if (X + Y == 0) {  // buying and removing dirt are both free
-		fout << 0 << '\n';
-		return 0;
-	}
 	ls = -INF, rs = INF;
 	M[0] = 2 * INF;
 	for (int i = 0; i < N; i++) {
