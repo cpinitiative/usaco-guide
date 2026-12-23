@@ -38,6 +38,14 @@ To maximize the number of breakouts, we can have a breakout on each of the $M$ d
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+Day 1 is always a breakout, so any positive first entry is a contradiction, but
+this program only rejects a first entry of exactly 1. For the log `2 -1` it
+prints `1 2` instead of -1.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 
@@ -58,7 +66,7 @@ int main() {
 	vector<int> log(n);  // log for each day
 	for (int i = 0; i < n; i++) { cin >> log[i]; }
 	bool valid = true;
-	if (log[0] > 0) {
+	if (log[0] == 1) {
 		valid = false;  // we found a discrepancy
 	} else {
 		status[0] = 2;  // the problem says the first day had a breakout
