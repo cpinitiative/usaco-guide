@@ -23,6 +23,13 @@ Therefore, we can validate a given value of $X$ in $\mathcal{O} (\sqrt{N})$ time
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`mid` is a `long`, which has only 32 bits on Windows. There the first `mid`
+(about $2^{61}$) becomes 0, and `can_repay` divides by zero.
+
+</Warning>
+
 ```cpp
 #include <algorithm>
 #include <cstdint>
@@ -68,7 +75,7 @@ int main() {
 	long long low = 1;
 	long long high = INT64_MAX / 2;
 	while (low < high) {
-		long long mid = (low + high + 1) / 2;
+		long mid = (low + high + 1) / 2;
 		if (can_repay(num_gallons, within_days, at_least, mid)) {
 			low = mid;
 		} else {
