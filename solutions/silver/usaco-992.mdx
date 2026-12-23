@@ -107,12 +107,6 @@ int main() {
 </CPPSection>
 <JavaSection>
 
-<Warning>
-
-Due to Java's relatively slow speed, the below solution will often TLE on some test cases.
-
-</Warning>
-
 ```java
 import java.io.*;
 import java.util.*;
@@ -151,11 +145,12 @@ public class WormSort {
 			for (int c = 0; c < cowNum; c++) {
 				if (component[c] != -1) { continue; }
 				List<Integer> frontier = new ArrayList<>(Collections.singletonList(c));
+				component[c] = currComp;
 				while (!frontier.isEmpty()) {
 					int curr = frontier.remove(frontier.size() - 1);
-					component[curr] = currComp;
 					for (int[] n : neighbors[curr]) {
 						if (component[n[0]] == -1 && n[1] >= mid) {
+							component[n[0]] = currComp;
 							frontier.add(n[0]);
 						}
 					}
