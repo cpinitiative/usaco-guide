@@ -261,6 +261,10 @@ int main() {
 		for (int j = m - 1; j >= 0; --j) p[j] -= p[0];
 		if (p.size() > 1) v.push_back(p);
 	}
+	if (v.empty()) {  // every location has one model, so there's only one robot
+		cout << tot << "\n";
+		return 0;
+	}
 	sort(begin(v), end(v));  // sort by second-cheapest
 	ll lo = 0, hi = 1e13;
 	while (lo < hi) {
@@ -360,6 +364,10 @@ int main() {
 		tot += p[0];
 		for (int j = m - 1; j >= 0; --j) p[j] -= p[0];
 		if (p.size() > 1) v.push_back(p);
+	}
+	if (v.empty()) {  // every location has one model, so there's only one robot
+		cout << tot << "\n";
+		return 0;
 	}
 	sort(begin(v), end(v));  // sort by second-cheapest
 	pq.push({0, {0, 0}});

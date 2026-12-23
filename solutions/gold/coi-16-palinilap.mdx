@@ -218,7 +218,8 @@ int main() {
 			removal2.push_back({c + 1, c + raw_pal});
 		}
 
-		pair<int, char> rep = {c + raw_pal + 1, str[c - raw_pal - 1]};
+		// rep isn't used if the palindrome already starts at index 0
+		pair<int, char> rep = {c + raw_pal + 1, str[max(c - raw_pal - 1, 0)]};
 		check = [&](int d) { return is_pal_rep(c - d, c + d, rep); };
 		int rep_pal = last_true(raw_pal + 1, most, check);
 		if (rep_pal != -1) {
@@ -237,7 +238,7 @@ int main() {
 				removal2.push_back({c + 1, c + raw_pal});
 			}
 
-			pair<int, char> rep = {c + raw_pal + 1, str[c - raw_pal]};
+			pair<int, char> rep = {c + raw_pal + 1, str[max(c - raw_pal, 0)]};
 			check = [&](int d) { return is_pal_rep(c - d + 1, c + d, rep); };
 			int rep_pal = last_true(raw_pal + 1, most, check);
 			if (rep_pal != -1) {

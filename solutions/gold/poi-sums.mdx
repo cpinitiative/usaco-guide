@@ -81,8 +81,8 @@ int main() {
 			if (vis[j] <= i) {
 				// index of min d[j] value in this cycle
 				int min_index = j;
-				for (int k = j; k == j || (k - j) % a[0]; k += a[i]) {
-					if (d[k % a[0]] < d[min_index]) { min_index = k % a[0]; }
+				for (int k = (j + a[i]) % a[0]; k != j; k = (k + a[i]) % a[0]) {
+					if (d[k] < d[min_index]) { min_index = k; }
 				}
 				for (int k = min_index; vis[k] <= i; k = (k + a[i]) % a[0]) {
 					d[(k + a[i]) % a[0]] = min(d[(k + a[i]) % a[0]], d[k] + a[i]);

@@ -231,7 +231,7 @@ search is still sometimes preferable.
 ```cpp
 template <typename F> int find_min(int l, int r, const F &f) {
 	while (l < r) {
-		int m = (l + r) / 2;
+		int m = l + (r - l) / 2;
 		f(m) < f(m + 1) ? r = m : l = m + 1;
 	}
 
@@ -248,7 +248,7 @@ import java.util.function.IntUnaryOperator;
 /** @return the x in [l, r] minimizing f */
 public static int findMin(int l, int r, IntUnaryOperator f) {
 	while (l < r) {
-		int m = (l + r) / 2;
+		int m = l + (r - l) / 2;
 		if (f.applyAsInt(m) < f.applyAsInt(m + 1)) {
 			r = m;
 		} else {

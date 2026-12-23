@@ -124,7 +124,7 @@ int main() {
 	}
 
 	std::sort(rbegin(gaps), rend(gaps));
-	for (int i = 0; i < k - 1; i++) { res -= gaps[i]; }
+	for (int i = 0; i < k - 1 && i < (int)gaps.size(); i++) { res -= gaps[i]; }
 
 	std::cout << res << '\n';
 }
@@ -196,7 +196,7 @@ for i in range(1, len(years)):
 	gaps.append(years[i] - years[i - 1] - 12)
 
 gaps.sort(reverse=True)
-for i in range(k - 1):
+for i in range(min(k - 1, len(gaps))):
 	res -= gaps[i]
 
 print(res)
