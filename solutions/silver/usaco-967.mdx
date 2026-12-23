@@ -72,6 +72,14 @@ gone through- we'd just have to go through the cows in reverse.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`leftSide.front() + 2 * endTime` overflows `int` once `endTime` passes about
+$5 \cdot 10^8$ (possible with $L$ near $10^9$), so cows that do meet can be
+removed from the queue and the count is too small.
+
+</Warning>
+
 ```cpp
 #include <algorithm>
 #include <fstream>
@@ -137,7 +145,7 @@ int main() {
 		          return a.first < b.first;
 	          });
 
-	long long endTime = -1;
+	int endTime = -1;
 	for (const auto &[time, weight] : weight_times) {
 		total_weight -= 2 * weight;
 		if (total_weight <= 0) {
