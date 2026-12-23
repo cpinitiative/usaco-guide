@@ -65,6 +65,14 @@ int main() {
 </CPPSection>
 <JavaSection>
 
+<Warning>
+
+If every cow joins the line (for example, for $N = 1$), the list runs empty and
+`arr.get(0)` throws an exception. Sorting again for every cow also makes the
+program take $\mathcal{O}(N^2 \log N)$ time.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -86,10 +94,11 @@ public class lemonade {
 		int ans = 0;
 		for (int i = 0; i < N; i++) { arr.add(new cows(sc.nextInt())); }
 
-		arr.sort(new Sort());
-		while (ans < N) {
-			int next = arr.get(ans).getVals();
-			if (next >= ans) {
+		while (true) {
+			arr.sort(new Sort());
+			int toRemove = arr.get(0).getVals();
+			if (toRemove >= ans) {
+				arr.remove(0);
 				ans++;
 			} else {
 				break;
