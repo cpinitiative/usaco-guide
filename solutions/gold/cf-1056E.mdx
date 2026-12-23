@@ -29,6 +29,14 @@ Therefore, the overall time complexity is $\mathcal{O} (|s| \cdot (|t| / c_0)) \
 
 <CPPSection>
 
+<Warning>
+
+The loop bound rounds `t.size() / count0` down and then excludes it, so the
+largest length of `r0` is sometimes never tried. For example, on `001` and
+`abcabcd` the program prints 0 instead of 1 ($r_0$ = `abc`, $r_1$ = `d`).
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -75,7 +83,7 @@ int main() {
 
 	int pairs_count = 0;
 	// Brute force through all possible lengths of r0
-	for (int len_r0 = 1; len_r0 * count0 < t.size(); len_r0++) {
+	for (int len_r0 = 1; len_r0 < t.size() / count0; len_r0++) {
 		// This r0 is invalid if the length of r1 is no longer an integer
 		if ((t.size() - len_r0 * count0) % count1 != 0) { continue; }
 		int len_r1 = (t.size() - len_r0 * count0) / count1;
