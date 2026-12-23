@@ -1,1 +1,186 @@
+---
+id: cf-2304C
+source: CF
+title: Minimum Difference
+author: Chongtian Ma, Naresh Baskaran
+---
 
+## Explanation
+
+Start with the array $[1, 2, \ldots, n]$. It has the smallest possible sum
+among all choices of $n$ distinct positive integers:
+
+$$
+T = \frac{n(n+1)}{2}.
+$$
+
+If $s < T$, print `-1`. Otherwise, we need to distribute
+$\text{remaining} = s - T$ additional units across the array while keeping
+the difference between its largest and smallest elements as small as possible.
+
+Write $\text{remaining} = qn + r$, where $0 \le r < n$.
+
+1. Add $q$ to every element. This uses $qn$ units and keeps the elements
+   consecutive, so their maximum difference is still $n-1$.
+2. Add $1$ to each of the last $r$ elements. This uses the remaining $r$
+   units. Choosing a suffix keeps the elements distinct: every element in
+   the suffix moves together, and the gap just before the suffix grows by one.
+
+For example, suppose $n=4$ and $s=17$. The initial array sums to $10$,
+so we have $7 = 1 \cdot 4 + 3$ units left. First add $1$ to every element,
+then add $1$ to the last three:
+
+$$
+[1,2,3,4] \;\longrightarrow\; [2,3,4,5] \;\longrightarrow\; [2,4,5,6].
+$$
+
+## Implementation
+
+**Time Complexity:** $\mathcal{O}(n)$ per test case.
+
+**Auxiliary Space:** $\mathcal{O}(n)$ per test case for the constructed array.
+
+**Total Space:** $\mathcal{O}(n)$ per test case, including the array and output.
+
+<LanguageSection>
+<CPPSection>
+
+```cpp
+#include <iostream>
+#include <vector>
+
+using namespace std;
+using ll = long long;
+
+void solve() {
+    int n;
+    ll s;
+    cin >> n >> s;
+
+    vector<ll> values(n);
+    ll total = 0;
+    for (int i = 0; i < n; i++) {
+        values[i] = i + 1;
+        total += values[i];
+    }
+
+    ll remaining = s - total;
+    if (remaining < 0) {
+        cout << -1 << '\n';
+        return;
+    }
+
+    ll q = remaining / n;
+    int r = remaining % n;
+
+    for (ll &value : values) {
+        value += q;
+    }
+    for (int i = n - r; i < n; i++) {
+        values[i]++;
+    }
+
+    for (int i = 0; i < n; i++) {
+        if (i > 0) cout << ' ';
+        cout << values[i];
+    }
+    cout << '\n';
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int t;
+    cin >> t;
+    while (t--) {
+        solve();
+    }
+}
+```
+
+</CPPSection>
+<JavaSection>
+
+```java
+import java.io.*;
+import java.util.StringTokenizer;
+
+public class Main {
+    static void solve(BufferedReader in, PrintWriter out) throws IOException {
+        StringTokenizer tokens = new StringTokenizer(in.readLine());
+        int n = Integer.parseInt(tokens.nextToken());
+        long s = Long.parseLong(tokens.nextToken());
+
+        long[] values = new long[n];
+        long total = 0;
+        for (int i = 0; i < n; i++) {
+            values[i] = i + 1;
+            total += values[i];
+        }
+
+        long remaining = s - total;
+        if (remaining < 0) {
+            out.println(-1);
+            return;
+        }
+
+        long q = remaining / n;
+        int r = (int) (remaining % n);
+
+        for (int i = 0; i < n; i++) {
+            values[i] += q;
+        }
+        for (int i = n - r; i < n; i++) {
+            values[i]++;
+        }
+
+        for (int i = 0; i < n; i++) {
+            if (i > 0) out.print(' ');
+            out.print(values[i]);
+        }
+        out.println();
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));
+
+        int t = Integer.parseInt(in.readLine().trim());
+        while (t-- > 0) {
+            solve(in, out);
+        }
+        out.flush();
+    }
+}
+```
+
+</JavaSection>
+<PySection>
+
+```py
+def solve():
+    n, s = map(int, input().split())
+
+    values = list(range(1, n + 1))
+    remaining = s - sum(values)
+    if remaining < 0:
+        print(-1)
+        return
+
+    q, r = divmod(remaining, n)
+
+    for i in range(n):
+        values[i] += q
+    for i in range(n - r, n):
+        values[i] += 1
+
+    print(*values)
+
+
+for _ in range(int(input())):
+    solve()
+```
+
+</PySection>
+</LanguageSection>
