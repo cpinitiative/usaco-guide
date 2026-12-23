@@ -15,14 +15,17 @@ import { expandCodeSnips } from '../src/mdx-plugins/code-snips.js';
 
 /**
  * Checks the code snippets in .mdx files: C++ is compiled with g++
- * -fsyntax-only, Java with javac, Python is parsed.
+ * -fsyntax-only, Java with javac, Python is parsed and, when it is a whole
+ * program, checked by pyflakes for undefined names.
  *
  * Only C++ snippets that look like a whole program are compiled — the block
  * has to contain both an #include and a main (see MAIN). Fragments illustrating one
  * function, and snippets including a header that ships with the problem such
  * as grader.h, are skipped; neither is meant to compile alone. Python is
  * parsed rather than run, so fragments are fine as long as they stand on their
- * own, and blocks that open mid-indentation are skipped.
+ * own, and blocks that open mid-indentation are skipped. Python blocks that
+ * read their own input are also run through pyflakes, for undefined names only
+ * (see CHECK_PYTHON).
  *
  * Java is compiled only when the block is a whole program: a class (or other
  * type) with a `static void main`. A bare method shown on its own is a fragment.
@@ -87,17 +90,86 @@ const JAVA_TYPE =
   /^(?:(?:public|final|abstract)\s+)*(?:class|interface|enum|record)\s+([A-Za-z_$][\w$]*)/m;
 const JAVA_MAIN = /\bstatic\s+void\s+main\s*\(/;
 
-/** Reports a syntax error as `file:line:col: message`, without a traceback. */
-const PARSE_PYTHON = `
+/**
+ * Parsing alone misses the commonest way a Python snippet breaks: a name that
+ * does not exist, such as `myStr` on the line after `my_str = ...`. The program
+ * parses, and dies with a NameError the first time a reader runs it.
+ *
+ * pyflakes finds those, but most of what it says about this corpus is not a
+ * defect. Over the 714 Python blocks this checks, it reported 203 messages:
+ *
+ *   undefined name               184 in 54 blocks
+ *   `global x` never assigned      8 in 6 blocks
+ *   unused import                  7 in 7 blocks
+ *   unused local variable          2 in 2 blocks
+ *   `import *` used / relied on    2 in 1 block
+ *
+ * Only undefined names are enforced. The rest are style: a `global` that is
+ * only read is harmless, and the unused imports and variables were leftovers
+ * (`import sys` never used, a `color` copied from the C++ and never read), not
+ * bugs. The `import *` was `from bisect import *` calling `bisect()`, which is
+ * correct.
+ *
+ * Undefined names are only meaningful in a whole program, though. Most Python
+ * blocks on a module page are fragments that use `n`, `MOD` or an `add` defined
+ * in an earlier block or in the prose, and the LeetCode solutions use `List`
+ * and `math`, which LeetCode imports for you. 49 of the 54 blocks were like
+ * that. So a block counts as a whole program when it reads its own input: it
+ * calls input() or open(), or touches stdin (`sys.stdin`, or `stdin` imported
+ * from sys). A block that reads its own input starts from nothing, so every
+ * name it uses has to come from itself. That is 583 of the 714 blocks, and it
+ * left five with undefined names -- each one a real mistake, read by hand:
+ * `myStr` for `my_str`, `mod` for `MOD`, `filein` that was never opened, `a`
+ * for the row just read, and an `output_text` the template writes but never
+ * sets. Printing does not count: eight of the blocks with undefined names
+ * print but read nothing, such as `print(d[1])` about a dict built in the
+ * block above, and all eight are fragments. The version is pinned in CI
+ * (code-snippets.yml), since a new pyflakes could find new kinds of
+ * undefined name.
+ *
+ * The test is on the syntax tree, not the text, so a comment that says
+ * "input()" does not turn a fragment into a program.
+ *
+ * argv: the file, then 1 to run pyflakes on it or 0 to only parse it. Each
+ * problem is reported as `file:line:col: message`, without a traceback.
+ */
+const CHECK_PYTHON = `
 import ast, sys
-path = sys.argv[1]
+path, flakes = sys.argv[1], sys.argv[2] == '1'
+source = open(path).read()
 try:
-    ast.parse(open(path).read(), path)
+    tree = ast.parse(source, path)
 except SyntaxError as err:
     print(f'{path}:{err.lineno}:{err.offset}: {err.msg}', file=sys.stderr)
     if err.text:
         print('    ' + err.text.rstrip(), file=sys.stderr)
     sys.exit(1)
+
+def reads_input(tree):
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id in ('input', 'open')):
+            return True
+        if isinstance(node, ast.Attribute) and node.attr == 'stdin':
+            return True
+        if isinstance(node, ast.Name) and node.id == 'stdin':
+            return True
+        if isinstance(node, ast.alias) and node.name == 'stdin':
+            return True
+    return False
+
+if flakes and reads_input(tree):
+    from pyflakes.checker import Checker
+    from pyflakes.messages import UndefinedName
+    found = [m for m in Checker(tree, filename=path).messages
+             if isinstance(m, UndefinedName)]
+    lines = source.splitlines()
+    for m in sorted(found, key=lambda m: (m.lineno, m.col)):
+        print(f'{path}:{m.lineno}:{m.col + 1}: {m.message % m.message_args}',
+              file=sys.stderr)
+        print('    ' + lines[m.lineno - 1].rstrip(), file=sys.stderr)
+    if found:
+        sys.exit(1)
 `;
 
 /**
@@ -227,13 +299,32 @@ async function main() {
       );
     }
 
+    // pyflakes is only a sharper check on top of the parse, so locally its
+    // absence means parsing only, as before. CI installs a pinned version and
+    // has to have it, or a missing install would silently pass everything.
+    let flakes = false;
+    if (snippets.some(s => s.lang === 'py')) {
+      flakes = hasPyflakes();
+      if (!flakes) {
+        if (process.env.CI) {
+          throw new Error(`pyflakes is not installed for ${PYTHON}.`);
+        }
+        console.warn(
+          `pyflakes is not installed for ${PYTHON}, so Python snippets are only ` +
+            `parsed, not checked for undefined names. Install it with ` +
+            `\`${PYTHON} -m pip install pyflakes==4.1.0\` to check them locally.`
+        );
+      }
+    }
+
     const count = (lang: Lang) => snippets.filter(s => s.lang === lang).length;
     const [cpp, java, py] = [count('cpp'), count('java'), count('py')];
     const plural = (n: number) => (n === 1 ? '' : 's');
     console.log(
       `Checking ${cpp} C++ snippet${plural(cpp)} with ${cxx} -std=${STANDARD}, ` +
         `${java} Java snippet${plural(java)} with ${JAVAC} ` +
-        `and ${py} Python snippet${plural(py)} with ${PYTHON}, ` +
+        `and ${py} Python snippet${plural(py)} with ${PYTHON}` +
+        `${flakes ? ' and pyflakes' : ''}, ` +
         `in ${mdx.length} file${plural(mdx.length)}, ` +
         `${Math.min(JOBS, snippets.length)} at a time...`
     );
@@ -286,7 +377,7 @@ async function main() {
                       source,
                     ],
                   ]
-                : [PYTHON, ['-c', PARSE_PYTHON, source]];
+                : [PYTHON, ['-c', CHECK_PYTHON, source, flakes ? '1' : '0']];
           try {
             await execFileAsync(command, args, { maxBuffer: 32 << 20 });
           } catch (err) {
@@ -411,6 +502,15 @@ function javaFileName(code: string): string {
 function hasJavac(): boolean {
   try {
     execFileSync(JAVAC, ['-version'], { stdio: 'pipe' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function hasPyflakes(): boolean {
+  try {
+    execFileSync(PYTHON, ['-c', 'import pyflakes'], { stdio: 'pipe' });
     return true;
   } catch {
     return false;
