@@ -253,6 +253,14 @@ For example, fast I/O is likely necessary for a solution to pass.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`primes` holds `long long` values, but the loop variable `j` is an `int`, so a
+prime factor of the GCD above $2^{31}$ is cut down, and if it becomes 1 the
+inner `while` never ends.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 
@@ -314,7 +322,7 @@ int main() {
 		// calculate the product of prime powers for the
 		// primes in our GCD (since only those primes matter)
 		ll cost = 1;
-		for (ll j : primes) {
+		for (int j : primes) {
 			while (val % j == 0) {
 				cost *= j;
 				val /= j;
