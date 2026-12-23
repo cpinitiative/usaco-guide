@@ -20,6 +20,14 @@ For each number of machines being tested, we can check its feasibility in linear
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`is_feasible(m)` is never called, so if exactly $M$ machines are needed (for
+example when $M = 1$), `res` is still empty when the schedule is printed and the
+program crashes.
+
+</Warning>
+
 ```cpp
 #include <algorithm>
 #include <array>
@@ -119,7 +127,6 @@ int main() {
 		}
 	}
 
-	if (res.empty()) { res = is_feasible(lo); }  // the upper bound was never tested
 	std::cout << lo << '\n';
 	for (int i = 0; i < n; i++) {
 		for (int idx : res[i]) { std::cout << idx << " "; }
