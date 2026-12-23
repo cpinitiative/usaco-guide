@@ -191,6 +191,14 @@ The below solution only runs in time if you submit with PyPy.
 
 </Warning>
 
+<Warning>
+
+Each time a node is on top of the stack again, `dfs1` scans its neighbors from
+the start, so a node with $d$ out-edges costs $\mathcal{O}(d^2)$ and the first
+pass is $\mathcal{O}(N + \sum d^2)$ rather than $\mathcal{O}(N+M)$.
+
+</Warning>
+
 ```py
 order = []
 
@@ -203,7 +211,7 @@ def dfs1(v: int):
 		if not vis[node]:
 			vis[node] = True
 		finished = True
-		for u in neighbors[node]:
+		for u in adj[node]:
 			if not vis[u]:
 				stack.append(u)
 				finished = False
@@ -240,8 +248,6 @@ for _ in range(m):
 	v -= 1
 	adj[u].append(v)
 	rev_adj[v].append(u)
-
-neighbors = [iter(a) for a in adj]  # remembers how far each list was scanned
 
 for i in range(n):
 	if not vis[i]:
