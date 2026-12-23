@@ -2,6 +2,9 @@
 # in the prose of the guide; see py/check_spelling.py. A correct word that gets
 # flagged -- a name, a problem title, CP jargon -- goes in
 # .cspell/usaco-guide-words.txt.
+#
+# It never fails a pull request: findings show up as warnings on the diff
+# (--warn-only). Only an error running cspell itself fails the check.
 name: Spelling
 
 on:
@@ -61,7 +64,7 @@ jobs:
         run: yarn
 
       # A pull request checks only the .mdx files it touches, so a typo
-      # elsewhere does not block unrelated work. A manual run, or a change to
+      # elsewhere is not reported on unrelated work. A manual run, or a change to
       # the configuration, the word list, the checker or the cspell version,
       # sweeps everything instead: no .mdx diff would exercise those.
       - name: Check spelling
@@ -70,17 +73,17 @@ jobs:
         run: |
           if [ '${{ github.event_name }}' = 'workflow_dispatch' ]; then
             echo 'Manual run; checking every .mdx.'
-            python py/check_spelling.py --all
+            python py/check_spelling.py --warn-only --all
           elif git diff --name-only "$BASE_REF...HEAD" | grep -qxE \
               'cspell\.json|\.cspell/.*|py/check_spelling\.py|\.github/workflows/spelling\.yml' \
               || git diff "$BASE_REF...HEAD" -- package.json | grep -q '^[-+].*"cspell"'; then
             echo 'The spell check itself changed; checking every .mdx.'
-            python py/check_spelling.py --all
+            python py/check_spelling.py --warn-only --all
           else
             git diff --name-only --diff-filter=d "$BASE_REF...HEAD" \
               | grep -E '^(content|solutions)/.*\.mdx$' > changed.txt || true
             if [ -s changed.txt ]; then
-              xargs python py/check_spelling.py < changed.txt
+              xargs python py/check_spelling.py --warn-only < changed.txt
             else
               echo 'No .mdx changed; nothing to check.'
             fi

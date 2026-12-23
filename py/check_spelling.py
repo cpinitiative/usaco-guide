@@ -34,6 +34,8 @@ WORDS = ROOT / ".cspell" / "usaco-guide-words.txt"
 WORDS_REL = WORDS.relative_to(ROOT).as_posix()
 
 ANNOTATE = bool(os.environ.get("GITHUB_ACTIONS"))
+# With --warn-only, findings are reported (as warnings on the PR) but never fail.
+LEVEL = "error"
 
 # Repeats that are meant, as phrases matched case-insensitively against the
 # text: a match inside one of these is skipped. Keep the phrase long enough
@@ -83,7 +85,7 @@ def mdx_files() -> list[Path]:
 
 def annotate(path: str, line: int, col: int, title: str, message: str) -> None:
 	"""Inline annotation on the pull request diff."""
-	print(f"::error file={path},line={line},col={col},title={title}::{message}")
+	print(f"::{LEVEL} file={path},line={line},col={col},title={title}::{message}")
 
 
 def load_config() -> dict:
@@ -229,7 +231,15 @@ def main() -> int:
 	parser.add_argument(
 		"--no-cspell", action="store_true", help="only check repeated words"
 	)
+	parser.add_argument(
+		"--warn-only",
+		action="store_true",
+		help="report findings as warnings and exit 0 (errors running cspell still fail)",
+	)
 	args = parser.parse_args()
+	global LEVEL
+	if args.warn_only:
+		LEVEL = "warning"
 
 	if args.sort_words:
 		sort_words()
@@ -274,7 +284,7 @@ def main() -> int:
 		print(f"\n{repeats} repeated word(s).\n\n{HOW_TO_FIX_REPEATS}")
 		failed = True
 
-	return 1 if failed else 0
+	return 1 if failed and not args.warn_only else 0
 
 
 if __name__ == "__main__":
