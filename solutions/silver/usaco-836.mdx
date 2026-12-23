@@ -156,6 +156,15 @@ int main() {
 </CPPSection>
 <JavaSection>
 
+<Warning>
+
+This program measures only the first region it finds for each pair of IDs, so
+it misses a larger region of the same two IDs elsewhere. For the grid with rows
+`6 5 2 1`, `8 7 6 5`, `2 1 2 1` and `1 2 1 2`, it prints 3 instead of 8 on the
+second line. It passes the example.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -250,8 +259,7 @@ public class Multimoo {
 
 		int res2 = res1;
 		// compute two-color regions using component graph traversal
-		// for each pair of colors, the components that have been processed already
-		Map<String, Set<Integer>> processed = new HashMap<>();
+		Set<String> processedPairs = new HashSet<>();
 
 		for (Map.Entry<Integer, List<Integer>> entry : componentAdj.entrySet()) {
 			int compId = entry.getKey();
@@ -269,14 +277,12 @@ public class Multimoo {
 				}
 
 				String colorPair = color1 + "," + color2;
-				Set<Integer> done =
-				    processed.computeIfAbsent(colorPair, k -> new HashSet<>());
-				if (done.contains(compId)) { continue; }
+				if (processedPairs.contains(colorPair)) { continue; }
+				processedPairs.add(colorPair);
 
 				// traverse the two-color region starting from this component
 				Map<Integer, Boolean> visited = new HashMap<>();
 				int regionSize = dfsTwoColor(compId, color1, color2, visited);
-				done.addAll(visited.keySet());
 				res2 = Math.max(res2, regionSize);
 			}
 		}
