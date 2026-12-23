@@ -55,17 +55,10 @@ int main() {
 <Info title="Note">
 
 An otherwise working solution that uses `dp[i] %= m;` instead of
-`if (dp[i] > M) dp[i] -= M;` may time out on CSES, but would work on USACO,
+`if (dp[i] >= M) dp[i] -= M;` may time out on CSES, but would work on USACO,
 which gives double time for Java (see line 32 of the solution).
 
 </Info>
-
-<Warning>
-
-With `>`, a count of exactly $10^9+7$ is not reduced, so the program can print
-1000000007 where the answer is 0.
-
-</Warning>
 
 ```java
 import java.io.*;
@@ -99,7 +92,7 @@ public class CountingCoins1 {
 				// > 2*M since we are only adding) This wouldn't be a problem in
 				// USACO contests since USACO gives 2x time for java, but CSES
 				// doesn't dp[i] %= m;
-				if (dp[i] > M) dp[i] -= M;
+				if (dp[i] >= M) dp[i] -= M;
 			}
 		}
 
