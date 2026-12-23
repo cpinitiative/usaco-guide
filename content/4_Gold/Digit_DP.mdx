@@ -68,7 +68,8 @@ counting interesting numbers is by using dynamic programming. The DP approach
 involves considering all 10 digits one at a time to occupy at least half of the
 number.
 
-Let $\texttt{dp[pos][k][under][started]}$ where $\texttt{pos}$ is the current
+Let $\texttt{dp[pos][k][under][started]}$ be the number of interesting numbers that can be
+built from this state, where $\texttt{pos}$ is the current
 position, $\texttt{k}$ is a counter to see if you have at least half of the same
 digit, $\texttt{under}$ is whether you have gone below the actual number, and
 $\texttt{started}$ is a boolean for whether you have placed a nonzero digit yet. The transition
@@ -83,8 +84,9 @@ If we add the digit $d$ to the current position, we update our state as follows:
   $\texttt{under}$ to true.
 * If $d$ is not zero or $\texttt{started}$ is already true, then we set $\texttt{started}$ to
   true.
-* If $d$ is equal to the digit we are interested in, then we increment $k$.
-* If $k$ is greater than $\lfloor \frac{i+1}{2} \rfloor$, then we increment our
+* If the number has started, then we increment $k$ if $d$ is equal to the digit we are
+  interested in, and decrement $k$ otherwise.
+* Once all digits are placed, if $k$ is at least its starting value, then we increment our
   count of interesting numbers by 1.
 * We move on to the next position by setting $i$ to $i+1$ and transitioning to
   the next state.

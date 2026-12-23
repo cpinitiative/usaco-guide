@@ -26,7 +26,9 @@ The C++ and Python solutions use an iterative approach to floodfill instead of a
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(N^2\log(N))$
+**Time Complexity:** $\mathcal{O}(N^4)$ in the worst case
+
+<!-- TODO: each two-cow search reads the whole neighbor list of every region it visits. Restructure it to look only at neighbors with one of the two IDs, so that it takes O(N^2 log N) time. -->
 
 <LanguageSection>
 <CPPSection>
@@ -155,6 +157,17 @@ int main() {
 
 </CPPSection>
 <JavaSection>
+
+<Warning>
+
+This program measures only the first region it finds for each pair of IDs, so
+it misses a larger region of the same two IDs elsewhere. For the grid with rows
+`6 5 2 1`, `8 7 6 5`, `2 1 2 1` and `1 2 1 2`, it prints 3 instead of 8 on the
+second line. Also, the loop that should remove duplicates from the adjacency
+lists only reassigns its loop variable, so the lists keep their duplicates. It
+passes the example.
+
+</Warning>
 
 ```java
 import java.io.*;
@@ -297,6 +310,15 @@ public class Multimoo {
 
 </JavaSection>
 <PySection>
+
+<Warning>
+
+This program measures only the first region it finds for each pair of IDs, so
+it misses a larger region of the same two IDs elsewhere. For the grid with rows
+`6 5 2 1`, `8 7 6 5`, `2 1 2 1` and `1 2 1 2`, it prints 3 instead of 8 on the
+second line. It passes the example.
+
+</Warning>
 
 ```py
 from collections import defaultdict, deque

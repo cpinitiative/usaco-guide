@@ -436,13 +436,13 @@ Taking our example string from above, such an array would look like this:
 | LCP | Suffix | String            |
 | --- | ------ | ----------------- |
 | NA  | 7      | `$abcbcba`	     |
-| 0   | 0      | `abcbcba$abcbcba` |
-| 1   | 6      | `a$abcbcba`       |
-| 0   | 1      | `bcbcba$abcbcba`  |
-| 3   | 3      | `bcba$abcbcba`    |
-| 1   | 5      | `ba$abcbcba`      |
-| 0   | 2      | `cbcba$abcbcba`   |
-| 2   | 4      | `cba$abcbcba`     |
+| 0   | 6      | `a$abcbcba`       |
+| 1   | 0      | `abcbcba$abcbcba` |
+| 0   | 5      | `ba$abcbcba`      |
+| 1   | 3      | `bcba$abcbcba`    |
+| 3   | 1      | `bcbcba$abcbcba`  |
+| 0   | 4      | `cba$abcbcba`     |
+| 2   | 2      | `cbcba$abcbcba`   |
 
 </center>
 
@@ -454,13 +454,13 @@ An algorithm often used to construct this LCP array starts by calculating the LC
 It then calculates the LCP for the suffix starting at $1$ and *its* previous suffix, and so on and so forth.
 The reason for this calculation order is so that we can apply a clever optimization that is best described through our example.
 
-Say we just finished calculating the LCP for the row of suffix $3$.
-Our next step, then, would be to calculate the LCP for suffix $4$.
+Say we just finished calculating the LCP for the row of suffix $1$.
+Our next step, then, would be to calculate the LCP for suffix $2$.
 
 One might think that we would have to start comparing the prefixes all over again for this suffix, but we actually don't have to!
-Remember that we just calculated the LCP of suffixes $3$ and $1$ to be $3$ characters, which means that the suffixes $4$ and $2$, and all the suffixes between them in the array (despite there not being any in our example) must have at least $2$ characters in common.
+Remember that we just calculated the LCP of suffixes $1$ and $3$ to be $3$ characters, which means that the suffixes $2$ and $4$, and all the suffixes between them in the array (despite there not being any in our example) must have at least $2$ characters in common.
 
-What this means is that we can just start comparing from the third character to compute the LCP for the row of suffix $4$ instead of starting all over.
+What this means is that we can just start comparing from the third character to compute the LCP for the row of suffix $2$ instead of starting all over.
 
 In general, we keep a variable $\texttt{start\_at}$ which keeps the number of common characters we know the current suffix has with its predecessor in the suffix array.
 This variable tells us how many characters we can skip, as we know they're equal.

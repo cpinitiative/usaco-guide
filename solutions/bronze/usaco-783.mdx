@@ -93,6 +93,7 @@ import java.util.*;
 public class Billboard {
 	public static void main(String[] args) throws IOException {
 		BufferedReader in = new BufferedReader(new FileReader("billboard.in"));
+		PrintWriter out = new PrintWriter("billboard.out");
 
 		StringTokenizer st = new StringTokenizer(in.readLine());
 		int backBLX = Integer.parseInt(st.nextToken());
@@ -124,7 +125,7 @@ public class Billboard {
 		if (numCoveredCorners <= 1) {
 			// if 1 or 0 corners are covered, the tarp is the area of the
 			// rectangle
-			System.out.println((backTRX - backBLX) * (backTRY - backBLY));
+			out.println((backTRX - backBLX) * (backTRY - backBLY));
 		} else if (numCoveredCorners == 2) {
 			/*
 			 * if exactly two corners are covered, we need to figure out the
@@ -139,11 +140,12 @@ public class Billboard {
 			int areaOfIntersection = ((intersectionTRX - intersectionBLX) *
 			                          (intersectionTRY - intersectionBLY));
 
-			System.out.println(totalAreaOfBackRectangle - areaOfIntersection);
+			out.println(totalAreaOfBackRectangle - areaOfIntersection);
 		} else {
 			// all 4 corners are covered
-			System.out.println(0);
+			out.println(0);
 		}
+		out.close();
 	}
 
 	/**

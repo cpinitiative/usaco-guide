@@ -7,13 +7,14 @@ author: Kai Wang, Stanley Zhong, Maggie Liu, Kevin Sheng
 
 ## Solution 1
 
-Say we use the discount coupon on the edge between cities A and B.
+Say we use the discount coupon on the flight from city A to city B.
 
-There are two cases: we can go from $1\rightarrow A\rightarrow B\rightarrow N$,
-or $1\rightarrow B\rightarrow A\rightarrow N$. We need to know the distance
+Since flights are one-way, our route must be
+$1\rightarrow A\rightarrow B\rightarrow N$. We need to know the distance
 between $1$ and $A$, and $N$ and $B$.
 
-We can use Dijkstra's to compute the distance from $1$ and $N$ to every vertex.
+We can use Dijkstra's to compute the distance from $1$ to every vertex and from
+every vertex to $N$.
 Then our answer is
 $\min\limits_{A\rightarrow B} \texttt{dist1}[A]+c(A,B)+\texttt{distN}[B]$, where
 $c(A,B)$ is the cost to travel from city $A$ to city $B$ after applying the

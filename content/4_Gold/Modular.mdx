@@ -260,7 +260,22 @@ int main() {
 ```java
 public class Main {
 	public static final int MOD = (int)Math.pow(10, 9) + 7;
-	public static void main(String[] args) throws IOException {
+
+	// BeginCodeSnip{Exponentiation (from above)}
+	public static long exp(long x, long n, long m) {
+		assert (n >= 0);
+		x %= m;  // note: m * m must be less than 2^63 to avoid ll overflow
+		long res = 1;
+		while (n > 0) {
+			if (n % 2 == 1) { res = res * x % m; }
+			x = x * x % m;
+			n /= 2;
+		}
+		return res;
+	}
+	// EndCodeSnip
+
+	public static void main(String[] args) {
 		long x = exp(2, MOD - 2, MOD);
 		System.out.println(x);  // 500000004
 		assert (2 * x % MOD == 1);

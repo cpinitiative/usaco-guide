@@ -198,7 +198,7 @@ with open("measurement.in", "r") as read:
 
 # maintain a sorted list and a dictionary of cow outputs
 sorted_list = []
-cows = list(set([x[1] for x in measurements]))
+cows = sorted(set([x[1] for x in measurements]))
 values = dict()
 for i in range(len(cows)):
 	values[cows[i]] = g
@@ -206,7 +206,8 @@ for i in range(len(cows)):
 
 changes = 0
 sorted_list.append([g, float("inf")])
-top_cows = sorted(set(cows + [float("inf")]))
+# number of cows with highest output and the last of them
+top_cows = (len(sorted_list), float("inf"))
 for i in range(n):
 	day, cow, change = map(int, measurements[i])
 
@@ -221,14 +222,10 @@ for i in range(n):
 	# find highest output
 	highest_output = sorted_list[-1][0]
 
-	# find cows with highest output
-	top_cows2 = []
-	for j in range(len(sorted_list) - 1, -1, -1):
-		if sorted_list[j][0] == highest_output:
-			top_cows2.append(sorted_list[j][1])
-		else:
-			break
-	top_cows2.sort()
+	# only one cow changes at a time, so if both the number of cows with highest
+	# output and the last of them stay the same, all of them stay the same
+	first = bisect.bisect_left(sorted_list, [highest_output])
+	top_cows2 = (len(sorted_list) - first, sorted_list[-1][1])
 	if top_cows != top_cows2:
 		top_cows = top_cows2
 		changes += 1

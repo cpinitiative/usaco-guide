@@ -331,7 +331,10 @@ int main() {
 
 	mt19937 rng(1434);
 	for (int i = 1; i < MAX_N; i++) {
-		for (int j = 0; j < S; j++) { va[i][j] = rng() % (INF + 1); }
+		for (int j = 0; j < S; j++) {
+			// uniform 16-bit values give minimum 0 almost always on long paths
+			va[i][j] = max(rng() % (INF + 1), rng() % (INF + 1));
+		}
 	}
 
 	int test_num;
