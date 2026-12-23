@@ -16,7 +16,7 @@ topographical order $c$ with the following relation where $\texttt{dp}[i]$ is
 the # of intersections that can be reached from component $i$:
 
 $$
-\texttt{dp}[\texttt{comp}[e]] = \texttt{dp}[\texttt{comp}[e]] +\sum_{e \in \texttt{radj}[c]} \texttt{dp}[\texttt{{comp}}[c]] : \texttt{comp}[c] \neq \texttt{comp}[e]
+\texttt{dp}[\texttt{comp}[c]] = \texttt{dp}[\texttt{comp}[c]] +\sum_{e \in \texttt{adj}[c]} \texttt{dp}[\texttt{{comp}}[e]] : \texttt{comp}[c] \neq \texttt{comp}[e]
 $$
 
 The final answer for intersection $i$ is $\texttt{dp}[\texttt{comp}[i]] - 1$,
@@ -415,9 +415,9 @@ int main() {
 	reverse(all(scc.todo));
 
 	each(c, scc.todo) {
-		// use reverse edges since we process in reverse order
-		each(e, scc.radj[c]) {
-			if (scc.comp[c] != scc.comp[e]) { dp[scc.comp[e]] += dp[scc.comp[c]]; }
+		// vertices are in finishing order, so dp[scc.comp[e]] is already final
+		each(e, scc.adj[c]) {
+			if (scc.comp[c] != scc.comp[e]) { dp[scc.comp[c]] += dp[scc.comp[e]]; }
 		}
 	}
 

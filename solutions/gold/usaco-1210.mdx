@@ -114,7 +114,8 @@ int main() {
 	for (int i = 1; i <= T; i++) pref_exp[i] = pref_exp[i - 1] + prob[T][i] * i;
 
 	db E = 0;
-	while (K != 0) {
+	// stop once E has reached its limit T: a would be 1 there and the formula 0 / 0
+	while (K != 0 && T - E > 1e-9) {
 		/*
 		 * Find the floor of the current expected value
 		 * which acts as the limit of how many submissions we can skip forward.
@@ -192,7 +193,8 @@ for i in range(1, t + 1):
 	pref_exp[i] = pref_exp[i - 1] + prob[t][i] * i
 
 e = 0
-while k != 0:
+# stop once e has reached its limit t: a would be 1 there and the formula 0 / 0
+while k != 0 and t - e > 1e-9:
 	"""
 	Find the floor of the current expected value
 	which is also the limit on how many submissions we can skip forward

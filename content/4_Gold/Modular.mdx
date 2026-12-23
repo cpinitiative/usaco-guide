@@ -308,15 +308,15 @@ Here is a short recursive implementation of the above formula:
 <CPPSection>
 
 ```cpp
-int inv(int x) { return x <= 1 ? x : MOD - MOD / x * inv(MOD % x) % MOD; }
+int inv(int x) { return x <= 1 ? x : MOD - 1LL * (MOD / x) * inv(MOD % x) % MOD; }
 ```
 
 </CPPSection>
 <JavaSection>
 
-```
+```java
 static int inv(int x) {
-	return x <= 1 ? x : MOD - MOD / x * inv(MOD % x) % MOD;
+	return x <= 1 ? x : (int)(MOD - (long)(MOD / x) * inv(MOD % x) % MOD);
 }
 ```
 
@@ -338,7 +338,7 @@ The advantage of this approach is that we can precompute the inverse modular of 
 
 ```cpp
 inv[1] = 1;  // assume we already defined this array
-for (int i = 2; i < MOD; i++) { inv[i] = MOD - MOD / i * inv[MOD % i] % MOD; }
+for (int i = 2; i < MOD; i++) { inv[i] = MOD - 1LL * (MOD / i) * inv[MOD % i] % MOD; }
 ```
 
 </CPPSection>
@@ -346,7 +346,9 @@ for (int i = 2; i < MOD; i++) { inv[i] = MOD - MOD / i * inv[MOD % i] % MOD; }
 
 ```java
 inv[1] = 1;  // assume we already defined this array
-for (int i = 2; i < MOD; i++) { inv[i] = MOD - MOD / i * inv[MOD % i] % MOD; }
+for (int i = 2; i < MOD; i++) {
+	inv[i] = (int)(MOD - (long)(MOD / i) * inv[MOD % i] % MOD);
+}
 ```
 
 </JavaSection>
@@ -355,7 +357,7 @@ for (int i = 2; i < MOD; i++) { inv[i] = MOD - MOD / i * inv[MOD % i] % MOD; }
 ```py
 inv[1] = 1  # assume we already defined this array
 for i in range(2, MOD):
-	inv[i] = MOD - MOD / i * inv[MOD % i] % MOD
+	inv[i] = MOD - MOD // i * inv[MOD % i] % MOD
 ```
 
 </PySection>

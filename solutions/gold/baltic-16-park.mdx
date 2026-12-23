@@ -116,7 +116,7 @@ int main() {
 	vector<pair<pair<ll, ll>, int>> trees(n);
 	set<pi> pts;
 	auto dist = [&](int x1, int y1, int x2, int y2) {
-		return sqrt((1LL * (x2 - x1) * (x2 - x1)) + (1LL * (y2 - y1) * (y2 - y1)));
+		return sqrtl((1LL * (x2 - x1) * (x2 - x1)) + (1LL * (y2 - y1) * (y2 - y1)));
 	};
 	auto add = [&](int x1, int y1, int x2, int y2, ll r1, ll r2) {
 		ll ndist = dist(x1, y1, x2, y2) - r1 - r2;
@@ -151,6 +151,8 @@ int main() {
 		qrs.pb(mp(mp(2 * r, e), i));
 	}
 	sort(all(qrs));
+	// sentinel, so that queries larger than every edge weight are answered too
+	ed.pb(mp(LLONG_MAX, mp(mp(0, 0), mp(0, 0))));
 	sort(all(ed));
 	dsu.init();
 	int p = 0;

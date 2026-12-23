@@ -76,6 +76,7 @@ int main() {
 			while (a < start_component.size() - 1 &&
 			       abs(start_component[a + 1] - i) < dist) {
 				a++;
+				dist = abs(start_component[a] - i);
 			}
 			dist1[vis[i]] = min(dist1[vis[i]], dist);
 		}
@@ -87,6 +88,7 @@ int main() {
 			while (b < end_component.size() - 1 &&
 			       abs(end_component[b + 1] - i) < dist) {
 				b++;
+				dist = abs(end_component[b] - i);
 			}
 			dist2[vis[i]] = min(dist2[vis[i]], dist);
 		}
@@ -185,6 +187,7 @@ public class ConnectingTwoBarns {
 				    barn1Index < barn1.size() - 1 &&
 				    Math.abs(barn1.get(barn1Index + 1) - i) < dist) {
 					barn1Index++;
+					dist = Math.abs(barn1.get(barn1Index) - i);
 				}
 
 				/*
@@ -205,6 +208,7 @@ public class ConnectingTwoBarns {
 				while (barn2Index < barn2.size() - 1 &&
 				       Math.abs(barn2.get(barn2Index + 1) - i) < dist) {
 					barn2Index++;
+					dist = Math.abs(barn2.get(barn2Index) - i);
 				}
 				dist2[visited[i]] = Math.min(dist, dist2[visited[i]]);
 			}
@@ -324,7 +328,7 @@ void solve() {
 	 * the same connected component.
 	 */
 	ll res = cost(comp[0], comp[n - 1]);
-	for (int c = 1; c < cur; c++) {
+	for (int c = 1; c <= cur; c++) {
 		// Minimize the cost of building two paths
 		res = min(res, cost(c, comp[0]) + cost(c, comp[n - 1]));
 	}

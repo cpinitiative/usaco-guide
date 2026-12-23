@@ -134,7 +134,10 @@ public class FineDining {
 		}
 		int[] haybales = new int[n];
 		Arrays.fill(haybales, -1);
-		for (int i = 0; i < k; i++) { haybales[sc.nextInt() - 1] = sc.nextInt(); }
+		for (int i = 0; i < k; i++) {
+			int pasture = sc.nextInt() - 1;
+			haybales[pasture] = Math.max(haybales[pasture], sc.nextInt());
+		}
 
 		/*
 		 * dist[i][0] - the shortest distance from cow i to the barn given
@@ -146,8 +149,8 @@ public class FineDining {
 		 */
 		int[][] dist = new int[n][2];
 		for (int i = 0; i < n; i++) {
-			dist[i][0] = -1;
-			dist[i][1] = -1;
+			dist[i][0] = Integer.MAX_VALUE;
+			dist[i][1] = Integer.MAX_VALUE;
 		}
 
 		// run djiskstra's to find the shortest distances
@@ -155,7 +158,7 @@ public class FineDining {
 		pq.add(new State(n - 1, 0, 0));
 		while (!pq.isEmpty()) {
 			State state = pq.remove();
-			if (dist[state.pos][state.eaten] != -1) { continue; }
+			if (dist[state.pos][state.eaten] != Integer.MAX_VALUE) { continue; }
 			dist[state.pos][state.eaten] = state.time;
 
 			// add all the neighbors

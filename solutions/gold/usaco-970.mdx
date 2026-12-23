@@ -222,7 +222,8 @@ template <int SZ> struct HLD {
 
 	void init(int _n, int r = 0) {
 		n = _n;
-		par[r] = depth[r] = ti = 0;
+		par[r] = -1;
+		depth[r] = ti = 0;
 		dfs_sz(r);
 		root[r] = r;
 		dfs_hld(r);
@@ -238,7 +239,7 @@ template <int SZ> struct HLD {
 
 	/** @returns depth of closest ancestor with desired color */
 	int closest_ancestor(int x, int col) {
-		while (x) {
+		while (x != -1) {
 
 			// check if there exists vertex above (or equal to x) in same heavy
 			// path with desired color

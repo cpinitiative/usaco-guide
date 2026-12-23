@@ -387,9 +387,9 @@ struct Segment {
 	long long idx;
 };
 
-double coordinate(Segment a) {
+long double coordinate(Segment a) {
 	if (a.a == a.x) { return a.b; }
-	return a.b + (a.y - a.b) * (sweep_line_x - a.a) / (a.x - a.a);
+	return a.b + (long double)(a.y - a.b) * (sweep_line_x - a.a) / (a.x - a.a);
 }
 
 bool operator<(Segment a, Segment b) {
@@ -406,6 +406,10 @@ bool operator==(Segment a, Segment b) { return a.idx == b.idx; }
  */
 bool intersect(Segment a, Segment b) {
 	Point p1 = {a.a, a.b}, q1 = {a.x, a.y}, p2 = {b.a, b.b}, q2 = {b.x, b.y};
+	if (max(p1.x, q1.x) < min(p2.x, q2.x) || max(p2.x, q2.x) < min(p1.x, q1.x) ||
+	    max(p1.y, q1.y) < min(p2.y, q2.y) || max(p2.y, q2.y) < min(p1.y, q1.y)) {
+		return false;
+	}
 	return ((q2 - p1) * (q1 - p1)) * ((q1 - p1) * (p2 - p1)) >= 0 &&
 	       ((q1 - p2) * (q2 - p2)) * ((q2 - p2) * (p1 - p2)) >= 0;
 }

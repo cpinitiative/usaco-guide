@@ -33,7 +33,7 @@ do we handle large values of $k$?
 Consider the fact that each state will directly map to another state, forming
 a successor graph. Thus, if we arrive at $(p, 0)$ or $(p, 1)$ at any point,
 one of the following must happen:
-- We arrive at $p$, and end up in a cycle where $p$ is not present
+- We arrive at $(p, f)$, and end up in a cycle where $(p, f)$ is not present
 - We arrive at $(p, f)$, and cycle back to $(p, f)$
 - We arrive at $(p, f)$, encounter $(p, 1-f)$, and loop back to $(p, f)$
 
@@ -65,7 +65,7 @@ and seeing if it ends up at $p$, using the three cases outlined above.
 
 using ll = long long;
 
-constexpr int INF = 1e9;
+constexpr int INF = 2e9;
 
 void count_routes(int n, int m, int p, int r[][2], int q, int g[]) {
 	std::vector<std::vector<std::array<int, 2>>> adj(n);
@@ -136,7 +136,7 @@ void count_routes(int n, int m, int p, int r[][2], int q, int g[]) {
 			trav++;
 		}
 
-		if (node == p) cycle_len = trav;
+		if (node == p && flag == f) cycle_len = trav;
 		else cycle_len = INT_MAX, saw = 0;
 		return {cycle_len, saw};
 	};

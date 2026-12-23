@@ -387,6 +387,10 @@ public class Main {
 				if (y.parent == z) {
 					x.parent = y;
 				} else {  // Figure 12.4 (d)
+					// all copies of y leave these subtrees, not just cnt
+					for (RBNode t = y.parent; t != z; t = t.parent) {
+						t.size -= y.count - cnt;
+					}
 					RB_TRANSPLANT(y, y.right);
 					y.right = z.right;
 					y.right.parent = y;

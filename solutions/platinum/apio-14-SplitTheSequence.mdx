@@ -108,8 +108,8 @@ int main() {
 
 	fill(dp[0], dp[0] + n + 1, 0);
 	FOR(i, 1, k + 1) {
-		q[r++] = 0;
-		FOR(j, 1, n + 1) {
+		q[r++] = i - 1;
+		FOR(j, i, n + 1) {
 			while (r - l > 1 && case1(q[l], q[l + 1], j)) l++;
 
 			ll x = q[l];
@@ -125,7 +125,7 @@ int main() {
 
 	ll mx = -1;
 	int indx = -1;
-	FOR(i, 1, n + 1) {
+	FOR(i, k, n) {
 		if (dp[0][i] > mx) mx = dp[0][i], indx = i;
 	}
 	cout << mx << '\n';

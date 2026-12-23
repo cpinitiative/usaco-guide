@@ -62,7 +62,7 @@ int main() {
 
 	// number of triplets such that i and k are fixed
 	vector<vector<ll>> ways(n, vector<ll>(n, 0));
-	vector<int> frq(2 * MAX_VAL);
+	vector<int> frq(2 * MAX_VAL + 1);
 
 	for (int i = n - 2; i >= 0; i--) {
 		// be careful to only consider values in between i and j
@@ -72,7 +72,7 @@ int main() {
 			// separate val from shifted amt
 			int compliment = (MAX_VAL * 3) - (val[i] + val[j]);
 
-			if (compliment >= 0 && compliment < (2 * MAX_VAL)) {
+			if (compliment >= 0 && compliment <= (2 * MAX_VAL)) {
 				ways[i][j] = frq[compliment];
 			}
 			frq[val[j]]++;

@@ -308,16 +308,16 @@ elif corner_num in [0, 1]:
 	fout.write(str(abs(x2 - x1) * abs(y2 - y1)))
 
 elif br_corner and tr_corner:
-	fout.write(str(abs(y2 - y1) * abs(x2 - x4)))
+	fout.write(str(abs(y2 - y1) * (min(x2, x3) - x1)))
 
 elif bl_corner and tl_corner:
-	fout.write(str(abs(y2 - y1) * abs(x2 - x4)))
+	fout.write(str(abs(y2 - y1) * (x2 - max(x1, x4))))
 
 elif tr_corner and tl_corner:
-	fout.write(str(abs(x2 - x1) * abs(y3 - y1)))
+	fout.write(str(abs(x2 - x1) * (min(y2, y3) - y1)))
 
 elif br_corner and bl_corner:
-	fout.write(str(abs(x2 - x1) * abs(y3 - y1)))
+	fout.write(str(abs(x2 - x1) * (y2 - max(y1, y4))))
 ```
 
 </PySection>
@@ -415,7 +415,7 @@ int main() {
 		cout << (x[2] - x[4]) * (y[2] - y[1]);
 	}
 	// Case 5
-	else if (x[3] < x[2] && x[4] >= x[2] && y[4] >= y[2] && y[3] <= x[1]) {
+	else if (x[3] < x[2] && x[4] >= x[2] && y[4] >= y[2] && y[3] <= y[1]) {
 		cout << (x[3] - x[1]) * (y[2] - y[1]);
 	}
 	// Case 6 and the corner case
@@ -462,7 +462,7 @@ public class Billboard {
 			written.println((x[2] - x[4]) * (y[2] - y[1]));
 		}
 		// Case 5
-		else if (x[3] < x[2] && x[4] >= x[2] && y[4] >= y[2] && y[3] <= x[1]) {
+		else if (x[3] < x[2] && x[4] >= x[2] && y[4] >= y[2] && y[3] <= y[1]) {
 			written.println((x[3] - x[1]) * (y[2] - y[1]));
 		}
 		// Case 6 and the corner case
@@ -501,7 +501,7 @@ elif y[3] < y[2] and x[3] <= x[1] and y[4] >= y[2] and x[4] >= x[2]:
 elif x[4] > x[1] and x[3] <= x[1] and y[4] >= y[2] and y[3] <= y[1]:
 	fout.write(str((x[2] - x[4]) * (y[2] - y[1])))
 # Case 5
-elif x[3] < x[2] and x[4] >= x[2] and y[4] >= y[2] and y[3] <= x[1]:
+elif x[3] < x[2] and x[4] >= x[2] and y[4] >= y[2] and y[3] <= y[1]:
 	fout.write(str((x[3] - x[1]) * (y[2] - y[1])))
 # Case 6 and the corner case
 else:

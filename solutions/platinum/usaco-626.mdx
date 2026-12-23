@@ -344,7 +344,7 @@ void upd() {
 	LCdeque L;
 	L.ord = 1;
 	F0R(i, n + 1) {
-		if (dp[i] != MOD) L.add(-pre[i], dp[i] + PRE[i]);
+		if (dp[i] != INF) L.add(-pre[i], dp[i] + PRE[i]);
 		dp[i] = -L.query(i) + i * pre[i] - PRE[i];
 	}
 }
@@ -361,7 +361,7 @@ int main() {
 			pre[j] = pre[j - 1] + r[j - 1];
 			PRE[j] = PRE[j - 1] + j * r[j - 1];
 		}
-		F0R(j, n + 1) dp[j] = MOD;
+		F0R(j, n + 1) dp[j] = INF;
 		dp[0] = 0;
 		F0R(j, k) upd();
 		ckmin(ans, dp[n]);
