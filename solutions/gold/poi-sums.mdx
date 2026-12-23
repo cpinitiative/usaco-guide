@@ -62,6 +62,10 @@ An unreachable residue keeps the value `INF` $= 10^9$, which is also a valid
 query. For the numbers 3 and 6 and the query $10^9$, the test
 `d[x % a[0]] <= x` passes and the program prints TAK instead of NIE.
 
+In the cycle search, `k` grows up to about `a[0] * a[i]`, which passes $2^{31}$
+for numbers like 49999 and 50000. The signed overflow is undefined behavior,
+and `k % a[0]` can become negative, so `d` is read before its start.
+
 </Warning>
 
 ```cpp
@@ -89,8 +93,8 @@ int main() {
 			if (vis[j] <= i) {
 				// index of min d[j] value in this cycle
 				int min_index = j;
-				for (int k = (j + a[i]) % a[0]; k != j; k = (k + a[i]) % a[0]) {
-					if (d[k] < d[min_index]) { min_index = k; }
+				for (int k = j; k == j || (k - j) % a[0]; k += a[i]) {
+					if (d[k % a[0]] < d[min_index]) { min_index = k % a[0]; }
 				}
 				for (int k = min_index; vis[k] <= i; k = (k + a[i]) % a[0]) {
 					d[(k + a[i]) % a[0]] = min(d[(k + a[i]) % a[0]], d[k] + a[i]);
