@@ -29,7 +29,7 @@ to a solution.
 
 ### Slow Solution
 
-Since all the intervals lie between the range, $[0, 100]$, we can mark each
+Since all the intervals lie within the range $[0, 100]$, we can mark each
 interval of length $1$ contained within each interval as painted using a loop.
 Then the answer will be the number of marked intervals.
 
@@ -436,8 +436,8 @@ Rectangle newRect = new Rectangle(x, y, width, height);
 The `Rectangle` class supports numerous useful methods, including the following:
 
 - `firstRect.intersects(secondRect)` checks if two rectangles intersect.
-- `firstRect.union(secondRect)` returns a rectangle representing the union of
-  two rectangles.
+- `firstRect.union(secondRect)` returns the smallest rectangle containing both
+  rectangles.
 - `firstRect.contains(x, y)` checks whether the integer point $(x,y)$ exists in
   firstRect.
 - `firstRect.intersection(secondRect)` returns a rectangle representing the
@@ -511,7 +511,7 @@ public class Billboard {
 [java.awt.geom.Area](https://docs.oracle.com/javase/7/docs/api/java/awt/geom/Area.html)
 will allow you to calculate the union, intersection, difference, or exclusive or
 of arbitrary polygons (and more). See
-[here](<https://github.com/bqi343/USACO/blob/master/Implementations/content/geometry%20(13)/Polygons/PolyUnion.java>)
+[here](<https://github.com/bqi343/USACO/blob/master/Implementations/content/geometry%20(13)/Polygons/PolygonUnion.java>)
 for an example of usage.
 
 </Optional>
@@ -736,12 +736,22 @@ First, we'll find this rectangle's length and width.
 $\texttt{width} = \min(\texttt{tr}_{a_x}, \texttt{tr}_{b_x}) - \max(\texttt{bl}_{a_x}, \texttt{bl}_{b_x})$.
 $\texttt{length} = \min(\texttt{tr}_{a_y}, \texttt{tr}_{b_y}) - \max(\texttt{bl}_{a_y}, \texttt{bl}_{b_y})$.
 
-If either of these values are negative, the rectangles do not intersect.
+If either of these values is negative, the rectangles do not intersect.
 If they are zero, the rectangles intersect at a single point.
 Multiply the length and width to find the overlapping area.
 
 
 ### Implementation
+
+<Warning>
+
+These functions don't check whether the rectangles intersect, so for rectangles
+that don't, they return a negative area, or a positive one when both the width
+and the length are negative. For the rectangles from $(0, 0)$ to $(1, 1)$ and
+from $(2, 2)$ to $(3, 3)$, they return 1 instead of 0. Take the maximum of 0 and
+each side length first.
+
+</Warning>
 
 <LanguageSection>
 <CPPSection>

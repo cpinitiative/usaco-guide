@@ -74,7 +74,7 @@ following:
 
 Now that we know how to strategically remove sections of our search space,
 the question remains on how to choose the best values of $m_1$ and $m_2$.
-The optimal way is to divide our search space into thirds, so we have:
+The most common way is to divide our search space into thirds, so we have:
 
 $$
 m_1 = l + \frac{r - l}{3}, \ m_2 = r - \frac{r - l}{3}
@@ -151,6 +151,14 @@ def find_min(l: float, r: float, epsilon: float, f) -> float:
 If our function only takes in integers, then our implementation looks a little
 different.
 
+<Warning>
+
+In the C++ and Java versions, `(l + r) / 2` rounds toward zero, so with negative
+bounds such as `l = -1`, `r = 0` the midpoint equals `r` and the loop never
+ends.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -218,7 +226,7 @@ def find_min(l: int, r: int, f) -> int:
 ## Binary Search
 
 Actually, in the case of our function only taking in integers, binary search
-is often a better option, as it's shorter and requires less calls to our function
+is often a better option, as it's shorter and requires fewer calls to our function
 $f(x)$.
 
 However, if we are working with floating points, binary search may be a bit more

@@ -14,6 +14,14 @@ author: Nathan Gong
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+The queue mixes states with and without hay, and hay states have negative
+costs, so with many haybales each one can improve all distances again: the
+program can make $\mathcal{O}(N^2)$ pushes instead of $\mathcal{O}(M)$.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -111,6 +119,37 @@ int main() {
 </CPPSection>
 <JavaSection>
 
+<Warning>
+
+When a pasture has several haybales, this program keeps the last one it reads
+instead of the yummiest. For example, on
+
+```
+3 2 2
+1 3 1
+1 2 5
+2 10
+2 1
+```
+
+it prints 0 for the first cow instead of 1.
+
+
+-1 marks a state as unvisited, but a distance minus the yumminess can really be
+-1; such a state is visited again and overwritten with a larger distance. For
+example, on
+
+```
+2 2 1
+1 2 1
+1 2 10
+2 2
+```
+
+it prints 0 instead of 1.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -150,7 +189,7 @@ public class FineDining {
 			dist[i][1] = -1;
 		}
 
-		// run djiskstra's to find the shortest distances
+		// run Dijkstra's to find the shortest distances
 		PriorityQueue<State> pq = new PriorityQueue<>();
 		pq.add(new State(n - 1, 0, 0));
 		while (!pq.isEmpty()) {

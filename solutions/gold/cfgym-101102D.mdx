@@ -77,7 +77,7 @@ the number of submatrices of all `1`'s that start at each cell.
 Now, let's say we just started at a particular cell. How should we change our value of $\texttt{curr\_sum}$?
 Let's not consider the new matrices of one row that just got added first, and just consider the previous arrays.
 To be able to be extended into the current cell, they need to have a column-wise width
-less than the current value of $\texttt{longest\_consec}$.
+less than or equal to the current value of $\texttt{longest\_consec}$.
 To subtract these newly invalid submatrices, we keep on popping the stack while the first part of the
 first element is larger than the current width and adjusting the value of $\texttt{curr\_sum}$ as needed.
 
@@ -129,7 +129,7 @@ int main() {
 		for (int r = 0; r < row_num; r++) {
 			int curr = -1;
 			int streak = 0;
-			for (int c = 0; c < col_num; c++) {
+			for (int c = col_num - 1; c >= 0; c--) {
 				if (grid[r][c] == curr) {
 					streak++;
 				} else {

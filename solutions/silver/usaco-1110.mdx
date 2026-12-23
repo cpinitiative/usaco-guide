@@ -17,15 +17,15 @@ We can maintain a 2D boolean array that represents whether each cell contains a 
 
 At each step, we add the cow at $(x, y)$ to our queue.
 While the queue is not empty, we must pop the queue,
-and check if the current cow being added or any of its neighbors has exactly three adjacenct cows.
+and check if the current cow being added or any of its neighbors has exactly three adjacent cows.
 
-If any of the above cells has exactly adjacenct neighbors and has not already been visited,
-we push the coordinates of the missing fourth adjacenct cell into the queue.
+If any of the above cells has exactly three adjacent neighbors and has not already been visited,
+we push the coordinates of the missing fourth adjacent cell into the queue.
 
 At each step, count the total number of cells filled by keeping a counter.
 Then, the number of additional cows necessary would be the total number of cows minus the current number of cows.
 
-It is also important to realize that the coordinates of additional cows may exceed the 1000 by 1000 grid set for new cows by up to 500 in each direction. So, you can make the grid 2000 by 2000.
+It is also important to realize that the coordinates of additional cows may exceed the 1000 by 1000 grid set for new cows by up to 500 in each direction. So, you can make the grid 2010 by 2010 to leave some room for checking neighbors.
 
 ## Implementation
 
@@ -73,16 +73,16 @@ void check_cell(int x, int y, vector<vector<bool>> &v, queue<array<int, 2>> &to_
 int main() {
 	int n;
 	cin >> n;
-	vector<vector<bool>> filled(2000, vector<bool>(2000));
+	vector<vector<bool>> filled(2010, vector<bool>(2010));
 	queue<array<int, 2>> to_place;
 	int total_cows = 0;
 	for (int cow_number = 1; cow_number <= n; cow_number++) {
 		array<int, 2> new_cow;
 		cin >> new_cow[0] >> new_cow[1];
 
-		// Offset the grid coordinates by 1000 to account for expansion
-		new_cow[0] += 500;
-		new_cow[1] += 500;
+		// Offset the grid coordinates by 505 to account for expansion
+		new_cow[0] += 505;
+		new_cow[1] += 505;
 		to_place.push(new_cow);
 
 		while (!to_place.empty()) {
@@ -159,13 +159,13 @@ public class ComfortableCows {
 		int n = Integer.parseInt(read.readLine());
 		Queue<int[]> toPlace = new ArrayDeque<>();
 		int totalCows = 0;
-		boolean[][] filled = new boolean[2000][2000];
+		boolean[][] filled = new boolean[2010][2010];
 
 		for (int cowNum = 1; cowNum <= n; cowNum++) {
 			StringTokenizer coords = new StringTokenizer(read.readLine());
-			int x = Integer.parseInt(coords.nextToken()) + 500;
-			int y = Integer.parseInt(coords.nextToken()) + 500;
-			// Offset grid coordinates by 1000 to account for expansion
+			int x = Integer.parseInt(coords.nextToken()) + 505;
+			int y = Integer.parseInt(coords.nextToken()) + 505;
+			// Offset grid coordinates by 505 to account for expansion
 			int[] newCow = new int[2];
 			newCow[0] = x;
 			newCow[1] = y;
@@ -239,14 +239,14 @@ def check_cell(x: int, y: int, v: List[List[bool]], to_place: deque):
 
 n = int(input())
 to_place = deque()
-filled = [[False] * 2000 for _ in range(2000)]
+filled = [[False] * 2010 for _ in range(2010)]
 
 total_cows = 0
 for cow_number in range(1, n + 1):
 	new_cow = list(map(int, input().split()))
-	new_cow[0] += 500
-	new_cow[1] += 500
-	# Offset the grid coordinates by 1000 to account for expansion
+	new_cow[0] += 505
+	new_cow[1] += 505
+	# Offset the grid coordinates by 505 to account for expansion
 	to_place.append(new_cow)
 	while to_place:
 		current_cow = to_place.popleft()

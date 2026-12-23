@@ -126,7 +126,7 @@ Ignore this section, as Python doesn't implement sorted sets.
 
 ### Hashsets
 
-Hashsets store elements using hashing. Roughly, a hashset consists of some number of buckets $B$, and each element is mapped to a bucket via a hash function. If $B\approx N$ and the hash function independently maps each distinct element to a uniformly random bucket, then no bucket is expected to contain many elements, and all primary methods will all run in $\mathcal O(1)$ *expected* time.
+Hashsets store elements using hashing. Roughly, a hashset consists of some number of buckets $B$, and each element is mapped to a bucket via a hash function. If $B\approx N$ and the hash function independently maps each distinct element to a uniformly random bucket, then no bucket is expected to contain many elements, and all primary methods will run in $\mathcal O(1)$ *expected* time.
 
 
 <LanguageSection>
@@ -223,7 +223,7 @@ Python's built-in `set` uses hashing to support $\mathcal{O}(1)$ insertion,
 deletion, and searches. Some operations on a Python `set` named `s` include:
 
 - `s.add(x)`: adds element `x` to `s` if not already present
-- `s.remove(x)`: removes an element `x` from `set` if present
+- `s.discard(x)`: removes an element `x` from `s` if present (`s.remove(x)` raises a `KeyError` if `x` is not in `s`)
 - `x in s`: checks whether `s` contains the element `x`
 
 ```py
@@ -236,7 +236,7 @@ s.add(1)  # {1, 4, 2}
 print(1 in s)  # True
 s.remove(1)  # {4, 2}
 print(5 in s)  # False
-s.remove(0)  # {4, 2}
+s.discard(0)  # {4, 2}
 # if the element to be removed does not exist, nothing happens
 ```
 
@@ -387,7 +387,7 @@ distinct_nums = set(nums)
 print(len(distinct_nums))
 ```
 
-Or we can do this more concisely by skipping the creation of the list, and use a
+Or we can do this more concisely by skipping the creation of the list and using a
 set comprehension directly:
 
 ```py
@@ -612,7 +612,7 @@ print(1 in d)  # True
 An `std::map` stores entries as [pairs](/bronze/intro-ds#pairs) in the
 form `{key, value}`. To iterate over maps, you can use a `for` loop.
 The `auto` keyword suffices to iterate over any type of pair
-(here, `auto` substitutes for `pair<int, int>`).
+(here, `auto` substitutes for `pair<const int, int>`).
 
 ```cpp
 // Both of these output the same thing
@@ -720,7 +720,7 @@ Traceback (most recent call last):
 RuntimeError: dictionary changed size during iteration
 ```
 
-One way is to get around this is to create a new map.
+One way to get around this is to create a new map.
 
 ```py
 d = {i: i for i in range(10)}
@@ -1192,7 +1192,7 @@ make their implementation easier.
     <Quiz.Answer correct>
       $0$
       <Quiz.Explanation>
-        Correct. `m` is $0$ after the key $2$ is erased.
+        Correct. `m[2]` is $0$ after the key $2$ is erased.
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer>
@@ -1258,7 +1258,7 @@ make their implementation easier.
 <JavaSection>
 <Quiz>
   <Quiz.Question>
-    What is the worst-case time complexity of insertions, deletions, and searches in an `TreeSet` of size $N$?
+    What is the worst-case time complexity of insertions, deletions, and searches in a `TreeSet` of size $N$?
     <Quiz.Answer>
       $\mathcal{O}(1)$
     </Quiz.Answer>
@@ -1279,10 +1279,10 @@ make their implementation easier.
     Which of the following is the correct output of this code?
   ```java
   Set<Integer> s = new TreeSet<>();
-  s.insert(1);
-  s.insert(4);
-  s.insert(5);
-  s.insert(2);
+  s.add(1);
+  s.add(4);
+  s.add(5);
+  s.add(2);
   System.out.println(s.contains(3));
   ```
     <Quiz.Answer>

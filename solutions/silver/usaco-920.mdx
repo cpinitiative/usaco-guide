@@ -21,7 +21,7 @@ However, for each of the $K$ connected components, the grass types can be invert
 
 There are $2$ possible ways to arrange each connected component. Thus, if there's $k$ connected components, there's $2^k$ ways to arrange the entire graph.
 
-Note how the nodes force their adjacen	t ones to have a specific coloring, so if any two nodes don't satisfy this condition, it's impossible.
+Note how the nodes force their adjacent ones to have a specific coloring, so if any two nodes don't satisfy this condition, it's impossible.
 Otherwise, the solution will always be $2^k$.
 
 ## Implementation
@@ -30,6 +30,14 @@ Otherwise, the solution will always be $2^k$.
 
 <LanguageSection>
 <CPPSection>
+
+<Warning>
+
+A pasture is only colored when it leaves the queue, so every neighbor popped
+before it pushes it again, and every copy pushes its own neighbors again; on
+dense graphs the queue can grow exponentially.
+
+</Warning>
 
 ```cpp
 #include <bits/stdc++.h>

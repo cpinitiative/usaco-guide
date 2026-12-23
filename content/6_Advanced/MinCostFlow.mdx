@@ -12,13 +12,13 @@ In this section I will briefly walk over my understanding of min cost flow. I
 would highly recommend reading through
 [CP-Algorithm's Min Cost Flow](https://cp-algorithms.com/graph/min_cost_flow.html)
 to understand the solution idea first. Additionally, check the
-[TopCoder tutorial](https://www.topcoder.com/community/competitive-programming/tutorials/minimum-cost-flow-part-two-algorithms/)
+[TopCoder tutorial](https://www.topcoder.com/thrive/articles/Minimum%20Cost%20Flow%20Part%20Two:%20Algorithms)
 for a more detailed explanation.
 
 ## Triangle Inequality
 
 In graph theory, the **Triangle Inequality** states that if there is an edge
-$u \rightarrow v$ with weight $w$, and $d_k$ be the shortest path to node $k$
+$u \rightarrow v$ with weight $w$, and $d_k$ is the shortest path to node $k$
 (for some reasonable definition of shortest path), then $d_v - d_u \leq w$.
 
 <Resources>
@@ -39,10 +39,10 @@ The main idea of **Johnson's Algorithm** is that if all edge weights are
 positive, then running Dijkstra's from each node would result in a
 $\mathcal{O}(VE \log E)$ algorithm. If there are any negative edges, **Johnson's
 Algorithm** defines a potential function $\pi$, such that for every edge
-$u,v,w$, the following holds: $w \ge \pi(u)-\pi(v)$. Then, each edge weight can be
-transformed into $w \rightarrow w + \pi(v)-\pi(u)$, resulting in positive
+$u,v,w$, the following holds: $w \ge \pi(v)-\pi(u)$. Then, each edge weight can be
+transformed into $w \rightarrow w + \pi(u)-\pi(v)$, resulting in non-negative
 weight. This condition coincides with the **Triangle Inequality**, so we can
-arbitrarily pick a node and run a $\mathcal{O}(VE)$ shortest path algorithm to
+add a new node with zero-weight edges to all other nodes and run a $\mathcal{O}(VE)$ shortest path algorithm from it to
 determine this function.
 
 <Resources>
@@ -81,7 +81,7 @@ in the shortest path. This means that although the $\pi$ function does not store
 the shortest paths, it still satisfies the **triangle inequality** for all
 edges.
 
-$\pi(u)-\pi(v)=w \implies \pi(v)-\pi(u)=-w$
+$\pi(v)-\pi(u)=w \implies \pi(u)-\pi(v)=-w$
 
 </Info>
 
@@ -98,7 +98,7 @@ $\pi(u)-\pi(v)=w \implies \pi(v)-\pi(u)=-w$
 <Resource
 	source="TopCoder"
 	title="Minimum Cost Flow Algorithms"
-	url="https://www.topcoder.com/community/competitive-programming/tutorials/minimum-cost-flow-part-two-algorithms/"
+	url="https://www.topcoder.com/thrive/articles/Minimum%20Cost%20Flow%20Part%20Two:%20Algorithms"
 	starred
  />
 
@@ -110,11 +110,21 @@ With all this being said, here is my implementation.
 
 <!-- Confirmed Here: https://codeforces.com/contest/818/submission/82266882 -->
 
+<Warning>
+
+`setpi` pushes a node again even while it is still in the queue, so when a
+node's distance improves many times (many paths of decreasing cost into it), it
+can be pushed more than $N$ times and `assert(++vis[x] <= N)` stops the program,
+although the graph is valid.
+
+</Warning>
+
 ```cpp
 template <int MN, int MM>
 struct MCF  // MN = nodes, MM = edges [assume edges one-directional]
 {
   public:
+	static const int INF = 0x3e3e3e3e;  // has to match the memset of d
 	int N, M, S, T;
 	int flow[MM * 2], cap[MM * 2], hd[MN], nx[MM * 2], to[MM * 2], cost[MM * 2];
 	int pi[MN], p[MN], d[MN];
@@ -188,7 +198,8 @@ struct MCF  // MN = nodes, MM = edges [assume edges one-directional]
 				flow[p[x] ^ 1] -= f;
 			}
 			F -= f;
-			for (int i = 0; i < N; ++i) pi[i] += d[i];
+			for (int i = 0; i < N; ++i)
+				if (d[i] < INF) pi[i] += d[i];
 		}
 		return C;
 	}
@@ -212,7 +223,7 @@ and
 <FocusProblem problem="assignment" />
 
 The assignment problem is best understood as a min cost max flow problem. In our
-formulation, we will assign $W$ workers to $J$ jobs, $J \ge W$, and the cost of
+formulation, we will assign $W$ workers to $J$ jobs, $J \le W$, and the cost of
 assigning the $i$th job to the $j$th worker is $C_{i,j}$.
 
 We will create a flow network with a source node $S$, job nodes $J_i$, worker
@@ -339,7 +350,7 @@ int main() {
 <Resource
 	source="Topcoder"
 	title="Assignment Problem and Hungarian Algorithm"
-	url="https://www.topcoder.com/community/competitive-programming/tutorials/assignment-problem-and-hungarian-algorithm/"
+	url="https://www.topcoder.com/thrive/articles/Assignment%20Problem%20and%20Hungarian%20Algorithm"
  />
 
 </Resources>

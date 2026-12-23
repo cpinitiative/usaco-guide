@@ -14,13 +14,13 @@ Instead of storing the whole prefix minimum array, maintain a set of *start indi
 
 When a query decreases $a_k$, one of the following happens:
 - The true speed $v_k$, as defined by a starting index, is equal to or slower than $a_k$. Thus, the set of starting indices (i.e., the number of trains) remains the same.
-- The previous true speed $v_k$ is greater than $a_k$, resulting in $k$ becoming a starting index. Note that $k$ becoming a starting index may result in some starting indices becoming obsolete. To remove these obsolete indices, we iteratively check the nearest starting index to the right of $k$, and see if its value is greater than $a_k$. If so, we erase and continue checking indices.
+- The previous true speed $v_k$ is greater than $a_k$, resulting in $k$ becoming a starting index. Note that $k$ becoming a starting index may result in some starting indices becoming obsolete. To remove these obsolete indices, we iteratively check the nearest starting index to the right of $k$, and see if its value is greater than or equal to $a_k$. If so, we erase and continue checking indices.
 
 At each point, the number of trains is equal to the number of starting indices. We have at most $\mathcal{O}(N+Q)$ starting index insertions, and thus the number of index removals is also bounded by $\mathcal{O}(N+Q)$. Thus, the overall time complexity amortizes to $\mathcal{O}((N+Q) \log N)$.
 
 <Info title="Alternative: Segment Tree Approach">
 
-Instead of storing train boundaries in a set, we can maintain the speeds in a [lazy segment tree](/plat/RURQ) to support range assign and point query. Since the speed array is always non-increasing, we can binary search for the last carriage whose speed exceeds the new cap, assign that suffix to the new speed, and update the number of distinct speeds accordingly.
+Instead of storing train boundaries in a set, we can maintain the speeds in a [lazy segment tree](/plat/RURQ) to support range assign and point query. Since the speed array is always non-increasing, we can binary search for the last carriage whose speed exceeds the new cap, assign the new speed to the range from $k$ to that carriage, and update the number of distinct speeds accordingly.
 
 </Info>
 
