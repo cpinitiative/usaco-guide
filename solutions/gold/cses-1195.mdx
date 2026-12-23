@@ -28,6 +28,14 @@ $N$.
 <LanguageSection>
 <JavaSection>
 
+<Warning>
+
+Cities that the search never reaches keep distance 0 instead of infinity. With
+the flights 1 → 3 (cost 10) and 2 → 3 (cost 2), city 2 can't be reached, but
+the program prints 1 instead of 5.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -94,7 +102,6 @@ public class FlightDiscount {
 
 	public static long[] minDist(int start, List<List<Flight>> neighbors) {
 		long[] minDist = new long[neighbors.size()];
-		Arrays.fill(minDist, Long.MAX_VALUE / 4);  // stays this large if unreachable
 		boolean[] visited = new boolean[neighbors.size()];
 		PriorityQueue<Pos> frontier = new PriorityQueue<>();
 		frontier.add(new Pos(start, 0));
