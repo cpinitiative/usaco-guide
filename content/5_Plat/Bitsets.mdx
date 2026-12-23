@@ -82,6 +82,15 @@ void init() {
 </CPPSection>
 <PySection>
 
+<Warning>
+
+`union` doesn't check whether both nodes are already in the same component, so
+on a graph with a cycle it adds a component's size to itself. For $n = 3$ and the
+edges 1-2, 2-3 and 3-1, the full solution prints `000001` instead of `001`. It
+passes the example.
+
+</Warning>
+
 ```py
 # BeginCodeSnip{DSU}
 class DisjointSet:
@@ -106,8 +115,6 @@ class DisjointSet:
 	def union(self, a: int, b: int) -> int:  # Combine two components into one
 		x = self.find(a)
 		y = self.find(b)
-		if x == y:
-			return
 		self.sz[y] += self.sz[x]
 		self.parent[x] = y
 
@@ -145,6 +152,15 @@ below).
 <LanguageSection>
 <PySection>
 
+<Warning>
+
+`union` doesn't check whether both nodes are already in the same component, so
+on a graph with a cycle it adds a component's size to itself. For $n = 3$ and the
+edges 1-2, 2-3 and 3-1, the full solution prints `000001` instead of `001`. It
+passes the example.
+
+</Warning>
+
 ```py
 # BeginCodeSnip{DSU}
 
@@ -171,8 +187,6 @@ class DisjointSet:
 	def union(self, a: int, b: int) -> int:
 		x = self.find(a)
 		y = self.find(b)
-		if x == y:
-			return
 		self.sz[y] += self.sz[x]
 		self.parent[x] = y
 
