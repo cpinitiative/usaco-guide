@@ -237,7 +237,10 @@ int main() {
 			 * pasture we touched.
 			 */
 			const auto &[i, j] = cows[prev_c];
-			if (pastures[i] == pastures[j]) { pastures[b]++; }
+			if (pastures[i] == pastures[j]) {
+				pastures[b]++;
+				prev_c = -1;  // may break an earlier requirement, so restart
+			}
 		}
 	}
 
@@ -293,6 +296,7 @@ public class Revegetate {
 				 */
 				if (pastures[cows[prevC][0]] == pastures[cows[prevC][1]]) {
 					pastures[cow[1]]++;
+					prevC = -1;  // may break an earlier requirement, so restart
 				}
 			}
 		}
@@ -329,15 +333,14 @@ for c, (a, b) in enumerate(cows):
 	pastures[b] += 1
 
 	# All favorite pastures up to the current one.
-	for i, j in cows[:c]:
+	while any(pastures[i] == pastures[j] for i, j in cows[:c]):
 		"""
 		Increment again if requirement isn't satisfied.
 		This also means that one of the cows in the previous req.
 		has to be equal to b, since that's the only
 		pasture we touched.
 		"""
-		if pastures[i] == pastures[j]:
-			pastures[b] += 1
+		pastures[b] += 1
 
 print("".join(map(str, pastures)), file=open("revegetate.out", "w"))
 ```
