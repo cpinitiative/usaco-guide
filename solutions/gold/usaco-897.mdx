@@ -9,7 +9,7 @@ author: Jeffrey Zhang, Rameez Parwez
 
 ## Explanation
 
-Observe that the order of the words beside the last word in each line is independent from the order of the lines.
+Observe that the order of the words besides the last word in each line is independent from the order of the lines.
 Because of this, we can separate this problem into two parts:
 
 1. Calculate $f(i)$, which we'll define as the number of ways selected words can be arranged in a line that ends with a certain rhyme class $c_i$
@@ -36,7 +36,7 @@ Let's work through these parts in order.
 ### Part 1
 
 This part is a bit similar to the knapsack problem.
-We're given a total length $k$ along with some words of syllable length $s_i$, and we need find the total number of ways to arrange a subset of the words such that the total is $k$ syllables.
+We're given a total length $k$ along with some words of syllable length $s_i$, and we need to find the total number of ways to arrange a subset of the words such that the total is $k$ syllables.
 
 Let $dp[i]$ be the number of ways to satisfy a total length $i$, and $p[j]$ be the number of words with $j$ syllables.
 Our transition is as follows:
@@ -46,7 +46,7 @@ dp[i] = \sum_{j=0}^{i} dp[i-j] \cdot p[j]
 $$
 
 Now it remains to define our $f(i)$.
-$dp[k]$ tells us the number of ways to fits words under length $k$, but it doesn't specify what the ending word's rhyme class is.
+$dp[k]$ tells us the number of ways to fit words under length $k$, but it doesn't specify what the ending word's rhyme class is.
 To do that, we use a summation as follows for our definition:
 
 $$
@@ -55,14 +55,14 @@ $$
 
 ### Part 2
 
-Notice that given any rhyme scheme, the final answer they produce is equivalent to if any two lines of the scheme is switched.
-This is true because the combinations that one line can have doesn't affect any other line.
+Notice that given any rhyme scheme, the final answer they produce is equivalent to if any two lines of the scheme are switched.
+This is true because the combinations that one line can have don't affect any other line.
 
 So, to make our calculations easier, we can sort the rhyme scheme, count the number of lines that have the same type, and put them in a set (let's call that set $q$).
 In our example, $q = [2, 1]$.
 
 To calculate our final answer, we just need to find the sum of this polynomial below.
-To keep it simple, let's just assume total number of rhyme classes is $2$.
+To keep it simple, let's just assume the total number of rhyme classes is $2$.
 
 $$
 f(1)^{q_1+ \dots +q_k} + f(1)^{q_1 + \dots + q_{k-1}} f(2)^{q_k} + \dots + f(1)^{q_1} f(2)^{q_2 + \dots + q_k} + f(2)^{q_1+ \dots + q_k}

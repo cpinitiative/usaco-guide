@@ -13,10 +13,10 @@ Let's consider our first round, where we have $n$ players and no damage
 has been dealt so far. Then, after this first round, any player with
 health in the range $[1, n-1]$ will be killed. In general, if we have $i$ heroes, and $j$ damage has been dealt so far, then any hero with health in the range $[j + 1, j + i - 1]$ will be killed in this round.
 
-Notice that the ranges of health values that get killed in each around are disjoint. This indicates that we should do our counting based on
+Notice that the ranges of health values that get killed in each round are disjoint. This indicates that we should do our counting based on
 the results from each round.
 
-The only thing that affects which range of values gets killed in a round
+The only things that affect which range of values gets killed in a round
 are the number of heroes $i$ that are alive, and the damage $j$. Instead of thinking from the perspective of assigning health to the heroes currently alive, we instead assign health to the heroes that die, as
 the round that a hero dies in directly maps to a range of possible health values.
 
@@ -35,7 +35,7 @@ $$
 \texttt{dp}[k][j + i - 1] \mathrel{+}= \texttt{dp}[i][j] \cdot {i \choose i - k} \cdot (\min(x - j, i - 1))^{i-k}
 $$
 
-Lastly, if all the heros die, then we handle the transition in the exact
+Lastly, if all the heroes die, then we handle the transition in the exact
 same way as the previous one.
 
 ## Implementation
