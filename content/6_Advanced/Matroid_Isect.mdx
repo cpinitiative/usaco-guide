@@ -216,6 +216,14 @@ but this is still well within the time limit.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+All sizes in the DSU start at 0, so `sz[x] < sz[y]` is never true and union by
+size never happens. With path compression alone, `find` takes
+$\mathcal O(\log n)$ amortized time instead of $\mathcal O(\alpha(n))$.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -223,7 +231,7 @@ using namespace std;
 // BeginCodeSnip{Union-find Data Structure}
 struct DSU {
 	vector<int> dsu, sz;
-	DSU(int n) : dsu(n), sz(n, 1) { iota(begin(dsu), end(dsu), 0); }
+	DSU(int n) : dsu(n), sz(n) { iota(begin(dsu), end(dsu), 0); }
 	int find(int x) {
 		if (x == dsu[x]) return x;
 		return dsu[x] = find(dsu[x]);
