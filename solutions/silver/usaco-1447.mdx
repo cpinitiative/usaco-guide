@@ -13,7 +13,7 @@ We can approach this question as cutting down the maximum number of trees while 
 
 First, maintain a list containing both the trees and the intervals, sorted by the intervals' left endpoint and the trees' positions. Then, we can traverse over this list from left to right.
 
-Consider the case where we encounter an interval while procesing. Let $\text{cur}$ be the current number of trees cut down, which represents the current answer. When we add a new interval, it imposes a restriction on the amount of trees that can be cut down in that interval's range. Formally, if $\text{present}$ is the current amount of trees present in that interval, then at most $\text{cut} = \text{present} - t_i$ trees can be cut down in that interval's range. The value of the answer at the end of this interval is therefore at max $\text{cur} + \text{cut}$.
+Consider the case where we encounter an interval while processing. Let $\text{cur}$ be the current number of trees cut down, which represents the current answer. When we add a new interval, it imposes a restriction on the amount of trees that can be cut down in that interval's range. Formally, if $\text{present}$ is the current amount of trees present in that interval, then at most $\text{cut} = \text{present} - t_i$ trees can be cut down in that interval's range. The value of the answer at the end of this interval is therefore at max $\text{cur} + \text{cut}$.
 
 To maintain these conditions, we can use a priority queue that keeps track of the smallest amount of trees that can be cut at the given point in time. Whilst processing a tree, as long as the maximum amount of trees of the current intervals has not already been cut, we can greedily cut down the current tree.
 

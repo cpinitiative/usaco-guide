@@ -185,7 +185,7 @@ public class balancing {
 
 		int l = n / 4;                         // left bound of search space
 		int r = Math.min((3 * n) / 4, n - 1);  // right bound, we have to make
-		                                       // sure we dont go out of bounds
+		                                       // sure we don't go out of bounds
 
 		for (int i = l; i <= r; i++) {
 			// if it is empty, add it
@@ -211,16 +211,16 @@ public class balancing {
 
 Let's have two lists of the cows: one sorted by x-coordinate, the other by y-coordinate.
 
-Lets say that we had one cow at $\mathcal{x}$ = 1, and another cow at $\mathcal{x}$ = 999999.
+Let's say that we had one cow at $\mathcal{x}$ = 1, and another cow at $\mathcal{x}$ = 999999.
 Notice that whatever vertical fence that we place between those two cows, they will always be in different regions. This same logic applies for horizontal fences.
-Thus, we we only need to consider fence positions at x + 1 or y + 1, because they will always split the cows into different regions, due to the cows being at odd positions.
+Thus, we only need to consider fence positions at x + 1 or y + 1, because they will always split the cows into different regions, due to the cows being at odd positions.
 
 So, we can brute force each possible vertical fence between adjacent cows in our list sorted by x-coordinates where there is at max $N - 1$ possibilities.
 
 Now, for each vertical fence, we want to find the position of a horizontal fence that minimizes the answer.
 To do this, we can maintain two lists representing cows to the left and right of the vertical fence. We can then loop through our cow list sorted by y-coordinates, and if any cow is to the left of the vertical fence, we add it to the left list, and if they are to the right, we add them to the right list.
 
-Again, we can brute force through each possible horizontal fence between adjacent cows in our list sorted by y-coordinates, where there is at max $N$ possibilites, while keeping track of how many cows are to the left and right. For each partition, we can find how many cows are in each quadrant by utilizing the sizes of the left and right lists, and the count of cows to the left and right. The answer at this case is the max out of all four quadrants.
+Again, we can brute force through each possible horizontal fence between adjacent cows in our list sorted by y-coordinates, where there is at max $N$ possibilities, while keeping track of how many cows are to the left and right. For each partition, we can find how many cows are in each quadrant by utilizing the sizes of the left and right lists, and the count of cows to the left and right. The answer at this case is the max out of all four quadrants.
 
 The final answer is the minimum out of all such answers.
 
