@@ -20,7 +20,10 @@ By David Zhou
 These programs don't skip fields that can't be reached. Such a field has
 distance $-1$, so its energy is negative and becomes the minimum: for $B = 4$,
 $E = 4$, $P = 5$, $N = 4$ and the edges 1-4 and 2-4, where field 3 is unreachable,
-they print $-13$ instead of $8$. They pass the example.
+they print $-13$ instead of $8$. Also, the C++ and Java programs add up the
+energy in 32 bits, which overflows: for $B = E = P = 40000$ and the fields
+$1, 2, \ldots, 40000$ in a line, they print $-2147447296$ instead of
+$1599960000$. They pass the example.
 
 </Warning>
 
@@ -73,10 +76,10 @@ int main() {
 	bfs(1, elsie_dist);
 	bfs(n - 1, barn_dist);
 
-	long long res = LLONG_MAX;
+	int res = INT_MAX;
 	for (int i = 0; i < n; i++) {
-		long long b_dist = bessie_dist[i] * B, e_dist = elsie_dist[i] * E;
-		long long barn =
+		int b_dist = bessie_dist[i] * B, e_dist = elsie_dist[i] * E;
+		int barn =
 		    barn_dist[i] * min(B + E, P);  // P may not be more optimal than B + E
 		res = min(res, b_dist + e_dist + barn);
 	}
@@ -143,12 +146,12 @@ public class Piggyback {
 		bfs(1, elsieDist);
 		bfs(n - 1, barnDist);
 
-		long res = Long.MAX_VALUE;
+		int res = Integer.MAX_VALUE;
 		for (int i = 0; i < n; i++) {
-			long bCost = bessieDist[i] * B;
-			long eCost = elsieDist[i] * E;
-			long pCost = barnDist[i] *
-			             Math.min(B + E, P);  // P may not be more optimal than B + E
+			int bCost = bessieDist[i] * B;
+			int eCost = elsieDist[i] * E;
+			int pCost = barnDist[i] *
+			            Math.min(B + E, P);  // P may not be more optimal than B + E
 			res = Math.min(res, bCost + eCost + pCost);
 		}
 
@@ -231,7 +234,10 @@ We can BFS from the three points of Bessie, Elsie, and the barn. By doing so, we
 These programs don't skip fields that can't be reached. Such a field has
 distance $-1$, so its energy is negative and becomes the minimum: for $B = 4$,
 $E = 4$, $P = 5$, $N = 4$ and the edges 1-4 and 2-4, where field 3 is unreachable,
-they print $-13$ instead of $8$. They pass the example.
+they print $-13$ instead of $8$. Also, the C++ and Java programs add up the
+energy in 32 bits, which overflows: for $B = E = P = 40000$ and the fields
+$1, 2, \ldots, 40000$ in a line, they print $-2147447296$ instead of
+$1599960000$. They pass the example.
 
 </Warning>
 
@@ -278,10 +284,9 @@ int main() {
 	distance(1, 1);      // finding the distance of every node from node 1
 	distance(N - 1, 2);  // finding the distance of every node from node N - 1
 
-	long long min_energy = INT64_MAX;
+	int min_energy = INT32_MAX;
 	for (int i = 0; i < N; i++) {
-		long long energy = 1LL * dist[0][i] * B + 1LL * dist[1][i] * E +
-		                   1LL * dist[2][i] * min(B + E, P);
+		int energy = dist[0][i] * B + dist[1][i] * E + dist[2][i] * min(B + E, P);
 		min_energy = min(min_energy, energy);
 	}
 	cout << min_energy << endl;
@@ -296,8 +301,7 @@ import java.io.*;
 import java.util.*;
 
 public class Piggyback {
-	static int B, E, P, N, M;
-	static long A = Long.MAX_VALUE;
+	static int B, E, P, N, M, A = Integer.MAX_VALUE;
 	static List<Integer>[] adj;
 	static int[][] dist;
 	public static void main(String[] args) throws Exception {
@@ -329,8 +333,8 @@ public class Piggyback {
 		bfs(N - 1, 2);
 
 		for (int i = 0; i < N; i++) {
-			A = Math.min(A, (long)dist[0][i] * B + (long)dist[1][i] * E +
-			                    (long)dist[2][i] * Math.min(B + E, P));
+			A = Math.min(A, dist[0][i] * B + dist[1][i] * E +
+			                    dist[2][i] * Math.min(B + E, P));
 		}
 
 		io.println(A);
