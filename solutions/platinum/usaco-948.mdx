@@ -116,7 +116,8 @@ int lca(int u, int v) {
 	return lift[u][0];
 }
 
-void addRoad(int a, int b) {
+// gets n and sizes the vectors on the first call
+void init_vectors() {
 	if (!n) {
 		n = getN();
 		adj.resize(n);
@@ -125,6 +126,10 @@ void addRoad(int a, int b) {
 		dep.resize(n);
 		sub.resize(n);
 	}
+}
+
+void addRoad(int a, int b) {
+	init_vectors();
 
 	adj[a].push_back(b);
 	adj[b].push_back(a);
@@ -164,6 +169,7 @@ void dfs2(int u, int p, int x1, int x2) {
 }
 
 void buildFarms() {
+	init_vectors();  // addRoad is never called if N = 1
 	dfs1(0, -1);
 	dfs2(0, -1, 1, n);
 }
