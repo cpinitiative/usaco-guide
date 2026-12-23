@@ -60,6 +60,14 @@ $$
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`orders[i].second * orders[i].first` is computed in `int`, so an order of
+$10^6$ gallons at $10^6$ cents per gallon overflows before it is added to the
+`long long` prefix sum.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -87,7 +95,7 @@ int main() {
 	vector<long long> cents_pre(m + 1);
 	for (int i = 0; i < m; i++) {
 		milk_pre[i + 1] = milk_pre[i] + orders[i].first;
-		cents_pre[i + 1] = cents_pre[i] + (long long)orders[i].second * orders[i].first;
+		cents_pre[i + 1] = cents_pre[i] + orders[i].second * orders[i].first;
 	}
 
 	priority_queue<int> rent_orders;  // only the max rent order is considered and
