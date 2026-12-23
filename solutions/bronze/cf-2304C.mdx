@@ -2,31 +2,39 @@
 id: cf-2304C
 source: CF
 title: Minimum Difference
-author: Chongtian Ma, Naresh Baskaran
+author: D. Pranav Kumar
 ---
 
 ## Explanation
 
-Start with the array $[1, 2, \ldots, n]$. It has the smallest possible sum
+Start with making the array of first n integers, i.e $[1, 2, \ldots, n]$. It has the smallest possible sum
 among all choices of $n$ distinct positive integers:
 
 $$
 T = \frac{n(n+1)}{2}.
 $$
 
-If $s < T$, print `-1`. Otherwise, we need to distribute
-$\text{remaining} = s - T$ additional units across the array while keeping
-the difference between its largest and smallest elements as small as possible.
+If $s < T$, print `-1`. If the minimum possible sum is greater than the required sum.
+$\text{remaining} = s - T$ Calculate the difference of the required sum and minimum sum.
+Now, Calculate two variables
+$r = rem % n$
+$q = rem / n$
 
 Write $\text{remaining} = qn + r$, where $0 \le r < n$.
 
-1. Add $q$ to every element. This uses $qn$ units and keeps the elements
-   consecutive, so their maximum difference is still $n-1$.
+1. Add $q$ to every element. This shifts the range from the minimum to the required 
+   without over estimating the sum to be greater than the required sum.
 2. Add $1$ to each of the last $r$ elements. This uses the remaining $r$
-   units. Choosing a suffix keeps the elements distinct: every element in
-   the suffix moves together, and the gap just before the suffix grows by one.
+   units. After adding $q$, we will be left with a specific amount of remaining
+   units that we'll need to add on each element from the last
+*Note: There must be $n$ distant elements in the returned sequence, so adding rem
+unuts from the end makes it so, else as we start from first n sequence, adding 
+individual rem units to the start will result in duplicates.
 
 For example, suppose $n=4$ and $s=17$. The initial array sums to $10$,
+$[1,2,3,4]$ and $sum = 10$.
+Now, $rem = total - required sum$
+i.e $rem = 17 - 10$
 so we have $7 = 1 \cdot 4 + 3$ units left. First add $1$ to every element,
 then add $1$ to the last three:
 
@@ -37,8 +45,6 @@ $$
 ## Implementation
 
 **Time Complexity:** $\mathcal{O}(n)$ per test case.
-
-**Auxiliary Space:** $\mathcal{O}(n)$ per test case for the constructed array.
 
 **Total Space:** $\mathcal{O}(n)$ per test case, including the array and output.
 
