@@ -182,6 +182,13 @@ print(farmers_needed, file=open("atlarge.out", "w"))
 </PySection>
 <JavaSection>
 
+<Warning>
+
+This program never checks barn $K$ itself, so when Bessie starts at an exit it
+prints 0 instead of 1 (a farmer has to start there).
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -226,9 +233,8 @@ public class AtLarge {
 		}
 
 		for (int i = 0; i < N; i++) {
-			if (depth[i] >= leaf[i] &&
-			    (i == K - 1 || depth[parent[i]] < leaf[parent[i]])) {
-				A++;
+			if (i != K - 1) {
+				if (depth[parent[i]] < leaf[parent[i]] && depth[i] >= leaf[i]) { A++; }
 			}
 		}
 
