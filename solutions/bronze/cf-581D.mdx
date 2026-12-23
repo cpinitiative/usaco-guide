@@ -353,6 +353,14 @@ int main() {
 </CPPSection>
 <PySection>
 
+<Warning>
+
+This program never checks that the two smaller logos together are as wide as
+the largest one, so for the input `3 1 2 1 2 1` it prints a picture with rows
+of different lengths instead of `-1`.
+
+</Warning>
+
 ```py
 class Logo:
 	def __init__(self, x, y, ch):
@@ -405,7 +413,7 @@ def main():
 	if c.x == remaining_y:
 		c.rotate()
 
-	if b.x + c.x == a.x and b.y == remaining_y and c.y == remaining_y:
+	if b.y == remaining_y and c.y == remaining_y:
 		print(a.x)
 		a.print_rectangle()
 
