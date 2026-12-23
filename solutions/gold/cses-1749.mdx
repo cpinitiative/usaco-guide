@@ -170,14 +170,6 @@ This finds the answer in $\mathcal{O}(\log n)$ by descending exactly one root-to
 <LanguageSection>
 <CPPSection>
 
-<Warning>
-
-`main` passes a 1-indexed array with $n + 1$ values, but the constructor builds
-leaves 1 to `arr.size()`, so `build` reads `arr[n + 1]`, one past the end, on
-every input.
-
-</Warning>
-
 ```cpp
 #include <bits/stdc++.h>
 
@@ -215,7 +207,7 @@ template <class T> class SumSegmentTree {
   public:
 	SumSegmentTree(int len) : len(len) { segtree = vector<T>(len * 4, DEFAULT); };
 
-	SumSegmentTree(const vector<T> &arr) : len(arr.size()) {
+	SumSegmentTree(const vector<T> &arr) : len(arr.size() - 1) {  // arr is 1-indexed
 		segtree = vector<T>(len * 4, DEFAULT);
 		build(arr, 1, 1, len);
 	}
