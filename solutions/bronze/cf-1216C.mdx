@@ -199,6 +199,14 @@ Since there are no for loops or any sort of repetitions, the time complexity is 
 
 **Time Complexity:** $\mathcal{O}(1)$
 
+<Warning>
+
+In the C++ and Java versions, `area()` overflows an `int`, as coordinates go up
+to $10^6$: a visible part of $65536 \times 65536$ gets area 0, and the program
+prints `NO` instead of `YES`.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -208,7 +216,7 @@ using namespace std;
 
 struct Rect {
 	int x1, y1, x2, y2;
-	long long area() { return (long long)(x2 - x1) * (y2 - y1); }
+	int area() { return (x2 - x1) * (y2 - y1); }
 };
 
 /*
@@ -350,7 +358,7 @@ public class Main {
 			y2 = d;
 		}
 
-		public long area() { return (long)(x2 - x1) * (y2 - y1); }
+		public int area() { return (x2 - x1) * (y2 - y1); }
 	}
 
 	/*
