@@ -60,6 +60,15 @@ The final complexity of this algorithm is $\mathcal{O}(MN + M \log N)$
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+The first loop of `find_lca` sets `a` to the parent of `b` instead of its own
+parent, so nodes deeper than $B$ get the wrong lucky-path node. On the graph
+with edges 1-2 (1), 2-3 (3), 3-4 (3), 1-3 (4), $A = 1$, $B = 2$ and lucky path
+1 2, the program prints -1 instead of 7.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 typedef long long ll;
@@ -109,7 +118,7 @@ void dfs(int node) {
 }
 
 int find_lca(int a, int b) {
-	while (depth[a] > depth[b]) a = par[a];
+	while (depth[a] > depth[b]) a = par[b];
 	while (depth[b] > depth[a]) b = par[b];
 	while (a != b) a = par[a], b = par[b];
 	return a;
