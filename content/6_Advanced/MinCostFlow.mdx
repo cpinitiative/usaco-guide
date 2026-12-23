@@ -110,6 +110,15 @@ With all this being said, here is my implementation.
 
 <!-- Confirmed Here: https://codeforces.com/contest/818/submission/82266882 -->
 
+<Warning>
+
+`setpi` pushes a node again even while it is still in the queue, so when a
+node's distance improves many times (many paths of decreasing cost into it), it
+can be pushed more than $N$ times and `assert(++vis[x] <= N)` stops the program,
+although the graph is valid.
+
+</Warning>
+
 ```cpp
 template <int MN, int MM>
 struct MCF  // MN = nodes, MM = edges [assume edges one-directional]
@@ -135,7 +144,6 @@ struct MCF  // MN = nodes, MM = edges [assume edges one-directional]
 	}
 	void setpi() {
 		std::queue<int> q;
-		std::vector<bool> in_q(N);
 		memset(pi, 0x3e, sizeof pi);
 		memset(vis, 0, sizeof vis);
 		q.push(S);
@@ -143,12 +151,10 @@ struct MCF  // MN = nodes, MM = edges [assume edges one-directional]
 		for (int n; !q.empty();) {
 			n = q.front();
 			q.pop();
-			in_q[n] = false;
 			for (int id = hd[n], x; ~id; id = nx[id]) {
 				if (cap[id] - flow[id] <= 0) continue;
 				x = to[id];
-				if (ckmin(pi[x], pi[n] + cost[id]) && !in_q[x])
-					assert(++vis[x] <= N), in_q[x] = true, q.push(x);
+				if (ckmin(pi[x], pi[n] + cost[id])) assert(++vis[x] <= N), q.push(x);
 			}
 		}
 	}
