@@ -23,6 +23,14 @@ This number is small enough that we can test every possible dice for non-transit
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`losses;` has no effect, so losses are never counted and `beats` returns true
+whenever A wins a single roll. On the test `1 1 4 4 2 2 2 2`, where neither die
+beats the other, the program prints `yes` instead of `no`.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -35,7 +43,7 @@ bool beats(const Die &a, const Die &b) {
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
 			if (a[i] > b[j]) { wins++; }
-			if (a[i] < b[j]) { losses++; }
+			if (a[i] < b[j]) { losses; }
 		}
 	}
 	return wins > losses;
