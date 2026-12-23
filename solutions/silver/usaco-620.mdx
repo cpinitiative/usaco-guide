@@ -650,6 +650,13 @@ public class pails {
 
 <PySection>
 
+<Warning>
+
+This program never compares the start (both pails empty) with $M$, because only
+newly found states update `min_diff`. For `10 10 1 1` it prints 9 instead of 1.
+
+</Warning>
+
 ```py
 from collections import deque
 import sys
@@ -670,7 +677,7 @@ x, y, k, m = map(int, input().split())
 dist = [[-1] * (y + 1) for _ in range(x + 1)]
 dist[0][0] = 0
 
-min_diff = m  # both pails are empty at the start
+min_diff = float("inf")
 
 queue = deque([(0, 0)])
 while queue:
