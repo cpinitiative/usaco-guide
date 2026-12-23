@@ -38,6 +38,15 @@ We can do this first by finding which cow, if any, every cow passes the ball to.
 
 **Time Complexity:** $\mathcal{O}(N^2)$
 
+<Warning>
+
+These programs don't handle a single cow ($N = 1$): it has no neighbor to
+pass to, so the Python program prints 0 instead of 1 and the C++ and Java
+programs index outside their arrays. The official tests don't include this
+case.
+
+</Warning>
+
 <LanguageSection>
 <PySection>
 
@@ -51,10 +60,6 @@ n = int(input())
 cows = sorted(list(map(int, input().strip().split())))
 balls = [0] * n
 ans = 0
-
-if n == 1:
-	print(1)
-	sys.exit()
 
 
 def nearestneighbor(ind):
@@ -143,10 +148,6 @@ int main() {
 	fin >> N;
 	int ballsNeeded = 0;
 	for (int i = 0; i < N; i++) { fin >> cows[i]; }
-	if (N == 1) {
-		fout << 1 << "\n";
-		return 0;
-	}
 	for (int i = 0; i < N; i++) { cowsPassingTo[passToCow(i)]++; }
 	for (int i = 0; i < N; i++) {
 		// This is a source cow, so give it a ball
@@ -208,11 +209,6 @@ public class Hoofball {
 		int ballsNeeded = 0;
 
 		for (int i = 0; i < N; i++) { cows[i] = io.nextInt(); }
-		if (N == 1) {
-			io.println(1);
-			io.close();
-			return;
-		}
 
 		// Let's classify each cow
 		for (int i = 0; i < N; i++) { cowsPassingTo[passToCow(i)]++; }
