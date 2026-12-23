@@ -35,18 +35,14 @@ struct Line {
 	double a, b, c;
 
 	Line() {}
+	// not divided by the length: with integer input all values stay exact
 	Line(Point p, Point q) {
 		a = p.y - q.y;
 		b = q.x - p.x;
 		c = -a * p.x - b * p.y;
-		norm();
 	}
 
-	void norm() {
-		double z = sqrt(a * a + b * b);
-		if (abs(z) > EPS) { a /= z, b /= z, c /= z; }
-	}
-
+	// 0 if p is on the line
 	double dist(Point p) const { return a * p.x + b * p.y + c; }
 };
 
