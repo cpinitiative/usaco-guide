@@ -16,7 +16,7 @@ For a state $s$, let $pos[s]$ denote the ending position of the first occurrence
 - When we clone state $t$ to create a state $s$, then $pos[s] = pos[t]$
 With this method,  we can easily initialize $pos$ without any extra time complexity. Let $occ_P$ be the set of positions where a string $P$ begins in the string. If state $s$ corresponds to $P$, then clearly $(pos[s] - |P| + 1) \in occ_P$. To find the remainder of occurrence positions, we can take advantage of the structure of the suffix automaton.
 
-All states where $P$ is a suffix is a candidate for $occ_P$. Thus, we simply do a BFS/DFS on the _suffix-link tree_, or the tree formed by building a tree out of the suffix links and rooted at the initial state, starting from state that we arrive at when we run $P$ through the suffix automaton. There is a technicality that more than one state may have the same occurrence position. Namely, this happens only with cloned states; thus, we redefine $pos[s] = -1$ for all cloned states $s$.
+All states where $P$ is a suffix are candidates for $occ_P$. Thus, we simply do a BFS/DFS on the _suffix-link tree_, or the tree formed by building a tree out of the suffix links and rooted at the initial state, starting from the state that we arrive at when we run $P$ through the suffix automaton. There is a technicality that more than one state may have the same occurrence position. Namely, this happens only with cloned states; thus, we redefine $pos[s] = -1$ for all cloned states $s$.
 
 We can preprocess all queries, and solve them all with a single BFS/DFS.
 
