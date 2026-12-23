@@ -91,12 +91,19 @@ public class Main {
 </JavaSection>
 <PySection>
 
+<Warning>
+
+`range` leaves out its end, so a prime factor equal to the integer square root
+of `n` is never divided out. For $N = 6$ this program prints 1 instead of 2.
+
+</Warning>
+
 ```py
 n = int(input())
 
 ans = 0
 # prime factorization for n
-for p in range(2, int(n**0.5) + 1):
+for p in range(2, int(n**0.5)):
 	e = 0
 	while n % p == 0:
 		n /= p
