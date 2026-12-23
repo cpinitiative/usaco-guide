@@ -66,6 +66,14 @@ This works because just like our power, there exists a set point where a cow bei
 
 **Time Complexity:** $\mathcal{O}(N \log^2 X)$, where $X$ is the largest coordinate
 
+<Warning>
+
+In the C++ and Java programs, `pos + power` can overflow an `int`, so launches far
+to the right are wrongly rejected: for haybales at 0, 1 and 1000000000 they
+print 999999998.5 instead of 499999999.5.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -80,7 +88,7 @@ using namespace std;
 int n;
 vector<int> haybales;
 
-bool valid(long long pos, int idx, int power, int dir) {
+bool valid(int pos, int idx, int power, int dir) {
 	// exploded leftmost haybale
 	if (idx <= 0 && dir == 0) { return (idx < 0 || pos - power <= haybales[idx]); }
 
@@ -172,7 +180,7 @@ public class Main {
 	static int n;
 	static int[] haybales;
 
-	static boolean valid(long pos, int idx, int power, int dir) {
+	static boolean valid(int pos, int idx, int power, int dir) {
 		// exploded leftmost haybale
 		if (idx <= 0 && dir == 0) { return (idx < 0 || pos - power <= haybales[idx]); }
 
