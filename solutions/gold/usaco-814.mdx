@@ -70,6 +70,15 @@ This is because every outside node must be in the parent's subtree ($\texttt{ins
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+The minimum is also taken over files, where Bessie can't be. A file's own name
+isn't counted in its value, so a file can beat every directory: for a root
+`bessie` holding the file `aaaaaaaaaa` and the folder `b` with the file `c`,
+the program prints 6 instead of 13.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -144,10 +153,7 @@ int main() {
 	search_outside(0);
 
 	long long ans = LLONG_MAX;
-	for (int i = 0; i < n; i++) {
-		// Bessie can only be inside a directory
-		if (!bessie[i].is_file) { ans = min(ans, outside[i] + inside[i]); }
-	}
+	for (int i = 0; i < n; i++) { ans = min(ans, outside[i] + inside[i]); }
 
 	freopen("dirtraverse.out", "w", stdout);
 	cout << ans << endl;
