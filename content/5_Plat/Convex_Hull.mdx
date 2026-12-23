@@ -105,9 +105,9 @@ Using the steps from our Graham Scan:
 1. Sorting the points by counterclockwise angle: Our leftmost point is $(1,2)$,
    so we then sort all the points by their counterclockwise angle. If the angles
    are the same, we can tiebreak by distance. Our resulting sorted points are
-   $(2,0),(6,2),(3,2),(5,3),(2,3)$ with initial pivot $(1,2)$. Note that
-   $(6,2), (3,2)$, are colinear but since $(6,2)$ is further away it breaks the
-   tie, thus placing it before $(3,2)$.
+   $(2,0),(3,2),(6,2),(5,3),(2,3)$ with initial pivot $(1,2)$. Note that
+   $(3,2), (6,2)$, are colinear but since $(3,2)$ is closer it breaks the
+   tie, thus placing it before $(6,2)$.
 
 2. Maintaining the stack:
 
@@ -270,7 +270,7 @@ Next, we will calculate the convex hull in two parts - the upper and the lower h
 - If $(P_i - P_{i-1}) \times (P_k - P_{i-1}) = 0$, the point $P_i$ lies on the segment $P_{i-1}P_k$. Whether to include multiple collinear points depends on the question, but for the given question above, we will remove the point $P_i$ as well and repeat the check.
 - Otherwise, the point $P_i$ lies on the right side of the segment $P_{i-1}P_k$. In this case, we can add $P_k$ to the hull and process the next point $P_{k+1}$ from the given point list.
 
-After all the points have been processed, we have found the lower hull and will begin to find the upper hull in the same manner. This time, we add point $P_{n-2}$ to the hull and iterate from the end of the points, $P_{n-3}$, to the starting point $P_0$. (The point $P_{n-2}$ also doesn't necessarily have to be the convex hull and could be removed if it causes a right turn).
+After all the points have been processed, we have found the lower hull and will begin to find the upper hull in the same manner. This time, we add point $P_{n-2}$ to the hull and iterate from the end of the points, $P_{n-3}$, to the starting point $P_0$. (The point $P_{n-2}$ also doesn't necessarily have to be on the convex hull and could be removed if it causes a right turn).
 
 At the end, we have got all points of the convex hull in the counterclockwise order. To do this in the clockwise order, one only has to change the condition for $(P_i - P_{i-1}) \times (P_k - P_{i-1})$ from more than 0 to less than 0. In this case, the upper hull will be found first and then the lower hull.
 
@@ -283,9 +283,9 @@ An animation of  how it works:
 
 <Spoiler title="Worked Example">
 
-Let's consider the same example from the Graham Scan algorithm.
+Let's consider an example similar to the one from the Graham Scan algorithm.
 
-> Find the convex hull of the points $(1,2),(2,3),(5,3),(3,2),(2,0),(6,2)$.
+> Find the convex hull of the points $(1,2),(2,3),(5,3),(3,5),(2,0),(6,2)$.
 
 Following the steps of the Monotone Chain algorithm:
 
@@ -293,7 +293,7 @@ Following the steps of the Monotone Chain algorithm:
 
 2. Find the lower hull:
 
-   Firstly, we add the first two points into the hull. The list representing the hull would now contain these two elements $[(1,2), (2,0)]$. Let's start iterate through the rest of the points. Our $P_k$ now is $(2,3)$. The cross product, $((2,0) - (1,2)) \times ((2,3) - (1,2)) = (1,-2) \times (1,1) = (1 \cdot 1) - (-2 \cdot 1 ) = 3$, is more than 0, which tells us that there is no right turn, and we can move to our next point, $(3,5)$. The list now contains $[(1,2), (2,0), (2,3)]$.
+   Firstly, we add the first two points into the hull. The list representing the hull would now contain these two elements $[(1,2), (2,0)]$. Let's start iterating through the rest of the points. Our $P_k$ now is $(2,3)$. The cross product, $((2,0) - (1,2)) \times ((2,3) - (1,2)) = (1,-2) \times (1,1) = (1 \cdot 1) - (-2 \cdot 1 ) = 3$, is more than 0, which tells us that there is no right turn, and we can move to our next point, $(3,5)$. The list now contains $[(1,2), (2,0), (2,3)]$.
 
 	 The cross product $((2,0) - (2,3)) \times ((2,0) - (3,5)) = -3$ is less than zero, meaning there is a right turn from $(2,0)(2,3)$ to $(2,3)(3,5)$. Therefore, we remove point $(2,3)$ from our hull. The hull now contains $[(1,2), (2,0)]$. We then test the cross product $((1,2) - (2,0)) \times ((1,2) - (3,5)) = 7$, which is positive, so we add point $(3,5)$ to our hull. The hull now contains $[(1,2), (2,0), (3,5)]$.
 
@@ -303,11 +303,11 @@ Following the steps of the Monotone Chain algorithm:
 
 3. Find the upper hull:
 
-   We first add the point $(5,3)$ to the end of the list and process the point $(3,5)$. The cross product for $((6,2) - (5,3)) \times ((6,2) - (3,5))$ is zero, meaning these three points are collinear. Therefore, we remove point $(5,3)$ from the list. As there is no enough points left in the upper hull, we add point $(3,5)$ to the list. The hull contains $[(1,2), (2,0), (6,2), (3,5)]$. Note the points $[(1,2), (2,0), (6,2)]$ belong to the lower hull and the point $(6,2)$ as the end point also belongs to the upper hull.
+   We first add the point $(5,3)$ to the end of the list and process the point $(3,5)$. The cross product for $((6,2) - (5,3)) \times ((6,2) - (3,5))$ is zero, meaning these three points are collinear. Therefore, we remove point $(5,3)$ from the list. As there are not enough points left in the upper hull, we add point $(3,5)$ to the list. The hull contains $[(1,2), (2,0), (6,2), (3,5)]$. Note the points $[(1,2), (2,0), (6,2)]$ belong to the lower hull and the point $(6,2)$ as the end point also belongs to the upper hull.
 
 	 Then we process the next point $(2,3)$. The segments $(6,2)(3,5)$ and $(3,5)(2,3)$ form a left turn, so we can add point $(2,3)$ to our hull. The list contains $[(1,2), (2,0), (6,2), (3,5), (2,3)]$.
 
-	 The next point is $(2,0)$. The segments $(3,5)(2,3)$ and $(2,3)(2,0)$ form a left turn, so we can add point $(2,3)$ to our hull. The list contains $[(1,2), (2,0), (6,2), (3,5), (2,3), (2,0)]$.
+	 The next point is $(2,0)$. The segments $(3,5)(2,3)$ and $(2,3)(2,0)$ form a left turn, so we can add point $(2,0)$ to our hull. The list contains $[(1,2), (2,0), (6,2), (3,5), (2,3), (2,0)]$.
 
 	The next point is $(1,2)$. There is a right turn from $(2,3)(2,0)$ to $(2,0)(1,2)$, so we remove point $(2,0)$ from the list. The list contains $[(1,2), (2,0), (6,2), (3,5), (2,3)]$. We test again for segments $(3,5)(2,3)$ and $(2,3)(1,2)$. There is a right turn, so we remove point $(2,3)$. The list contains $[(1,2), (2,0), (6,2), (3,5)]$. We once again test segments $(6,2)(3,5)$ and $(3,5)(1,2)$. There is a left turn, so we add point $(1,2)$ to the list. We have reached the beginning of our list so we can terminate here. As $(1,2)$ was added while calculating the lower hull, we then remove the last element, i.e. the added point $(1,2)$, from the list. Now, we have the upper hull calculated as well. The final result is $[(1,2), (2,0), (6,2), (3,5)]$. These are the vertices of our convex hull in counterclockwise order.
 
@@ -325,7 +325,7 @@ using pii = pair<int, int>;
 vector<pii> points;
 vector<pii> hull;
 
-// cross product, the signed area of these there points
+// cross product, the signed area of these three points
 int area(pii O, pii P, pii Q) {
 	return (P.first - O.first) * (Q.second - O.second) -
 	       (P.second - O.second) * (Q.first - O.first);
@@ -423,7 +423,7 @@ public class ConvexHull {
 		in.close();
 	}
 
-	// calculation the convex hull of given points in counterclockwise order
+	// calculates the convex hull of given points in counterclockwise order
 	private static List<V2> monotoneChain(V2[] P) {
 		// for the set with less than 3 points the set of these points is
 		// already the convex hull
@@ -473,7 +473,7 @@ public class ConvexHull {
 		return 0;
 	}
 
-	// cross product trick, the signed area of these there points
+	// cross product trick, the signed area of these three points
 	private static int area(V2 O, V2 P, V2 Q) { return P.minus(O).cross(Q.minus(O)); }
 
 	private static class V2 implements Comparable<V2> {

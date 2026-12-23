@@ -291,7 +291,7 @@ public class CyclesFinding {
 	static long[] dist = new long[MAX_N + 1];
 	static List<Edge> graph = new ArrayList<>();
 
-	// CodeSnip{Edge}
+	// BeginCodeSnip{Edge}
 	static class Edge {
 		int from;
 		int to;
@@ -369,6 +369,15 @@ public class CyclesFinding {
 
 </JavaSection>
 <PySection>
+
+<Warning>
+
+The walk back from the last updated node takes only $n - 2$ steps, but the
+cycle can be $n - 1$ steps away. For $n = 2$ and the edges $1 \to 1$ (weight
+$-1$) and $1 \to 2$ (weight 0), the walk stays on node 2, which is not on the
+cycle, and the `while True` loop never ends.
+
+</Warning>
 
 ```py
 INF = 10**18  # float('inf') will result in WA for some test cases

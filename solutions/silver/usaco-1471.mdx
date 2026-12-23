@@ -84,14 +84,14 @@ void solve() {
 		if (n % 2 == 0) {
 			/*
 			 * If n is even, then sum for the next n/2 - 1 elements.
-			 * This is sum of (a[j] - a[i]) from j = i-(n/2-1) to j=i-1.
+			 * This is sum of (a[i] - a[j]) from j = i-(n/2-1) to j=i-1.
 			 * The a[i] gets factored out of the sum, and results in the
 			 * below:
 			 */
 			cost += a[i] * (n / 2 - 1) - (prefix_sum[i - 1] - prefix_sum[i - n / 2]);
 		} else {
 			// For n/2 elements
-			// This is sum of (a[j] - a[i]) from j = i-(n/2) to j=i-1.
+			// This is sum of (a[i] - a[j]) from j = i-(n/2) to j=i-1.
 			cost += a[i] * (n / 2) - (prefix_sum[i - 1] - prefix_sum[i - n / 2 - 1]);
 		}
 
@@ -144,13 +144,13 @@ for _ in range(t):
 		# the left (smaller) to the current value
 		if n % 2 == 0:
 			# If n is even, then sum for the next n//2 - 1 elements.
-			# This is sum of (s[j] - s[i]) from j = i-(n//2-1) to j=i-1.
+			# This is sum of (s[i] - s[j]) from j = i-(n//2-1) to j=i-1.
 			# The s[i] gets factored out of the sum, and results in the
 			# below:
 			cost += s[i] * (n // 2 - 1) - (prefix[i - 1] - prefix[i - n // 2])
 		else:
 			# If n is odd, then do for n//2 elements:
-			# This is sum of (s[j] - s[i]) from j = i-(n//2) to j=i-1.
+			# This is sum of (s[i] - s[j]) from j = i-(n//2) to j=i-1.
 			cost += s[i] * (n // 2) - (prefix[i - 1] - prefix[i - n // 2 - 1])
 
 		# Right side of the current value (larger). Always n//2 elements

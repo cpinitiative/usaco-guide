@@ -22,14 +22,14 @@ not too hard to implement either.
 
 Let's call the circle you are moving around between exits $x$. We claim that $x$
 can move between two circles $a$ and $b$ as long as
-$dist(a, b) - a_r - b_r \leq x_r$, where $x_r$ denotes the radius of $x$, $a_r$
+$dist(a, b) - a_r - b_r \geq 2x_r$, where $x_r$ denotes the radius of $x$, $a_r$
 and $b_r$ denote the radius of $a$ and $b$ and $dist(a, b)$ denotes the distance
 between the centers of $a$ and $b$. Also, let's add horizontal and vertical line
 segments from each border of the park to each circle with the distance between
 them as well.
 
 Finally, observe that you can go from exit $e_1$ to exit $e_2$ as long as there
-isn't some chain of line segments with weight $\leq x_r$ that completely blocks
+isn't some chain of line segments with weight $< 2x_r$ that completely blocks
 off the path between exits. For example, you can go from the top-right exit to
 the bottom-left exit as long as there isn't a chain of line segments from the
 top border to the bottom, top to right, bottom to left, or left to right.
@@ -38,17 +38,17 @@ top border to the bottom, top to right, bottom to left, or left to right.
 
 Now, you have some circles with weights between each other. Let's transform each
 of the line segments we defined before into an edge, and each circle and border
-into a node, creating $n ^ 2 + 4n$ edges overall and $n + 4$ nodes.
+into a node, creating $\frac{n(n-1)}{2} + 4n$ edges overall and $n + 4$ nodes.
 
 The problem of checking whether we can go between two exits now becomes
-checking, for some $r$, whether edges with weight $\leq r$ connect certain
+checking, for some $r$, whether edges with weight $< 2r$ connect certain
 borders (this involves some casework).
 
 ## Offline Queries and DSU
 
 To efficiently answer queries of whether two borders are connected, let's process
 them in order of increasing $x_r$ and store a DSU. Now, we can add edges one by
-one as long as their weight $\leq x_r$, and then check connectivity between the
+one as long as their weight $< 2x_r$, and then check connectivity between the
 border nodes.
 
 <Warning>
@@ -62,6 +62,18 @@ border nodes.
 
 <LanguageSection>
 <CPPSection>
+
+<Warning>
+
+A visitor wider than every gap is never processed, because queries are only
+answered when an edge at least that large comes up, so the program prints the
+placeholder `1234` for them.
+
+`dist` takes the square root of a `double`, and for large coordinates
+$\sqrt{k^2 - 1}$ rounds up to $k$, so a gap slightly narrower than a visitor can
+count as wide enough.
+
+</Warning>
 
 ```cpp
 #include <bits/stdc++.h>

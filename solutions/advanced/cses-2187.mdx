@@ -22,6 +22,14 @@ You can read an in-depth explanation [here](https://en.wikipedia.org/wiki/Catala
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+When every remaining character must be a closing bracket (for example $n = 4$
+and the prefix `((`), `choose(n, r)` is called with `r = n + 1` and reads
+`inv[-1]`.
+
+</Warning>
+
 ```cpp
 #include <iostream>
 
@@ -96,12 +104,12 @@ int main() {
 	factorial(MOD);
 	inverses(MOD);
 
-	// Count the # of remaining open brackets in the suffix
+	// Count the # of remaining closed brackets in the suffix
 	int remaining_closed = (n + open - closed) / 2;
 
 	long long total_combs = choose(n, remaining_closed, MOD);
 	long long bad_combs = choose(n, remaining_closed + 1, MOD);
-	// Subtract from the total # of valid string the # of invalid strings
+	// Subtract from the total # of strings the # of invalid strings
 	cout << (total_combs - bad_combs + MOD) % MOD << endl;
 }
 ```
@@ -178,12 +186,12 @@ n -= len(s)
 factorial()
 inverses()
 
-# Count the number of remaining open brackets in the suffix
+# Count the number of remaining closed brackets in the suffix
 remaining_closed = (n + open - closed) // 2
 total_combs = choose(n, remaining_closed)
 bad_combs = choose(n, remaining_closed + 1)
 
-# Subtract from the total # of valid string the # of invalid strings
+# Subtract from the total # of strings the # of invalid strings
 print((total_combs - bad_combs + MOD) % MOD)
 ```
 

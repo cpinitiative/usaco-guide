@@ -93,6 +93,7 @@ import java.util.*;
 public class Billboard {
 	public static void main(String[] args) throws IOException {
 		BufferedReader in = new BufferedReader(new FileReader("billboard.in"));
+		PrintWriter out = new PrintWriter("billboard.out");
 
 		StringTokenizer st = new StringTokenizer(in.readLine());
 		int backBLX = Integer.parseInt(st.nextToken());
@@ -124,7 +125,7 @@ public class Billboard {
 		if (numCoveredCorners <= 1) {
 			// if 1 or 0 corners are covered, the tarp is the area of the
 			// rectangle
-			System.out.println((backTRX - backBLX) * (backTRY - backBLY));
+			out.println((backTRX - backBLX) * (backTRY - backBLY));
 		} else if (numCoveredCorners == 2) {
 			/*
 			 * if exactly two corners are covered, we need to figure out the
@@ -139,11 +140,12 @@ public class Billboard {
 			int areaOfIntersection = ((intersectionTRX - intersectionBLX) *
 			                          (intersectionTRY - intersectionBLY));
 
-			System.out.println(totalAreaOfBackRectangle - areaOfIntersection);
+			out.println(totalAreaOfBackRectangle - areaOfIntersection);
 		} else {
 			// all 4 corners are covered
-			System.out.println(0);
+			out.println(0);
 		}
+		out.close();
 	}
 
 	/**
@@ -277,7 +279,7 @@ public class Billboard {
 	private static boolean covered(int x, int y, int x1, int y1, int x2, int y2) {
 		/*
 		 * returns true if (x, y) is covered by the rectangle bounded by
-		 * (x1, y1) and (x2, y2) and falsle otherwise
+		 * (x1, y1) and (x2, y2) and false otherwise
 		 */
 		return x >= x1 && x <= x2 && y >= y1 && y <= y2;
 	}
@@ -287,6 +289,16 @@ public class Billboard {
 </JavaSection>
 
 <PySection>
+
+<Warning>
+
+When two corners are covered, this program computes the uncovered width or height
+from the wrong corner and doesn't check that the billboards overlap. For example,
+for the lawnmower billboard `2 1 3 5` and the feed billboard `2 1 5 2` it prints
+0 instead of 3.
+
+</Warning>
+
 ```py
 fin, fout = open("billboard.in"), open("billboard.out", "w")
 
@@ -333,7 +345,7 @@ Images will be used to visualize the cases, so note these things: The red
 color shows the area covered by the second rectangle (whose borders are black),
 while the green one represents the area of the first rectangle (whose edges are
 blue). If two rectangles intersect, the red color will appear as the cow feed
-billboard block the lawnmower billboard.
+billboard blocks the lawnmower billboard.
 
 We have to calculate the area of the first rectangle not obscured by the second
 one. There are 6 cases to consider, illustrated by the images below:
@@ -378,6 +390,15 @@ The image below illustrates the case:
 ## Implementation
 
 **Time Complexity:** $\mathcal{O}(1)$
+
+<Warning>
+
+The condition for Case 5 compares `y[3]` with `x[1]` instead of `y[1]`, so some
+layouts fall through to the last case. For example, for the lawnmower billboard
+`0 3 5 6` and the feed billboard `4 2 7 6` these programs print 15 instead of
+12.
+
+</Warning>
 
 <LanguageSection>
 

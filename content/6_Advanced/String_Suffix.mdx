@@ -15,7 +15,7 @@ structures.
 ## Suffix Automaton
 
 The **Suffix Automaton** is a directed acyclic word graph (DAWG), such that each
-path in the graph traces out a distinct substring of the original string.
+path from the root traces out a distinct substring of the original string.
 
 <Resources>
 	<Resource source="CF" title="A short guide to suffix automata" url="20861">
@@ -113,18 +113,18 @@ int N, sa[MN], ctr;  // length of string, suffix array, counter
 
 struct Edge {
   public:
-	int n, l, r;  // node, edge covers s[l..r]
+	int n, l, r;  // node, edge covers s[l..r-1]
 	explicit operator bool() const { return n != -1; }
 } c[MN * 2][26];  // edges of a suffix tree
 
 void dfs(int n = 0, int d = 0) {
-	bool c = 0;  // Has child. If false, then this node is a leaf
+	bool has_child = false;  // If false, then this node is a leaf
 	for (int i = 0; i < 26; ++i)
 		if (c[n][i]) {
-			c = 1;
+			has_child = true;
 			dfs(c[n][i].n, d + c[n][i].r - c[n][i].l);
 		}
-	if (!c) sa[ctr++] = N - d;
+	if (!has_child) sa[ctr++] = N - d;
 }
 ```
 
@@ -192,9 +192,9 @@ void build_tree() {
 		int p = q[Q];
 		// p is the parent of this node, per definition of stack q
 		int r = l + dd;
-		// s[l..r] is the string corresponding to the node that we are inserting
+		// s[l..r-1] is the string corresponding to the node that we are inserting
 		l += d[p];
-		// d[p] is the length of the parent, so s[l..l+d[p]] would have already
+		// d[p] is the length of the parent, so s[l..l+d[p]-1] would have already
 		// been covered by the node's ancestors
 		c[p][s[l]] = {ctr, l, r};
 		return ctr;
@@ -204,7 +204,7 @@ void build_tree() {
 		for (int x; !ins[i].empty(); ins[i].pop()) {
 			x = ins[i].top();
 			x = nn(sa[x], lcp[x]);
-			//   sa[x+1] would be equivalent, per definition of lcp
+			//   sa[x-1] would be equivalent, per definition of lcp
 			q[++Q] = x;
 		}
 		nn(sa[i], N - sa[i]);
@@ -232,7 +232,7 @@ too!
 
 ```cpp
 char s[MN];          // string
-int ord[MN];         // nodes representing prefixes of the string s
+int ord[MN];         // nodes representing suffixes of the string s
 int u[MN * 2];       // whether the node has already been created
 int l[MN * 2];       // link in suffix automaton
 Edge c[MN * 2][27];  // edge of suffix tree (not automaton; structure of
@@ -240,12 +240,12 @@ Edge c[MN * 2][27];  // edge of suffix tree (not automaton; structure of
 void build_tree() {
 	s[N] = 26;  // terminator
 	for (int i = N; i >= 0; --i) ord[i] = append(ord[i + 1], s[i]);
-	for (int i = 0, x, r, l; i <= N; ++i) {
+	for (int i = 0, x, r, start; i <= N; ++i) {
 		x = ord[i], r = N + 1;
 		for (; x && !u[x]; x = l[x]) {
-			l = r - d[x] + d[l[x]];
-			c[l[x]][s[l]] = {x, l, r};
-			r = l;
+			start = r - d[x] + d[l[x]];
+			c[l[x]][s[start]] = {x, start, r};
+			r = start;
 			u[x] = 1;
 		}
 	}
@@ -263,6 +263,14 @@ void build_tree() {
 ### Solution With Suffix Automaton - Standing Out
 
 <!-- Checked via USACO Practice -->
+
+<Warning>
+
+With a single cow, the root of the automaton also belongs to that cow, so the
+empty string is counted too: for the one name `a` the program prints 2 instead
+of 1.
+
+</Warning>
 
 ```cpp
 #include <cstdio>
@@ -368,8 +376,8 @@ int main() {
 	}
 	// build link tree
 	for (int i = 1; i <= X; ++i) down[l[i]].push_back(i);
-	dfs();   // dfs link tree
-	dfs2();  // dfs automaton
+	dfs();   // dfs automaton
+	dfs2();  // dfs link tree
 	cnt[0] = 1;
 	for (int i = T - 1, x; i >= 0; --i) {
 		x = topo[i];
