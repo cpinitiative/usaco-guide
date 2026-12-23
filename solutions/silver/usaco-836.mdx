@@ -246,11 +246,7 @@ public class Multimoo {
 		}
 
 		// remove duplicates from adjacency lists
-		for (List<Integer> neighbors : componentAdj.values()) {
-			Collections.sort(neighbors);
-			neighbors = neighbors.stream().distinct().collect(
-			    java.util.stream.Collectors.toList());
-		}
+		componentAdj.replaceAll((comp, adj) -> new ArrayList<>(new TreeSet<>(adj)));
 
 		int res2 = res1;
 		// compute two-color regions using component graph traversal
