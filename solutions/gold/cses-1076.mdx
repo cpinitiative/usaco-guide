@@ -214,6 +214,15 @@ Due to the tight time constraints, the following Java solution still receives TL
 
 </Warning>
 
+<Warning>
+
+When `RB_DELETE` erases a node with two children, its successor `y` moves up
+with all `y.count` copies, but the subtrees it leaves are only reduced by `cnt`.
+After that the sizes are wrong, so with repeated values the program can print
+wrong medians or crash, e.g. on random arrays of length 40 with values up to 12.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -387,10 +396,6 @@ public class Main {
 				if (y.parent == z) {
 					x.parent = y;
 				} else {  // Figure 12.4 (d)
-					// all copies of y leave these subtrees, not just cnt
-					for (RBNode t = y.parent; t != z; t = t.parent) {
-						t.size -= y.count - cnt;
-					}
 					RB_TRANSPLANT(y, y.right);
 					y.right = z.right;
 					y.right.parent = y;
