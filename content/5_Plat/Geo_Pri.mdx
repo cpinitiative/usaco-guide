@@ -90,8 +90,6 @@ int main() {
 
 - `std::complex` is used for `float`, `double` and `long double`, not for integers. It might compile and seem to work for some operations like `+`, `-` and `*`, but major functions like `abs`, `arg` and `polar` don't process integer values.
 
-- The value of `norm(z)` isn't always accurate. It is computed for `double` as $abs(z) * abs(z)$, which goes through a square root along the way, and that is enough to introduce some errors. For example, `norm(complex<double>(1, 1))` gives `2.0000000000000004` rather than `2`. To avoid such cases, use `dot(a, a)` or `x * x + y * y` for comparing distances or checking whether something is zero.
-
 - `std::complex` has no `operator<`, so you can't sort it or put it in a `set` or `map` directly. Use custom comparator that compares `real()` first and then `imag()` or vice-versa.
 
 </CPPSection>
