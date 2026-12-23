@@ -18,6 +18,14 @@ We can use binary lifting for each possible starting position to determine the n
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`arr` holds prefix sums of up to $4 \cdot 10^{14}$ but is an `int` array, so the
+sums overflow as soon as they pass about $2 \cdot 10^9$ (e.g. three values of
+$10^9$), and the answer can be wrong.
+
+</Warning>
+
 ```cpp
 #include <iostream>
 
@@ -30,7 +38,7 @@ const int LOG = 20;
  */
 int nxt[2 * MAX_N][LOG];
 
-long long arr[2 * MAX_N];
+int arr[2 * MAX_N];
 
 int main() {
 	int n;
