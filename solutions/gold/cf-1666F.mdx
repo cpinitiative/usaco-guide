@@ -42,6 +42,15 @@ Our final answer will be $dp[n][\frac{n}{2}]$.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`solve` calls `choose` with more blocks than open spots, even with a negative
+number of spots (`choose(0, 1)` already for the largest block), and `choose`
+then reads outside `fac` and `inv`. This is undefined behavior; it should return
+0.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -88,7 +97,6 @@ void inverses(long long p) {
 
 /** Computes nCr mod p */
 long long choose(long long n, long long r, long long p) {
-	if (n < r) { return 0; }
 	return fac[n] * inv[r] % p * inv[n - r] % p;
 }
 
