@@ -119,6 +119,23 @@ int main() {
 </CPPSection>
 <JavaSection>
 
+<Warning>
+
+When a pasture has several haybales, this program keeps the last one it reads
+instead of the yummiest. For example, on
+
+```
+3 2 2
+1 3 1
+1 2 5
+2 10
+2 1
+```
+
+it prints 0 for the first cow instead of 1.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -142,10 +159,7 @@ public class FineDining {
 		}
 		int[] haybales = new int[n];
 		Arrays.fill(haybales, -1);
-		for (int i = 0; i < k; i++) {
-			int pasture = sc.nextInt() - 1;
-			haybales[pasture] = Math.max(haybales[pasture], sc.nextInt());
-		}
+		for (int i = 0; i < k; i++) { haybales[sc.nextInt() - 1] = sc.nextInt(); }
 
 		/*
 		 * dist[i][0] - the shortest distance from cow i to the barn given
