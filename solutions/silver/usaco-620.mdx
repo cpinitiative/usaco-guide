@@ -286,6 +286,13 @@ Simulating all six operations every time is enough to pass the constraints.
 
 <CPPSection>
 
+<Warning>
+
+`ff` reads `vis[curX][curY][curK]` before checking `curK > k`, so with $K = 100$
+it reads `vis[x][y][101]`, one past the end of the last dimension.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 
@@ -295,7 +302,7 @@ bool vis[101][101][101];
 int x, y, k, m, sol;
 
 void ff(int curX, int curY, int curK) {
-	if (curK > k || vis[curX][curY][curK]) return;
+	if (vis[curX][curY][curK] || curK > k) return;
 	vis[curX][curY][curK] = true;
 
 	sol = min(sol, abs(m - (curX + curY)));
