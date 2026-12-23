@@ -1,0 +1,68 @@
+// Spell check for the prose of the guide: content/ and solutions/ .mdx files.
+// Run it with `yarn cspell <files>` (or py/check_spelling.py, which also checks
+// for repeated words); pre-commit and the Spelling workflow run it on the .mdx
+// files a change touches.
+//
+// A correct word that is flagged (a name, a problem title, a site, CP jargon)
+// belongs in .cspell/usaco-guide-words.txt, one word per line, in sorted
+// order. Never add a misspelling there: fix the text instead.
+{
+  "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
+  "version": "0.2",
+  "language": "en",
+  // Only these are checked; code, configs and data have their own tooling.
+  "files": ["content/**/*.mdx", "solutions/**/*.mdx"],
+  "dictionaryDefinitions": [
+    {
+      "name": "usaco-guide-words",
+      "path": "./.cspell/usaco-guide-words.txt",
+      "addWords": true
+    }
+  ],
+  // companies and softwareTerms are already on by default. Not enabled, though
+  // each shrinks the word list:
+  // - en-GB: its bundled list also accepts "noed", "rollbacking", "unmatch",
+  //   "virtuals" and "atleast". British spellings are accepted instead by
+  //   listing the ones the guide uses (colour, neighbour, optimise, ...) in the
+  //   word list.
+  // - cpp, python, java: they accept identifiers, so "atleast", "childrens"
+  //   and "maxx" pass. Code is excluded below, so prose does not need them.
+  "dictionaries": ["usaco-guide-words"],
+  "languageSettings": [
+    {
+      "languageId": "markdown,mdx",
+      // What is checked is the text a reader sees. Everything below is
+      // blanked out first:
+      "ignoreRegExpList": [
+        // YAML front matter (ids, titles, author lists)
+        "/^---[\\s\\S]*?\\n---/g",
+        // fenced code blocks, closed by a fence of the same length, so a
+        // ```` block can show ``` fences inside it
+        "/^[ \\t]*(`{3,})[^\\n]*\\n[\\s\\S]*?^[ \\t]*\\1[ \\t]*$/gm",
+        // display and inline math; inline math may wrap onto the next line,
+        // but never across a blank line, so a stray $ cannot hide a paragraph
+        "/\\$\\$[\\s\\S]*?\\$\\$/g",
+        "/(?<!\\$)\\$(?!\\$)(?:[^$\\n]|\\n(?![ \\t]*\\n))+?\\$/g",
+        // inline code
+        "/`[^`\\n]*`/g",
+        // comments, which never render: <!-- --> (rewritten to a JSX comment
+        // by src/lib/parseMdxFile.ts) and {/* */}
+        "/<!--[\\s\\S]*?-->/g",
+        "/\\{\\/\\*[\\s\\S]*?\\*\\/\\}/g",
+        // JSX and HTML tags: tag names, and every attribute except the three
+        // that render as text. title= is the heading of a <Spoiler>, <Info>,
+        // <Warning> or <Optional> and the link text of a <Resource>; source=
+        // is a <Resource>'s source label and sourceDescription= its tooltip.
+        // Checking them costs about 60 list entries (mostly author and site
+        // names in sources, code names in titles) and catches typos readers
+        // see, e.g. "University of Pensylvania". Every other attribute (url,
+        // id, problem, className, ...) is an identifier or a link.
+        "/<\\/?[A-Za-z][\\w.]*/g",
+        "/\\b(?!(?:title|source|sourceDescription)\\s*=)[\\w-]+\\s*=\\s*(?:\"[^\"\\n]*\"|'[^'\\n]*'|\\{[^}\\n]*\\})/g",
+        "/\\b(?:title|source|sourceDescription)\\s*=/g",
+        // markdown link targets (the link text is still checked)
+        "/\\]\\([^)]*\\)/g"
+      ]
+    }
+  ]
+}
