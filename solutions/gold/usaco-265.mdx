@@ -43,6 +43,15 @@ For each side, we have to consider whether to continue going the same way or to 
 
 **Time Complexity:** $\mathcal{O}(N^2)$
 
+<Warning>
+
+The answer fits in an `int`, but the costs of worse orders don't: they overflow,
+turn negative and win the minimum. For 500 cows at $-500000, \ldots, -499501$
+and 500 at $499500, \ldots, 499999$, these programs print $-1646581848$ instead
+of $999749000$. They pass the example.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -68,8 +77,8 @@ int main() {
 	 * j = right endpoint (inclusive)
 	 * k (0/1) = current side
 	 */
-	vector<vector<vector<long long>>> dp(
-	    n + 1, vector<vector<long long>>(n + 1, vector<long long>(2, INT64_MAX)));
+	vector<vector<vector<int>>> dp(
+	    n + 1, vector<vector<int>>(n + 1, vector<int>(2, INT32_MAX)));
 
 	for (int i = n - 1; i >= 0; --i) {
 		for (int j = i; j < n; j++) {
@@ -123,11 +132,11 @@ public class CowRun {
 		 * j = right endpoint (inclusive)
 		 * k (0/1) = current side
 		 */
-		long[][][] dp = new long[n + 1][n + 1][2];
+		int[][][] dp = new int[n + 1][n + 1][2];
 		for (int i = 0; i < n + 1; i++) {
 			for (int j = 0; j < n + 1; j++) {
-				dp[i][j][0] = Long.MAX_VALUE;
-				dp[i][j][1] = Long.MAX_VALUE;
+				dp[i][j][0] = Integer.MAX_VALUE;
+				dp[i][j][1] = Integer.MAX_VALUE;
 			}
 		}
 
