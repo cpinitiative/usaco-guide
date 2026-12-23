@@ -161,7 +161,13 @@ def run_cspell(paths: list[Path], all_files: bool) -> int:
 	if not all_files:
 		cmd += [str(p) for p in paths]
 	proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-	if proc.returncode not in (0, 1):
+	# cspell exits 1 both when it finds unknown words and when it crashes (a
+	# broken install, say), so exit 1 with no finding lines is a crash, not a
+	# clean run. Treating it as clean would pass every file without checking.
+	crashed = proc.returncode == 1 and not any(
+		CSPELL_LINE.match(l) for l in proc.stdout.splitlines()
+	)
+	if proc.returncode not in (0, 1) or crashed:
 		sys.stderr.write(proc.stdout + proc.stderr)
 		print(
 			"check_spelling: cspell did not run; is it installed (`yarn install`)?",
