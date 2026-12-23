@@ -46,8 +46,6 @@ auto identify = [&](int i, int j) {
 		pair<int, int> top = todo.front();
 		todo.pop();
 
-		// a cell can be in the queue more than once
-		if (comp[top.first][top.second] != -1) continue;
 		comp[top.first][top.second] = comp_number;
 
 		for (int d = 0; d < 4; d++) {
@@ -189,6 +187,14 @@ After this, it's just a matter of putting it all together!
 
 **Time Complexity:** $\mathcal{O}(N^2 \cdot 2^N)$
 
+<Warning>
+
+In `identify`, a cell is marked only when it leaves the queue, so it is pushed
+once for every shortest path to it. On a large island with no water, the queue
+grows exponentially and the flood fill is far slower than $\mathcal{O}(NM)$.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -235,8 +241,6 @@ int main() {
 			pair<int, int> top = todo.front();
 			todo.pop();
 
-			// a cell can be in the queue more than once
-			if (comp[top.first][top.second] != -1) continue;
 			comp[top.first][top.second] = comp_number;
 
 			for (int d = 0; d < 4; d++) {
