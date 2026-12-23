@@ -12,7 +12,7 @@ author: Brad Ma, Ahmad Bilal, Amogha Pokkulandra
 Let us define $\texttt{censored}$ as the final censored text.
 
 We can iterate through every character of $s$, appending it to $\texttt{censored}$.
-However, whenever we append a character we we need to check if $\texttt{censored}$ ends with the censored word.
+However, whenever we append a character we need to check if $\texttt{censored}$ ends with the censored word.
 If it does, we remove it from $\texttt{censored}$ by taking off the last few characters.
 
 
@@ -35,6 +35,14 @@ After this, the check isn't triggered anymore, so we end up with $\texttt{whatth
 
 <LanguageSection>
 <PySection>
+
+<Warning>
+
+Python strings can't be changed in place, so each `+=` and each removal copies
+the whole censored string, and this program takes $\mathcal{O}(S^2)$ time,
+which is slow for $|S| = 10^6$. It passes the example.
+
+</Warning>
 
 ```py
 import sys
@@ -180,7 +188,7 @@ import java.io.*;
 public class Censoring {
 	public static void main(String[] args) throws IOException {
 		// file in and out
-		PrintWriter = pw = new PrintWriter(new File("censor.out"));
+		PrintWriter pw = new PrintWriter(new File("censor.out"));
 		BufferedReader br = new BufferedReader(new FileReader(new File("censor.in")));
 
 		// String S, what we want to censor

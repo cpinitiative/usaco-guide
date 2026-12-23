@@ -9,9 +9,9 @@ author: Nimeesh Sharma
 
 ## Explanation
 
-To begin with this problem, we must first understand what it means for three dice to be transitive.
-Dice are transitive when dice $A$ beats dice $B$, dice $B$ beats dice $C$, and dice $C$ beats dice $A$.
-Dice $A$ beats dice $B$ when there are more pairs $(x, y)$ where $x$ is a side of dice $A$ and $y$ is a side on dice $B$ where $x > y$ compared to when $y < x$.
+To begin with this problem, we must first understand what it means for three dice to be non-transitive.
+Dice are non-transitive when dice $A$ beats dice $B$, dice $B$ beats dice $C$, and dice $C$ beats dice $A$.
+Dice $A$ beats dice $B$ when there are more pairs $(x, y)$ where $x$ is a side of dice $A$ and $y$ is a side on dice $B$ where $x > y$ compared to when $x < y$.
 
 Since each dice has four sides and there are ten possible values for each side, there are $10^4 = 10,000$ possible dice to test.
 This number is small enough that we can test every possible dice for non-transitivity via brute force.
@@ -22,6 +22,14 @@ This number is small enough that we can test every possible dice for non-transit
 
 <LanguageSection>
 <CPPSection>
+
+<Warning>
+
+`losses;` has no effect, so losses are never counted and `beats` returns true
+whenever A wins a single roll. On the test `1 1 4 4 2 2 2 2`, where neither die
+beats the other, the program prints `yes` instead of `no`.
+
+</Warning>
 
 ```cpp
 #include <bits/stdc++.h>
@@ -51,7 +59,7 @@ int main() {
 		for (int j = 0; j < 4; j++) { cin >> B[j]; }
 
 		// Iterate through all 10,000 possibilities
-		// and check if there is a possible transitive dice
+		// and check if there is a possible non-transitive dice
 		for (int a = 1; a <= 10; a++) {
 			for (int b = 1; b <= 10; b++) {
 				for (int c = 1; c <= 10; c++) {
@@ -104,7 +112,7 @@ public class NonTransitiveDice {
 
 			String ans = "no";
 			// Iterate through all 10,000 possibilities
-			// and check if there is a possible transitive dice
+			// and check if there is a possible non-transitive dice
 			for (int a = 1; a <= 10; a++) {
 				for (int b = 1; b <= 10; b++) {
 					for (int c = 1; c <= 10; c++) {
@@ -140,13 +148,13 @@ def win(a: list[int], b: list[int]) -> bool:
 	return sum([x > y for x in a for y in b]) > sum([y > x for x in a for y in b])
 
 
-for _ in range(int(input)):
+for _ in range(int(input())):
 	l = [int(x) for x in input().split()]
 	a_die = l[0:4]
 	b_die = l[4:8]
 
 	ans = "no"
-	# Iterate through all 10,000 possibilities and check if there is a possible transitive dice
+	# Iterate through all 10,000 possibilities and check if there is a possible non-transitive dice
 	for a in range(1, 11):
 		for b in range(1, 11):
 			for c in range(1, 11):

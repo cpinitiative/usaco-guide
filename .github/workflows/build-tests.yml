@@ -44,6 +44,27 @@ jobs:
         run: |
           yarn start &
           timeout 120 bash -c 'until curl -sf http://localhost:3000 >/dev/null; do sleep 2; done'
+
+      # A solution page's address is built from its problem's source and name, and
+      # a module's from its id, so renaming either strands every redirect aimed at
+      # it. Nothing on the site links to the old addresses, so the crawl below
+      # never tries them. Each entry is requested by its old address, which also
+      # catches next.config.ts dropping the whole file over one malformed line.
+      - name: Check Redirects
+        run: |
+          failed=0 line=0
+          while IFS=$'\t' read -r from to; do
+            line=$((line + 1))
+            # Skip comments, blank lines and redirects that leave the site.
+            [[ $from == /* && $to != http* ]] || continue
+            code=$(curl -sSL -o /dev/null -w '%{http_code}' "http://localhost:3000$from")
+            if [ "$code" != 200 ]; then
+              echo "::error file=src/redirects.txt,line=$line::$from ends in a $code at $to. If that page was renamed, point the redirect at its new address."
+              failed=1
+            fi
+          done < src/redirects.txt
+          exit $failed
+
       - run: dart pub global activate linkcheck
       # Anchors are off: headings inside <CPPSection>/<JavaSection>/<PySection>
       # only render once the reader picks a language, so a crawler reading the

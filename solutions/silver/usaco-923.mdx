@@ -168,11 +168,11 @@ We need a method to efficiently calculate the max submatrices for all the split
 regions, though. To start off, let's define four arrays which will have the
 following **_initial_** values:
 
-- $\texttt{top\_best[i]}$: the best matrix whose **_lower_** side is the $i$th
+- $\texttt{top\_best[i]}$: the best matrix whose **_lower_** side is the $(i-1)$th
   row.
 - $\texttt{bottom\_best[i]}$: the best matrix whose **_upper_** side is the
   $i$th row.
-- $\texttt{left\_best[i]}$: the best matrix whose **_right_** side is the $i$th
+- $\texttt{left\_best[i]}$: the best matrix whose **_right_** side is the $(i-1)$th
   column.
 - $\texttt{right\_best[i]}$: the best matrix whose **_left_** side is the $i$th
   column.
@@ -184,18 +184,18 @@ value.
 Next, we do a cumulative maximum from the start or from the end depending on the
 array to get the arrays with the following updated values:
 
-- $\texttt{top\_best[i]}$: the best matrix that lies **_at or above_** the $i$th
+- $\texttt{top\_best[i]}$: the best matrix that lies **_above_** the $i$th
   row.
-- $\texttt{bottom\_best[i]}$: the best matrix that lies **_at or below_** $i$th
+- $\texttt{bottom\_best[i]}$: the best matrix that lies **_at or below_** the $i$th
   row.
-- $\texttt{left\_best[i]}$: the best matrix that's **_at or to the left of_**
+- $\texttt{left\_best[i]}$: the best matrix that's **_to the left of_**
   the $i$th column.
 - $\texttt{right\_best[i]}$: the best matrix that's **_at or to the right of_**
   the $i$th column.
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(\max(x,y)^3)$
+**Time Complexity:** $\mathcal{O}(N \cdot \max(x,y) + \max(x,y)^3)$
 
 <LanguageSection>
 <CPPSection>

@@ -12,7 +12,7 @@ author: Sachet Abeysinghe
 First, we preprocess the array of costs so that $a_i$ is the minimum cost to buy $2^i$ buckets.
 This is achieved by setting $a_i$ to $\min(a_i, 2 \cdot a_{i-1})$ in increasing $i$, because we
 can either use the original deal or use two of the previous deals. We only need to keep the first
-$30$ powers because $x \le 10^9$ and $2^{30} \gt 10^9$. We fill in any of the remaining thirty
+$31$ powers, up to $2^{30}$, because $x \le 10^9$ and $2^{30} \gt 10^9$. We fill in any of the remaining $31$
 elements if needed.
 
 Then, we proceed greedily. Suppose we currently need $x$ remaining buckets of milk. We can buy the
@@ -37,7 +37,7 @@ a lower cost of $60$ moonies by buying $8$ buckets of milk immediately.
 #include <iostream>
 #include <vector>
 
-const int BITS = 30;
+const int BITS = 31;
 
 int main() {
 	int n, q;
@@ -84,10 +84,10 @@ int main() {
 import math
 
 n, q = map(int, input().split())
-costs = [int(x) for x in input().split()][:30]
+costs = [int(x) for x in input().split()][:31]
 
 # precompute minimum costs for power of 2 bucket amounts
-for i in range(1, 30):
+for i in range(1, 31):
 	if i >= n:
 		costs.append(2 * costs[i - 1])
 	else:

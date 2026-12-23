@@ -53,6 +53,28 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 20.x
+      # javac for the Java snippets. The runner image happens to ship a JDK too,
+      # but which one is the image's choice; the checker should not change
+      # verdicts when the image does.
+      - name: Use Java 21
+        if: steps.relevant.outputs.changed == 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      # Python parses every Python snippet, and pyflakes looks for undefined
+      # names in the ones that are whole programs. Both are pinned for the same
+      # reason as the JDK: a new pyflakes can report new kinds of undefined
+      # name, and that should arrive as a deliberate bump, not a red check on
+      # an unrelated pull request.
+      - name: Use Python 3.12
+        if: steps.relevant.outputs.changed == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install pyflakes
+        if: steps.relevant.outputs.changed == 'true'
+        run: python -m pip install pyflakes==4.1.0
       # package.json pins yarn@4.9.2, which only Corepack can provide -- and
       # which it otherwise re-downloads on every run, node_modules cache or not.
       # Cache it where Corepack already puts it: pointing COREPACK_HOME into the

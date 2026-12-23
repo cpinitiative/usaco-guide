@@ -100,7 +100,7 @@ making a corresponding auxiliary splay tree with $v$ as the root.
 
 ### With Link Cut Tree
 
-We can use a link cut tree to process each type of query $\mathcal{O}(\log N)$ time.
+We can use a link cut tree to process each type of query in $\mathcal{O}(\log N)$ time.
 Adding an edge or removing an edge between two vertices are standard features of the link cut tree.
 
 Checking if there's a path between two nodes is the same as checking if they're part of the same tree.
@@ -366,7 +366,7 @@ tcTU > T fstTrue(T lo, T hi, U f) {
 tcTU > T lstTrue(T lo, T hi, U f) {
 	lo--;
 	assert(lo <= hi);  // assuming f is decreasing
-	while (lo < hi) {  // find first index such that f is true
+	while (lo < hi) {  // find last index such that f is true
 		T mid = lo + (hi - lo + 1) / 2;
 		f(mid) ? lo = mid : hi = mid - 1;
 	}
@@ -710,11 +710,11 @@ The link cut tree can be used to solve problems that deal with queries updating 
 
 ### Explanation
 
-The lowest common ancestor of two nodes is found by first making a preferred path from the root to one node and then the other. After we splay the first node, the lowest common ancestor is just the first node's parent.
+The lowest common ancestor of two nodes is found by first making a preferred path from the root to one node and then the other. After we splay the first node, the lowest common ancestor is just the first node's parent, or the first node itself if it has no parent.
 
 ### Implementation
 
-**Time Complexity:** $\mathcal{O}(N\log N)$
+**Time Complexity:** $\mathcal{O}(N+Q\log N)$
 
 <LanguageSection>
 <CPPSection>

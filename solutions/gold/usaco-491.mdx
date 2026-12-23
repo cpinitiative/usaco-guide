@@ -15,6 +15,18 @@ By David Zhou
 
 <Spoiler title="Video Solution Code">
 
+<Warning>
+
+These programs don't skip fields that can't be reached. Such a field has
+distance $-1$, so its energy is negative and becomes the minimum: for $B = 4$,
+$E = 4$, $P = 5$, $N = 4$ and the edges 1-4 and 2-4, where field 3 is unreachable,
+they print $-13$ instead of $8$. Also, the C++ and Java programs add up the
+energy in 32 bits, which overflows: for $B = E = P = 40000$ and the fields
+$1, 2, \ldots, 40000$ in a line, they print $-2147447296$ instead of
+$1599960000$. They pass the example.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -217,6 +229,18 @@ We can BFS from the three points of Bessie, Elsie, and the barn. By doing so, we
 
 **Time Complexity:** $\mathcal{O}(N+M)$
 
+<Warning>
+
+These programs don't skip fields that can't be reached. Such a field has
+distance $-1$, so its energy is negative and becomes the minimum: for $B = 4$,
+$E = 4$, $P = 5$, $N = 4$ and the edges 1-4 and 2-4, where field 3 is unreachable,
+they print $-13$ instead of $8$. Also, the C++ and Java programs add up the
+energy in 32 bits, which overflows: for $B = E = P = 40000$ and the fields
+$1, 2, \ldots, 40000$ in a line, they print $-2147447296$ instead of
+$1599960000$. They pass the example.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -227,7 +251,7 @@ using namespace std;
 unordered_map<int, vector<int>> mp;
 vector<vector<int>> dist;
 
-// Function to find distance from node s to node ix
+// Function to find distance from node s to every other node, stored in dist[ix]
 void distance(int s, int ix) {
 	// Declare a queue to store the node and its distance from start node as a
 	// pair
@@ -246,6 +270,9 @@ void distance(int s, int ix) {
 }
 
 int main() {
+	freopen("piggyback.in", "r", stdin);
+	freopen("piggyback.out", "w", stdout);
+
 	int B, E, P, N, M;
 	cin >> B >> E >> P >> N >> M;
 	dist.assign(4, vector<int>(N + 1, -1));
