@@ -32,7 +32,8 @@ const int MAX_COLS = 10;
 // Movement directions (up, down, left, right)
 const vector<pair<int, int>> MOVES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-vector<pair<int, int>> find_region(const vector<string> &grid, int row, int col) {
+vector<pair<int, int>> find_region(const vector<string> &grid, int row, int col,
+                                   vector<vector<bool>> &visited) {
 	const int n = grid.size();          // Shorthand for the number of rows
 	const char color = grid[row][col];  // Color of the starting cell
 
@@ -40,7 +41,6 @@ vector<pair<int, int>> find_region(const vector<string> &grid, int row, int col)
 	q.push({row, col});  // Start BFS from the given cell (row, col)
 
 	vector<pair<int, int>> cells;  // Stores coordinates of connected cells
-	vector<vector<bool>> visited(n, vector<bool>(MAX_COLS, false));
 	while (!q.empty()) {
 		const auto [row, col] = q.front();  // Current cell (row, col)
 		q.pop();
@@ -81,10 +81,8 @@ vector<vector<pair<int, int>>> find_removable_regions(const vector<string> &grid
 			if (grid[i][j] == '0' || visited[i][j]) { continue; }
 
 			char color = grid[i][j];
-			const auto cells = find_region(grid, i, j);
-
-			// Mark all cells in the region as visited
-			for (auto [r, c] : cells) { visited[r][c] = true; }
+			// This also marks all cells in the region as visited
+			const auto cells = find_region(grid, i, j, visited);
 
 			// If the region size meets the threshold, add it to the removable regions
 			if (cells.size() >= k) { removable_regions.push_back(cells); }
@@ -149,7 +147,8 @@ public class MooyoMooyo {
 	// Movement directions
 	static final int[][] MOVES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-	static List<int[]> findRegion(char[][] grid, int row, int col) {
+	static List<int[]> findRegion(char[][] grid, int row, int col,
+	                              boolean[][] visited) {
 		int n = grid.length;          // Number of rows
 		char color = grid[row][col];  // Color of the starting cell
 
@@ -157,7 +156,6 @@ public class MooyoMooyo {
 		queue.add(new int[] {row, col});  // Start BFS from the given cell (row, col)
 
 		List<int[]> cells = new ArrayList<>();  // Stores coordinates of connected cells
-		boolean[][] visited = new boolean[n][MAX_COLS];
 		while (!queue.isEmpty()) {
 			int[] cell = queue.poll();
 			int currentRow = cell[0], currentCol = cell[1];
@@ -197,10 +195,8 @@ public class MooyoMooyo {
 				if (grid[row][col] == '0' || visited[row][col]) { continue; }
 
 				char color = grid[row][col];
-				List<int[]> cells = findRegion(grid, row, col);
-
-				// Mark all cells in the region as visited
-				for (int[] cell : cells) { visited[cell[0]][cell[1]] = true; }
+				// This also marks all cells in the region as visited
+				List<int[]> cells = findRegion(grid, row, col, visited);
 
 				// If the region size meets the threshold, add it to the removable
 				// regions
@@ -279,7 +275,9 @@ MOVES = [
 ]
 
 
-def find_region(grid: List[List[str]], row: int, col: int) -> List[Tuple[int, int]]:
+def find_region(
+	grid: List[List[str]], row: int, col: int, visited: List[List[bool]]
+) -> List[Tuple[int, int]]:
 	n = len(grid)  # Number of rows
 	color = grid[row][col]  # Color of the starting cell
 
@@ -287,7 +285,6 @@ def find_region(grid: List[List[str]], row: int, col: int) -> List[Tuple[int, in
 	q.append((row, col))  # Start BFS from the given cell (row, col)
 
 	cells = []  # Stores coordinates of connected cells
-	visited = [[False] * MAX_COLS for _ in range(n)]
 
 	while q:
 		row, col = q.popleft()  # Current cell (row, col)
@@ -327,11 +324,8 @@ def find_removable_regions(
 				continue
 
 			color = grid[row][col]
-			cells = find_region(grid, row, col)
-
-			# Mark all cells in the region as visited
-			for r, c in cells:
-				visited[r][c] = True
+			# This also marks all cells in the region as visited
+			cells = find_region(grid, row, col, visited)
 
 			# If the region size meets the threshold, add it to the removable regions
 			if len(cells) >= k:

@@ -42,9 +42,10 @@ All $l_i$ in an optimal permutation are pairwise coprime.
 <Spoiler title="Proof">
 
 Assume for a contradiction that in an optimal permutation, there are two cycles
-$i$ and $j$ with $l_i$, $l_j$ such that $g = \gcd(l_i, l_j) > 1$. We can replace
-those two cycles with three smaller cycles of length $l_i / g$, $l_j / g$, and
-$g$.
+$i$ and $j$ with $l_i$, $l_j$ such that $\gcd(l_i, l_j) > 1$. We can replace
+those two cycles with two cycles of coprime lengths and the same least common
+multiple: for every prime, keep its power only in the cycle where it has the
+larger exponent (in either one if the exponents are equal).
 
 The resulting permutation is shorter, has the same order as the original, but is
 lexographically smaller, which contradicts our assumption.
@@ -354,7 +355,7 @@ tcTU > T fstTrue(T lo, T hi, U f) {
 tcTU > T lstTrue(T lo, T hi, U f) {
 	lo--;
 	assert(lo <= hi);  // assuming f is decreasing
-	while (lo < hi) {  // find first index such that f is true
+	while (lo < hi) {  // find last index such that f is true
 		T mid = lo + (hi - lo + 1) / 2;
 		f(mid) ? lo = mid : hi = mid - 1;
 	}

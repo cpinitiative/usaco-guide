@@ -181,19 +181,16 @@ int main() {
 
 	vector<State> dp1(1 << B, State{-1, -1});
 	for (int i = 0; i < n; i++) {
-		if (dp1[a[i]].len == -1) {
-			dp1[a[i]].len = 1;
-			dp1[a[i]].end = i;
-		}
+		int len = 1;  // length of longest LBS that ends at i
 		for (int j = 0; j < (1 << B); j++) {
-			if (bc[j][a[i]] == k[i] && dp1[j].len + 1 > dp1[a[i]].len) {
-				dp1[a[i]].len = dp1[j].len + 1;
-				dp1[a[i]].end = i;
+			if (bc[j][a[i]] == k[i] && dp1[j].len + 1 > len) {
+				len = dp1[j].len + 1;
 				prv[i] = dp1[j].end;
 			}
 		}
-		if (dp1[a[i]].len > ans) {
-			ans = dp1[a[i]].len;
+		if (len > dp1[a[i]].len) { dp1[a[i]] = State{len, i}; }
+		if (len > ans) {
+			ans = len;
 			best_i = i;
 		}
 	}

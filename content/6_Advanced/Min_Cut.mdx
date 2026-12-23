@@ -205,32 +205,33 @@ find the size of a maximum antichain in the remaining graph, which as mentioned
 in CPH is just an instance of minimum path cover.
 
 ```cpp
-TopoSort<500> T;
+// uses Dinic from the solution above
 int n, m;
-bool link[500][500];
-vi out[500];
-Dinic<1005> D;
+bool reach[500][500];
 
 int main() {
-	setIO();
 	re(n, m);
 	F0R(i, m) {
 		int x, y;
 		re(x, y);
-		T.ae(x, y);
-		link[x][y] = 1;
+		reach[x][y] = 1;
 	}
-	F0R(k, n) F0R(a, n) F0R(b, n) link[a][b] |= link[a][k] & link[k][b];
-	T.sort(n);
+	F0R(k, n) F0R(a, n) F0R(b, n) reach[a][b] |= reach[a][k] & reach[k][b];
 	vi bad;
-	F0R(i, n) if (T.in[i]) bad.pb(i);  // cannot be part of S
-	trav(a, bad) F0R(i, n) link[a][i] = link[i][a] = 0;
+	F0R(i, n) {
+		bool after_cycle = 0;
+		F0R(a, n) after_cycle |= reach[a][a] & reach[a][i];
+		if (after_cycle) bad.pb(i);  // cannot be part of S
+	}
+	trav(a, bad) F0R(i, n) reach[a][i] = reach[i][a] = 0;
+	Dinic D;
+	D.init(2 * n + 2);
 	F0R(i, n) {
 		D.ae(2 * n, i, 1);
 		D.ae(i + n, 2 * n + 1, 1);
 	}
-	F0R(i, n) F0R(j, n) if (link[i][j]) D.ae(i, n + j, 1);
-	int chain = n - sz(bad) - D.maxFlow(2 * n + 2, 2 * n, 2 * n + 1);
+	F0R(i, n) F0R(j, n) if (reach[i][j]) D.ae(i, n + j, 1);
+	int chain = n - sz(bad) - D.maxFlow(2 * n, 2 * n + 1);
 	ps(chain);
 }
 ```

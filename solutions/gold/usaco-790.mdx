@@ -221,9 +221,7 @@ public class AtLarge {
 		depth[K - 1] = 0;
 		dfs(K - 1);
 
-		for (int i = 0; i < N; i++) {
-			if (inDeg[i] == 1) { bfs(i); }
-		}
+		bfs();
 
 		for (int i = 0; i < N; i++) {
 			if (i != K - 1) {
@@ -245,18 +243,22 @@ public class AtLarge {
 		}
 	}
 
-	public static void bfs(int l) {
+	public static void bfs() {
 		Queue<Edge> q = new LinkedList<>();
-		q.add(new Edge(l, 0));
+		for (int i = 0; i < N; i++) {
+			if (inDeg[i] == 1) {
+				leaf[i] = 0;
+				q.add(new Edge(i, 0));
+			}
+		}
 
 		while (!q.isEmpty()) {
 			Edge curr = q.poll();
 
-			leaf[curr.n] = Math.min(leaf[curr.n], curr.d);
-
 			for (Integer n : adj[curr.n]) {
-				if (leaf[n] < curr.d + 1) continue;
+				if (leaf[n] <= curr.d + 1) continue;
 
+				leaf[n] = curr.d + 1;
 				q.add(new Edge(n, curr.d + 1));
 			}
 		}
