@@ -49,14 +49,6 @@ down the tree and apply the differences while walking back up the tree.
 <LanguageSection>
 <CPPSection>
 
-<Warning>
-
-`main` builds `Tree` with `n + 1`, so inside the class `diff` has indices 0 to
-`n - 1`, but `calculate_result` also reads `diff[n]`, one past the end, on every
-input. That value is never printed.
-
-</Warning>
-
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -181,7 +173,7 @@ class Tree {
 	vector<ll> calculate_result() {
 		dfs(1, 0);
 		vector<ll> res(n + 1);
-		for (int i = 1; i <= n; i++) { res[i] = diff[i][0]; }
+		for (int i = 1; i < n; i++) { res[i] = diff[i][0]; }
 		return res;
 	}
 };
