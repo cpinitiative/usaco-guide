@@ -31,7 +31,7 @@ const int PRECISION = 1e6;
 vector<vector<Edge>> adj;
 
 int dijkstra(int minf) {
-	priority_queue<pair<int, int>> pq;
+	priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
 	vector<int> cost(n, INT32_MAX);
 	cost[0] = 0;
 	pq.push({0, 0});
@@ -40,10 +40,10 @@ int dijkstra(int minf) {
 		pair<int, int> nxt = pq.top();
 		pq.pop();
 
-		if (nxt.second != cost[nxt.first]) { continue; }
+		if (nxt.first != cost[nxt.second]) { continue; }
 
-		for (Edge u : adj[nxt.first]) {
-			int ct = u.c + nxt.second;
+		for (Edge u : adj[nxt.second]) {
+			int ct = u.c + nxt.first;
 
 			/*
 			 * if the path has a flow value less
@@ -54,7 +54,7 @@ int dijkstra(int minf) {
 			// path more optimal
 			if (cost[u.v] > ct) {
 				cost[u.v] = ct;
-				pq.push({u.v, ct});
+				pq.push({ct, u.v});
 			}
 		}
 	}
