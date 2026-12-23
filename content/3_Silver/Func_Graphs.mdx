@@ -638,11 +638,15 @@ public class Badge {
 </JavaSection>
 <PySection>
 
+<Warning>
+
+`fill_radj` recurses once per student in a chain, so a chain of about 1000
+students exceeds Python's default recursion limit and the program stops with a
+`RecursionError`.
+
+</Warning>
+
 ```py
-import sys
-
-sys.setrecursionlimit(10**5)
-
 n = int(input())
 adj = [i - 1 for i in list(map(int, input().split()))]
 radj = [[] for _ in range(n)]
