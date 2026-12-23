@@ -9,7 +9,7 @@ author: Paul Chen
 
 We can complete search through all possible ways to create an arithmetic expression with a card hand.
 For each permutation of the card hand, we try every way of placing arithmetic operators.
-Note that there are two possible ways that parentheses can be arranged: `((( ) ) )`, or `(( ) ( ))`, so we must try both cases. In the first case, the result in parentheses can also be the second operand of a subtraction or division, as in `(3 - (5 / 5)) * 12`, so there we also try these two operations with swapped operands.
+Note that there are two possible ways that parentheses can be arranged: `((( ) ) )`, or `(( ) ( ))`, so we must try both cases.
 The arithmetic expression with the maximum value that is not greater than 24 is our answer.
 
 **Time Complexity:** $\mathcal{O}((\texttt{\# of cards})! \cdot (\texttt{\# of operations})^{(\texttt{\# of cards})}$
@@ -42,11 +42,6 @@ int operation(int op, int num1, int num2) {
 		if (num2 == 0 || num1 % num2 != 0) { return INT32_MIN; }
 		return num1 / num2;
 	}
-	// Operations 4 and 5 are subtraction and division with swapped operands.
-	case 4:
-		return num2 - num1;
-	case 5:
-		return operation(3, num2, num1);
 	}
 	return INT32_MIN;
 }
@@ -57,8 +52,8 @@ void generate_hand_permutation() {
 		// We have generated a permutation, so we can try placing the
 		// operators.
 		for (int op1 = 0; op1 < 4; op1++) {
-			for (int op2 = 0; op2 < 6; op2++) {
-				for (int op3 = 0; op3 < 6; op3++) {
+			for (int op2 = 0; op2 < 4; op2++) {
+				for (int op3 = 0; op3 < 4; op3++) {
 					int first =
 					    operation(op1, hand_permutation[0], hand_permutation[1]);
 					// If the operation is invalid, continue;
@@ -153,11 +148,6 @@ public class Solution {
 			if (num2 == 0 || num1 % num2 != 0) { return Integer.MIN_VALUE; }
 			return num1 / num2;
 		}
-		// Operations 4 and 5 are subtraction and division with swapped operands.
-		case 4:
-			return num2 - num1;
-		case 5:
-			return operation(3, num2, num1);
 		}
 		return Integer.MIN_VALUE;
 	}
@@ -169,8 +159,8 @@ public class Solution {
 			// operators.
 			// Case 1: ((( ) ) )
 			for (int op1 = 0; op1 < 4; op1++) {
-				for (int op2 = 0; op2 < 6; op2++) {
-					for (int op3 = 0; op3 < 6; op3++) {
+				for (int op2 = 0; op2 < 4; op2++) {
+					for (int op3 = 0; op3 < 4; op3++) {
 						int first = operation(op1, handPermutation.get(0),
 						                      handPermutation.get(1));
 						// If the operation is invalid, continue;
@@ -253,16 +243,11 @@ def operation(op, num1, num2):
 		return num1 - num2
 	elif op == 2:
 		return num1 * num2
-	elif op == 3:
+	else:
 		# The divisor cannot be 0 and the quotient must be a whole number.
 		if num2 == 0 or num1 % num2 != 0:
 			return float("-inf")
 		return num1 // num2
-	elif op == 4:
-		# Operations 4 and 5 are subtraction and division with swapped operands.
-		return num2 - num1
-	else:
-		return operation(3, num2, num1)
 
 
 # Function that generates all possible permutations of the card hand.
@@ -272,8 +257,8 @@ def generate_hand_permutation():
 	if len(hand_permutation) == 4:
 		# We have generated a permutation, so we can try placing the operators.
 		for op1 in range(4):
-			for op2 in range(6):
-				for op3 in range(6):
+			for op2 in range(4):
+				for op3 in range(4):
 					first = operation(op1, hand_permutation[0], hand_permutation[1])
 					# If the operation is invalid, continue;
 					if first == float("-inf"):

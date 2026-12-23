@@ -21,6 +21,13 @@ When a component first reaches size at least $T$, the current edge weight is exa
 
 **Time Complexity:** $\mathcal{O}(NM \log (NM))$
 
+<Warning>
+
+Both programs give the wrong answer when $T = 1$: then a starting point alone
+is enough, so the answer is 0. The official tests don't include this case.
+
+</Warning>
+
 <LanguageSection>
 
 <PySection>
@@ -74,9 +81,8 @@ waypoints = [i * m + j for i in range(n) for j in range(m) if waypoint_graph[i][
 counts = [0] * (n * m)  # stores number of starting points for each DSU root
 
 dsu = DisjointSets(n * m)
-if t > 1:  # for t = 1 all difficulties are 0
-	for i in waypoints:
-		counts[i] = 1
+for i in waypoints:
+	counts[i] = 1
 
 edges = []
 moves = [(0, 1), (1, 0)]
@@ -183,10 +189,10 @@ int main() {
 
 	DSU dsu(n * m);
 
-	// initialize in dsu if this is a starting point (for t = 1 all difficulties are 0)
+	// initialize in dsu if this is a starting point
 	for (int i = 0; i < n; i++) {
 		for (int j = 0; j < m; j++) {
-			if (is_start[i][j] && t > 1) { dsu.unprocessed_starts[to_int(i, j)] = 1; }
+			if (is_start[i][j]) { dsu.unprocessed_starts[to_int(i, j)] = 1; }
 		}
 	}
 
