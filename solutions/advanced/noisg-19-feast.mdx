@@ -46,6 +46,15 @@ Since calculating $\texttt{dp}$ takes $\mathcal O(N)$ time, and we're binary
 searching on the range $[0, \sum a[i]]$, the time complexity is
 $\mathcal{O}(N\log{\sum a[i]})$.
 
+<Warning>
+
+`lower` ends up to 0.001 below the right $\lambda$, which is an integer; when
+many choices tie, this error grows enough to change the answer. For example, for $N = 300000$,
+$K = 100000$ and plates alternately 5 and -1 this program prints 700014 instead
+of 700000.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -80,7 +89,7 @@ int main() {
 			upper = mid;
 		}
 	}
-	long double lambda = round(lower);  // the best lambda is always an integer
+	long double lambda = lower;
 	check(lambda);
 	printf("%lld\n", (long long)round(lambda * k + max(dp[n][0], dp[n][1]).first));
 }
