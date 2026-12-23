@@ -389,6 +389,15 @@ The image below illustrates the case:
 
 **Time Complexity:** $\mathcal{O}(1)$
 
+<Warning>
+
+The condition for Case 5 compares `y[3]` with `x[1]` instead of `y[1]`, so some
+layouts fall through to the last case. For example, for the lawnmower billboard
+`0 3 5 6` and the feed billboard `4 2 7 6` these programs print 15 instead of
+12.
+
+</Warning>
+
 <LanguageSection>
 
 <CPPSection>
@@ -425,7 +434,7 @@ int main() {
 		cout << (x[2] - x[4]) * (y[2] - y[1]);
 	}
 	// Case 5
-	else if (x[3] < x[2] && x[4] >= x[2] && y[4] >= y[2] && y[3] <= y[1]) {
+	else if (x[3] < x[2] && x[4] >= x[2] && y[4] >= y[2] && y[3] <= x[1]) {
 		cout << (x[3] - x[1]) * (y[2] - y[1]);
 	}
 	// Case 6 and the corner case
@@ -472,7 +481,7 @@ public class Billboard {
 			written.println((x[2] - x[4]) * (y[2] - y[1]));
 		}
 		// Case 5
-		else if (x[3] < x[2] && x[4] >= x[2] && y[4] >= y[2] && y[3] <= y[1]) {
+		else if (x[3] < x[2] && x[4] >= x[2] && y[4] >= y[2] && y[3] <= x[1]) {
 			written.println((x[3] - x[1]) * (y[2] - y[1]));
 		}
 		// Case 6 and the corner case
@@ -511,7 +520,7 @@ elif y[3] < y[2] and x[3] <= x[1] and y[4] >= y[2] and x[4] >= x[2]:
 elif x[4] > x[1] and x[3] <= x[1] and y[4] >= y[2] and y[3] <= y[1]:
 	fout.write(str((x[2] - x[4]) * (y[2] - y[1])))
 # Case 5
-elif x[3] < x[2] and x[4] >= x[2] and y[4] >= y[2] and y[3] <= y[1]:
+elif x[3] < x[2] and x[4] >= x[2] and y[4] >= y[2] and y[3] <= x[1]:
 	fout.write(str((x[3] - x[1]) * (y[2] - y[1])))
 # Case 6 and the corner case
 else:
