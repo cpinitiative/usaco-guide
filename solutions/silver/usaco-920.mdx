@@ -31,6 +31,14 @@ Otherwise, the solution will always be $2^k$.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+A pasture is only colored when it leaves the queue, so every neighbor popped
+before it pushes it again, and every copy pushes its own neighbors again; on
+dense graphs the queue can grow exponentially.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -79,7 +87,6 @@ int main() {
 
 					// haven't visited
 					if (color[u.first] == -1) {
-						color[u.first] = type;
 						todo.push({u.first, type});
 						// creates a contradiction
 					} else if (color[u.first] == !type) {
