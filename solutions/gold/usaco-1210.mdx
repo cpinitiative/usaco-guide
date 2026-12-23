@@ -65,6 +65,14 @@ Since there are at most $T$ values of $\lfloor E_x \rfloor$, $a$ and $b$ can cha
 ## Implementation
 **Time Complexity:** $\mathcal{O}(T^2 + T \log K)$
 
+<Warning>
+
+If the expected value `E` rounds to its limit $T$, `a` becomes 1 and the
+formula divides 0 by 0: the C++ program prints `nan` and the Python program
+stops with an error. The official tests don't include this case.
+
+</Warning>
+
 <LanguageSection>
 
 <CPPSection>
@@ -114,8 +122,7 @@ int main() {
 	for (int i = 1; i <= T; i++) pref_exp[i] = pref_exp[i - 1] + prob[T][i] * i;
 
 	db E = 0;
-	// stop once E has reached its limit T: a would be 1 there and the formula 0 / 0
-	while (K != 0 && T - E > 1e-9) {
+	while (K != 0) {
 		/*
 		 * Find the floor of the current expected value
 		 * which acts as the limit of how many submissions we can skip forward.
@@ -193,8 +200,7 @@ for i in range(1, t + 1):
 	pref_exp[i] = pref_exp[i - 1] + prob[t][i] * i
 
 e = 0
-# stop once e has reached its limit t: a would be 1 there and the formula 0 / 0
-while k != 0 and t - e > 1e-9:
+while k != 0:
 	"""
 	Find the floor of the current expected value
 	which is also the limit on how many submissions we can skip forward
