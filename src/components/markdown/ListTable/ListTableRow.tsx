@@ -28,7 +28,7 @@ export default function ListTableRow({
         'relative'
       )}
     >
-      <td id={id} className="absolute bottom-[120px] h-[2px]" />
+      <td id={id} className="absolute bottom-[120px] h-[2px] print:hidden" />
       {children}
     </tr>
   );

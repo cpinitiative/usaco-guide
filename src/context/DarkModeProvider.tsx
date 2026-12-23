@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import useIsPrinting from '../hooks/useIsPrinting';
 import { DarkModeContext } from './DarkModeContext';
 import { useThemeSetting } from './UserDataContext/properties/simpleProperties';
 import { useIsUserDataLoaded } from './UserDataContext/UserDataContext';
@@ -63,8 +64,20 @@ export function DarkModeProvider({ children }) {
     }
   }, [theme, isLoaded]);
 
+  // Always print in light mode
+  const isPrinting = useIsPrinting();
+  useLayoutEffect(() => {
+    if (!isPrinting) return;
+    const { classList } = document.documentElement;
+    const wasDark = classList.contains('dark');
+    classList.remove('dark');
+    return () => {
+      classList.toggle('dark', wasDark);
+    };
+  }, [isPrinting]);
+
   return (
-    <DarkModeContext.Provider value={darkMode}>
+    <DarkModeContext.Provider value={darkMode && !isPrinting}>
       {children}
     </DarkModeContext.Provider>
   );

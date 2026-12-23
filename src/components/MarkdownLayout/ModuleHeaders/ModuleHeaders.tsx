@@ -93,10 +93,12 @@ export default function ModuleHeaders({
                   <div />
                 )}
                 {problemIDs.length > 0 && (
-                  <DashboardProgressSmall
-                    {...problemsProgressInfo}
-                    total={problemIDs.length}
-                  />
+                  <div className="print:hidden">
+                    <DashboardProgressSmall
+                      {...problemsProgressInfo}
+                      total={problemIDs.length}
+                    />
+                  </div>
                 )}
               </div>
             </div>
@@ -124,7 +126,7 @@ export default function ModuleHeaders({
             )}
           </div>
           {markdownData instanceof ModuleInfo && (
-            <div className="ml-4 hidden lg:flex lg:shrink-0">
+            <div className="ml-4 hidden lg:flex lg:shrink-0 print:hidden">
               <ClientOnly>
                 <MarkCompleteButton
                   state={moduleProgress}
@@ -151,8 +153,8 @@ export default function ModuleHeaders({
           <p className="mb-4 italic">{markdownData.description}</p>
         )}
 
-        <div className="mb-4 rounded-md bg-gray-50 px-4 py-5 sm:p-6 dark:bg-gray-900">
-          <div className="flex items-center justify-between">
+        <div className="mb-4 rounded-md bg-gray-50 px-4 py-5 sm:p-6 dark:bg-gray-900 print:p-0">
+          <div className="flex items-center justify-between print:hidden">
             <LanguageSelector />
             <Link
               href={`/editor?filepath=${useSuffix()}`}

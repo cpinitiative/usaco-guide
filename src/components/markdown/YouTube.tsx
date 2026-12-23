@@ -1,7 +1,7 @@
 export default function YouTube({ id, autoplay = false }) {
   return (
     // 16:9 aspect ratio
-    <div className="relative w-full pb-[56.25%]">
+    <div className="relative w-full pb-[56.25%] print:hidden">
       <iframe
         src={`https://youtube.com/embed/${id}${autoplay ? '/?autoplay=1' : ''}`}
         allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
