@@ -17,6 +17,14 @@ By Melody Yu
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+`next_permutation` runs before the first check, so the alphabetical order is
+never tested. For example, with the single constraint "Beatrice must be milked
+beside Belinda" this program ends with Sue, Buttercup instead of Buttercup, Sue.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -41,7 +49,7 @@ int main() {
 	sort(cows.begin(), cows.end());
 	int count = 0;
 
-	do {
+	while (next_permutation(cows.begin(), cows.end())) {
 		bool passed = true;
 		for (auto p : restrictions) {
 			string cow1 = p.first;
@@ -51,7 +59,7 @@ int main() {
 			if (abs(a - b) != 1) { passed = false; }
 		}
 		if (passed) { break; }
-	} while (next_permutation(cows.begin(), cows.end()));
+	}
 
 	for (auto cow : cows) { cout << cow << endl; }
 }
