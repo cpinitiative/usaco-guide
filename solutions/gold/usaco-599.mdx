@@ -47,6 +47,10 @@ The base `P = 31` is smaller than the values it hashes (edge lengths up to
 $2 \cdot 10^5$ and the angle codes), so different sequences can get the same
 hash: 200002 followed by 1 hashes like 200001 followed by 32.
 
+Also, `Coord` stores `int`s, so with coordinates near $10^5$ the cross product
+for `rt` (up to $4 \cdot 10^{10}$) overflows, and an angle can get the wrong
+type or stop the program at the `assert`.
+
 </Warning>
 
 ```cpp
@@ -61,7 +65,7 @@ const ll MOD = 1e9 + 7;
 const int MX = 2e5;
 
 struct Coord {
-	ll x, y;
+	int x, y;
 };
 
 int main() {
