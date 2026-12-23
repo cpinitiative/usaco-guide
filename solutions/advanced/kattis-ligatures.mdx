@@ -112,18 +112,15 @@ int main() {
 		mi accs[30]{}, ts[30]{};
 		mi picked = zero;
 
-#define SET0 carry = picked = _mm256_andnot_si256(picked, *(mi *)(act + pairs[0]))
+#define SET0 carry = picked = _mm256_andnot_si256(picked, *(mi *)(act + pairs[i - 1]))
 #define ADD2(t, acc)                                                                   \
 	{                                                                                  \
 		mi x = t ^ carry, y = (x & acc) | (t & carry);                                 \
 		acc = x ^ acc, carry = y;                                                      \
 	}  // (carry, acc) = (t + acc + carry)
 
-		for (int i = 0; i < N; ++i) {
-			mi t = zero;
+		for (int i = 1; i <= N; ++i) {
 			SET0;
-			t = carry;
-			ADD2(t, accs[0]);
 
 			// Manage carry and accumulation for higher indices
 			int ind = 0;
