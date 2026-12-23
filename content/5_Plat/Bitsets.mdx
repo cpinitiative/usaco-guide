@@ -319,6 +319,34 @@ and update the adjacency lists for those $x\in [0,HALF)$.
 <CPPSection>
 
 ```cpp
+// BeginCodeSnip{Input (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+typedef bitset<50000> B;
+const int HALF = 25000;
+
+int N;
+B adj[HALF];
+vector<int> flav[1000001];
+ll ans;
+
+void input() {
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	freopen("cowpatibility.in", "r", stdin);
+	freopen("cowpatibility.out", "w", stdout);
+	cin >> N;
+	for (int i = 0; i < N; ++i)
+		for (int j = 0; j < 5; ++j) {
+			int x;
+			cin >> x;
+			flav[x].push_back(i);
+		}
+}
+// EndCodeSnip
+
 int main() {
 	input();
 	for (int i = 1; i <= 1000000; ++i)
@@ -361,6 +389,34 @@ The full main function is as follows:
 <CPPSection>
 
 ```cpp
+// BeginCodeSnip{Input (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+typedef bitset<50000> B;
+const int HALF = 25000;
+
+int N;
+B adj[HALF];
+vector<int> flav[1000001];
+ll ans;
+
+void input() {
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	freopen("cowpatibility.in", "r", stdin);
+	freopen("cowpatibility.out", "w", stdout);
+	cin >> N;
+	for (int i = 0; i < N; ++i)
+		for (int j = 0; j < 5; ++j) {
+			int x;
+			cin >> x;
+			flav[x].push_back(i);
+		}
+}
+// EndCodeSnip
+
 int main() {
 	input();
 	for (int i = 1; i <= 1000000; ++i)
@@ -448,6 +504,36 @@ lies within it iff `x` is to the left of each of sides
 <CPPSection>
 
 ```cpp
+// BeginCodeSnip{Input (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+typedef pair<ll, ll> P;
+
+#define f first
+#define s second
+
+ll cross(P a, P b, P c) {
+	b.f -= a.f, b.s -= a.s;
+	c.f -= a.f, c.s -= a.s;
+	return b.f * c.s - b.s * c.f;
+}
+
+vector<P> v;
+int N;
+
+void input() {
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	freopen("triangles.in", "r", stdin);
+	freopen("triangles.out", "w", stdout);
+	cin >> N;
+	v.resize(N);
+	for (P &p : v) cin >> p.f >> p.s;
+}
+// EndCodeSnip
+
 int main() {
 	input();
 	vector<int> res(N - 2);
@@ -485,6 +571,36 @@ all three sides and then counting the number of bits in the result.
 ### Fast Solution
 
 ```cpp
+// BeginCodeSnip{Input (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+typedef pair<ll, ll> P;
+
+#define f first
+#define s second
+
+ll cross(P a, P b, P c) {
+	b.f -= a.f, b.s -= a.s;
+	c.f -= a.f, c.s -= a.s;
+	return b.f * c.s - b.s * c.f;
+}
+
+vector<P> v;
+int N;
+
+void input() {
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	freopen("triangles.in", "r", stdin);
+	freopen("triangles.out", "w", stdout);
+	cin >> N;
+	v.resize(N);
+	for (P &p : v) cin >> p.f >> p.s;
+}
+// EndCodeSnip
+
 bitset<300> b[300][300];
 
 int main() {

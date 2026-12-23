@@ -365,6 +365,20 @@ These are the same template arguments as the default `gp_hash_table`, except
 actual size of the hash table.
 
 ```cpp
+// BeginCodeSnip{Includes and ht (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+#include <ext/pb_ds/assoc_container.hpp>
+using namespace __gnu_pbds;
+
+template <class K, class V>
+using ht =
+    gp_hash_table<K, V, hash<K>, equal_to<K>, direct_mask_range_hashing<>,
+                  linear_probe_fn<>,
+                  hash_standard_resize_policy<hash_exponential_size_policy<>,
+                                              hash_load_check_resize_trigger<>, true>>;
+// EndCodeSnip
+
 int main() {
 	ht<int, null_type> g;
 	g.resize(5);

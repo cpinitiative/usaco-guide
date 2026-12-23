@@ -778,6 +778,26 @@ and odd. Consider the following example:
 <CPPSection>
 
 ```cpp
+// BeginCodeSnip{first_true (from above)}
+#include <functional>
+#include <iostream>
+
+using namespace std;
+
+int first_true(int lo, int hi, function<bool(int)> f) {
+	hi++;
+	while (lo < hi) {
+		int mid = (lo + hi) / 2;
+		if (f(mid)) {
+			hi = mid;
+		} else {
+			lo = mid + 1;
+		}
+	}
+	return lo;
+}
+// EndCodeSnip
+
 int main() {
 	// outputs -8 instead of -9
 	cout << first_true(-10, -10, [](int x) { return false; }) << "\n";
