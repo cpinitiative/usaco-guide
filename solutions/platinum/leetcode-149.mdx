@@ -131,6 +131,14 @@ We perform this for all other points.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+The slopes are stored as `float`, which cannot tell some different slopes apart
+(such as $10000/9999$ and $9999/9998$), so points that are not collinear can be
+counted as one line.
+
+</Warning>
+
 ```cpp
 class Solution {
   public:
@@ -138,14 +146,14 @@ class Solution {
 		int n = (int)points.size();
 		int res = 0;
 		for (int i = 0; i < n; i++) {
-			unordered_map<double, int> slope_count;
+			unordered_map<float, int> slope_count;
 			for (int j = i + 1; j < n; j++) {
-				double slope = 0.0;
+				float slope = 0.0;
 				if (points[i][0] - points[j][0] == 0) {  // avoid division by 0
 					slope = INT_MAX;
 				} else {
-					slope = double(points[i][1] - points[j][1]) /
-					        double(points[i][0] - points[j][0]);
+					slope = float(points[i][1] - points[j][1]) /
+					        float(points[i][0] - points[j][0]);
 				}
 
 				slope_count[slope]++;
