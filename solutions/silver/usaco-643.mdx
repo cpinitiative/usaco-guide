@@ -70,6 +70,13 @@ int main() {
 
 Source: Nick Wu, from the official USACO editorial
 
+<Warning>
+
+With a single diamond ($N = 1$) the final loop never runs, so the program prints
+0 instead of 1.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -105,7 +112,7 @@ public class diamondS {
 			rightSize[i] = rightmostIndex[i] - i + 1;
 			if (i < n - 1) { rightSize[i] = Math.max(rightSize[i], rightSize[i + 1]); }
 		}
-		int ret = rightSize[0];
+		int ret = 0;
 		for (int i = 0; i < n - 1; i++) {
 			ret = Math.max(ret, leftSize[i] + rightSize[i + 1]);
 		}
