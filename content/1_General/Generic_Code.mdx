@@ -207,6 +207,35 @@ well as call his member functions (instantiated directly from the base `Human`
 class).
 
 ```cpp
+// BeginCodeSnip{Human class (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+class Human {
+  private:  // internal properties
+	int body_temp = 98;
+	int temper = 25;
+	string name = "Sal";
+
+  public:  // external reactions
+	string get_name() { return name; }
+
+	string get_feeling() {
+		if (body_temp >= 97 && body_temp <= 99) { return "good"; }
+		return "bad";
+	}
+
+	string get_emotion() {
+		if (temper <= 10) {
+			return "sad";
+		} else if (temper <= 30) {
+			return "happy";
+		}
+		return "angry";
+	}
+};
+// EndCodeSnip
+
 int main() {
 	Human sal;
 	cout << sal.get_name() << " feels " << sal.get_feeling() << " and is "
@@ -272,6 +301,41 @@ general by creating an external function condition that easily states feelings
 and emotions for us without having to be rewritten.
 
 ```cpp
+// BeginCodeSnip{Human class (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+class Human {
+  private:  // internal properties
+	int body_temp;
+	int temper;
+	string name;
+
+  public:  // external reactions
+	Human(string name_, int body_temp_, int temper_) {
+		name = name_;
+		body_temp = body_temp_;
+		temper = temper_;
+	}
+
+	string get_name() { return name; }
+
+	string get_feeling() {
+		if (body_temp >= 97 && body_temp <= 99) { return "good"; }
+		return "bad";
+	}
+
+	string get_emotion() {
+		if (temper <= 10) {
+			return "sad";
+		} else if (temper <= 30) {
+			return "happy";
+		}
+		return "angry";
+	}
+};
+// EndCodeSnip
+
 // Prints out the condition of a human to cout
 void condition(Human h) {
 	cout << h.get_name() << " feels " << h.get_feeling() << " and is "
@@ -340,6 +404,45 @@ Immediately, our struct is easier to manage given its open nature. It is more
 integrated with the surrounding code, and we can do manipulations like the following:
 
 ```cpp
+// BeginCodeSnip{Human struct and condition (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Human {
+	int body_temp;
+	int temper;
+	string name;
+
+	Human(string name_, int body_temp_, int temper_) {
+		name = name_;
+		body_temp = body_temp_;
+		temper = temper_;
+	}
+
+	string get_name() { return name; }
+
+	string get_feeling() {
+		if (body_temp >= 97 && body_temp <= 99) { return "good"; }
+		return "bad";
+	}
+
+	string get_emotion() {
+		if (temper <= 10) {
+			return "sad";
+		} else if (temper <= 30) {
+			return "happy";
+		}
+		return "angry";
+	}
+};
+
+// Prints out the condition of a human to cout
+void condition(Human h) {
+	cout << h.get_name() << " feels " << h.get_feeling() << " and is "
+	     << h.get_emotion() << endl;
+}
+// EndCodeSnip
+
 int main() {
 	// Initialize Sal
 	Human sal("Sal", 98, 25);
@@ -610,6 +713,11 @@ In case we want to be able to access the specific type `T`'s alias meaning
 outside of `Point`, this too becomes very easy:
 
 ```cpp
+// BeginCodeSnip{Includes}
+#include <bits/stdc++.h>
+using namespace std;
+// EndCodeSnip
+
 struct Point {
 	using T = int;
 	T x;
@@ -654,6 +762,11 @@ replace them with `VALUE`.
 This example defines `MOD` as `1e9 + 7` by find and replace.
 
 ```cpp
+// BeginCodeSnip{Includes}
+#include <bits/stdc++.h>
+using namespace std;
+// EndCodeSnip
+
 #define MOD 1e9 + 7
 
 int main() {
@@ -666,6 +779,11 @@ int main() {
 But that's obviously not a good idea. A better alternative is the following:
 
 ```cpp
+// BeginCodeSnip{Includes}
+#include <bits/stdc++.h>
+using namespace std;
+// EndCodeSnip
+
 const int MOD = 1e9 + 7;
 
 int main() { cout << MOD << "\n"; }
@@ -837,6 +955,11 @@ instance, suppose we had a feature in an old version `v1` of a program but now
 removed it in the new version `v2`.
 
 ```cpp
+// BeginCodeSnip{Includes}
+#include <bits/stdc++.h>
+using namespace std;
+// EndCodeSnip
+
 namespace v1 {
 const string buggy_feature = "bugs";
 const string greeting = "hi";
