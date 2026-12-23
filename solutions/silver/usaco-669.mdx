@@ -403,6 +403,14 @@ public class MooCast {
 </JavaSection>
 <PySection>
 
+<Warning>
+
+Cows at the same position share one dictionary entry, so the dictionary runs
+empty before $N$ rounds are over and `min` raises a `ValueError`. This happens
+for two cows both at `0 0`.
+
+</Warning>
+
 ```py
 def dist_sq(a, b):
 	return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
@@ -415,7 +423,7 @@ with open("moocast.in", "r") as stdin:
 dist = {c: float("inf") for c in cows}
 dist[cows[0]] = 0
 m = 0
-while dist:
+for t in range(N):
 	i = min(dist, key=dist.__getitem__)
 	m = max(m, dist[i])
 	del dist[i]
