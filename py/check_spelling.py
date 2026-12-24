@@ -269,7 +269,17 @@ def main() -> int:
 		print(p)
 	failed |= bool(problems)
 
-	if not args.no_cspell and paths:
+	# A checkout that hasn't run `yarn install` since cspell was added has no
+	# cspell. Outside CI, skip it with a note rather than block the commit; CI
+	# always installs it, so there a missing or broken cspell still fails.
+	installed = (ROOT / "node_modules" / "cspell").is_dir()
+	if not args.no_cspell and paths and not installed and not ANNOTATE:
+		print(
+			"check_spelling: cspell is not installed, so only repeated words were"
+			" checked. Run `yarn install` to check spelling too.",
+			file=sys.stderr,
+		)
+	elif not args.no_cspell and paths:
 		n = run_cspell(paths, all_files)
 		if n < 0:
 			return 2
