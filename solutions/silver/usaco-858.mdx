@@ -24,10 +24,10 @@ This simplification allows us to break processing a cow into three cases:
 2. Adding this cow will overflow the bus capacity.
 3. Adding this cow will satisfy all of the constraints.
 
-It takes $\mathcal{O}(\log N)$ time to binary search on $X$ and $\mathcal{O}(N)$ time to validate a possible time constraint, so this leaves us with a $\mathcal{O}(N\log N)$ solution, which fits comfortably under the time limit.
+It takes $\mathcal{O}(\log T)$ steps to binary search on $X$, where $T$ is the largest arrival time, and $\mathcal{O}(N)$ time to validate a possible time constraint. Together with sorting, this leaves us with a $\mathcal{O}(N(\log N + \log T))$ solution, which fits comfortably under the time limit.
 
 ## Implementation
-**Time Complexity:** $\mathcal{O}(N\log N)$
+**Time Complexity:** $\mathcal{O}(N(\log N + \log T))$
 
 <LanguageSection>
 <JavaSection>
@@ -172,7 +172,7 @@ bool validate(int k) {
 		// can't satisfy time constraint by adding this cow
 		if (arrivals[cow] - arrivals[lcow] > k) {
 			lcow = cow;
-			// can't fit this cow in the bus
+			// this cow fills up the bus
 		} else if (cow - lcow + 1 == c) {
 			lcow = ++cow;
 			// add this cow to the current bus
@@ -228,7 +228,7 @@ def validate(k: int) -> bool:
 		if arrivals[cow] - arrivals[lcow] > k:
 			lcow = cow
 
-		# can't fit this cow in the bus
+		# this cow fills up the bus
 		elif cow - lcow + 1 == c:
 			cow += 1
 			lcow = cow

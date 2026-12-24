@@ -95,9 +95,9 @@ class DisjointSet:
 			self.sz.append(1)
 
 	def find(self, k: int) -> int:  # Find the root of k's component
-		if self.parent[k] == k:
-			return k
-		return self.find(self.parent[k])
+		if self.parent[k] != k:
+			self.parent[k] = self.find(self.parent[k])
+		return self.parent[k]
 
 	def find_size(self, x: int) -> int:  # Find x's component's size
 		return self.sz[self.find(x)]
@@ -105,6 +105,10 @@ class DisjointSet:
 	def union(self, a: int, b: int) -> int:  # Combine two components into one
 		x = self.find(a)
 		y = self.find(b)
+		if x == y:
+			return
+		if self.sz[x] > self.sz[y]:  # union by size
+			x, y = y, x
 		self.sz[y] += self.sz[x]
 		self.parent[x] = y
 
@@ -131,7 +135,7 @@ for i in range(1, n + 1):
 A naive knapsack solution would be as follows. For each
 $0\le i\le \texttt{comps.size()}$, let $\texttt{dp}[i][j]=1$ if there exists a
 subset of the first $i$ components whose sizes sum to $j$. Then the answer will
-be stored in $\texttt{dp}[i]$. This runs in $\mathcal{O}(N^2)$ and is too slow
+be stored in $\texttt{dp}[\texttt{comps.size()}]$. This runs in $\mathcal{O}(N^2)$ and is too slow
 if implemented naively, but we can use bitset to speed it up!
 
 Note: you can't store all $N$ bitsets in memory at the same time (more on that
@@ -157,9 +161,9 @@ class DisjointSet:
 			self.sz.append(1)
 
 	def find(self, k: int) -> int:
-		if self.parent[k] == k:
-			return k
-		return self.find(self.parent[k])
+		if self.parent[k] != k:
+			self.parent[k] = self.find(self.parent[k])
+		return self.parent[k]
 
 	def find_size(self, x: int) -> int:
 		return self.sz[self.find(x)]
@@ -167,6 +171,10 @@ class DisjointSet:
 	def union(self, a: int, b: int) -> int:
 		x = self.find(a)
 		y = self.find(b)
+		if x == y:
+			return
+		if self.sz[x] > self.sz[y]:  # union by size
+			x, y = y, x
 		self.sz[y] += self.sz[x]
 		self.parent[x] = y
 
@@ -176,8 +184,7 @@ class DisjointSet:
 
 n, m = map(int, input().split(" "))
 
-ds = DisjointSet()
-ds.make_set(n)
+ds = DisjointSet(n)
 
 for i in range(m):
 	x, y = map(int, input().split(" "))
@@ -312,6 +319,34 @@ and update the adjacency lists for those $x\in [0,HALF)$.
 <CPPSection>
 
 ```cpp
+// BeginCodeSnip{Input (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+typedef bitset<50000> B;
+const int HALF = 25000;
+
+int N;
+B adj[HALF];
+vector<int> flav[1000001];
+ll ans;
+
+void input() {
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	freopen("cowpatibility.in", "r", stdin);
+	freopen("cowpatibility.out", "w", stdout);
+	cin >> N;
+	for (int i = 0; i < N; ++i)
+		for (int j = 0; j < 5; ++j) {
+			int x;
+			cin >> x;
+			flav[x].push_back(i);
+		}
+}
+// EndCodeSnip
+
 int main() {
 	input();
 	for (int i = 1; i <= 1000000; ++i)
@@ -354,6 +389,34 @@ The full main function is as follows:
 <CPPSection>
 
 ```cpp
+// BeginCodeSnip{Input (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+typedef bitset<50000> B;
+const int HALF = 25000;
+
+int N;
+B adj[HALF];
+vector<int> flav[1000001];
+ll ans;
+
+void input() {
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	freopen("cowpatibility.in", "r", stdin);
+	freopen("cowpatibility.out", "w", stdout);
+	cin >> N;
+	for (int i = 0; i < N; ++i)
+		for (int j = 0; j < 5; ++j) {
+			int x;
+			cin >> x;
+			flav[x].push_back(i);
+		}
+}
+// EndCodeSnip
+
 int main() {
 	input();
 	for (int i = 1; i <= 1000000; ++i)
@@ -381,7 +444,7 @@ int main() {
 
 </LanguageSection>
 
-Apparently no test case contains more than $25000$ distinct colors, so we don't
+Apparently no test case contains more than $25000$ distinct flavors, so we don't
 actually need to split the calculation into two halves.
 
 ## Lots of Triangles
@@ -441,6 +504,36 @@ lies within it iff `x` is to the left of each of sides
 <CPPSection>
 
 ```cpp
+// BeginCodeSnip{Input (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+typedef pair<ll, ll> P;
+
+#define f first
+#define s second
+
+ll cross(P a, P b, P c) {
+	b.f -= a.f, b.s -= a.s;
+	c.f -= a.f, c.s -= a.s;
+	return b.f * c.s - b.s * c.f;
+}
+
+vector<P> v;
+int N;
+
+void input() {
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	freopen("triangles.in", "r", stdin);
+	freopen("triangles.out", "w", stdout);
+	cin >> N;
+	v.resize(N);
+	for (P &p : v) cin >> p.f >> p.s;
+}
+// EndCodeSnip
+
 int main() {
 	input();
 	vector<int> res(N - 2);
@@ -478,6 +571,36 @@ all three sides and then counting the number of bits in the result.
 ### Fast Solution
 
 ```cpp
+// BeginCodeSnip{Input (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+typedef pair<ll, ll> P;
+
+#define f first
+#define s second
+
+ll cross(P a, P b, P c) {
+	b.f -= a.f, b.s -= a.s;
+	c.f -= a.f, c.s -= a.s;
+	return b.f * c.s - b.s * c.f;
+}
+
+vector<P> v;
+int N;
+
+void input() {
+	ios_base::sync_with_stdio(0);
+	cin.tie(0);
+	freopen("triangles.in", "r", stdin);
+	freopen("triangles.out", "w", stdout);
+	cin >> N;
+	v.resize(N);
+	for (P &p : v) cin >> p.f >> p.s;
+}
+// EndCodeSnip
+
 bitset<300> b[300][300];
 
 int main() {
@@ -499,97 +622,6 @@ int main() {
 	for (int i = 0; i < N - 2; ++i) cout << res[i] << "\n";
 }
 ```
-
-## Knapsack Again
-
-(GP of Bytedance 2020 F)
-
-> Given $n$ ($n\le 2\cdot 10^4$) positive integers $a_1,\dots,a_n$
-> ($a_i\le 2\cdot 10^4$), find the max possible sum of a subset of
-> $a_1,\dots,a_n$ whose sum does not exceed $c$.
-
-Consider the case when $\sum a_i\ge c$. The intended solution runs in
-$\mathcal{O}(n\cdot \max(a_i))$; see
-[here](https://github.com/bqi343/USACO/blob/master/Implementations/content/various/Knapsack.h)
-for more information. However, we'll solve it with bitset instead.
-
-As with the first problem in this module, let $\texttt{dp}[i][j]=1$ if there
-exists a subset of the first numbers components that sums to $j$. This solution
-runs in $\mathcal{O}(n\cdot \sum a_i)$ time, which is too slow even if we use
-bitset.
-
-Taking inspiration from [this](https://codeforces.com/blog/entry/67664) CF blog
-post, we'll first shuffle the integers randomly and perform the DP with the
-following modification:
-
-- If $\left|\frac{ci}{n}-j\right| \ge X$ for some $X$ that we choose, then set
-  $\texttt{dp}[i][j]=0$.
-
-Since we only need to keep track of $2X+1$ values for each $i$, this solution
-runs in $\mathcal{O}(nX)$ time, which is fast enough with $X=5\cdot 10^5$ using
-bitset.
-
-It turns out that $X\approx \max a_i\cdot \sqrt n$ (up to a constant) suffices
-for correctness with high probability. I'm not totally
-sure about the details, but intuitively, the random shuffle reduces the optimal
-subset to some distribution with variance at most $(\max a_i)^2\cdot n$. In the
-special case where each $a_i$ is either $0$ or $\max a_i$, we can bound the
-probability of failure using the Catalan numbers. I think it is something like
-$e^{-\frac{m^2}{n}}$ if we let the bitset have size $m\cdot \max a_i$.
-
-### Solution
-
-<LanguageSection>
-
-<CPPSection>
-
-```cpp
-#include <bits/stdc++.h>
-using namespace std;
-
-typedef long long ll;
-
-int n, c;
-const int Z = 1000000;
-mt19937 rng;
-
-int solve() {
-	cin >> n >> c;
-	vector<int> a(n);
-	int sum = 0;
-	for (int &x : a) {
-		cin >> x;
-		sum += x;
-	}
-	if (sum <= c) return sum;
-	shuffle(begin(a), end(a), rng);
-	bitset<Z> B;
-	B[Z / 2] = 1;
-	ll lst = 0;
-	for (int i = 0; i < n; ++i) {
-		ll cur = (ll)(i + 1) * c / n;
-		int dif = cur - lst;
-		lst = cur;
-		auto tmp = B >> dif;
-		ll wut = a[i] - dif;
-		if (wut >= 0) B = tmp | (B << wut);
-		else B = tmp | (B >> (-wut));
-	}
-	for (int i = Z / 2; i >= 0; --i)
-		if (B[i] == 1) return c - (Z / 2 - i);
-	return 0;
-}
-
-int main() {
-	int T;
-	cin >> T;
-	for (int i = 0; i < T; ++i) cout << solve() << "\n";
-}
-```
-
-</CPPSection>
-
-</LanguageSection>
 
 ## Other Applications
 

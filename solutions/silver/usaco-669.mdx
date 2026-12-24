@@ -403,6 +403,14 @@ public class MooCast {
 </JavaSection>
 <PySection>
 
+<Warning>
+
+Cows at the same position share one dictionary entry, so the dictionary runs
+empty before $N$ rounds are over and `min` raises a `ValueError`. This happens
+for two cows both at `0 0`.
+
+</Warning>
+
 ```py
 def dist_sq(a, b):
 	return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
@@ -435,7 +443,7 @@ An alternative solution involves using binary search and BFS.
 Let's define a function that checks if all cows are reachable spending a maximum of `power` per walkie-talkie.
 This can be accomplished with BFS.
 
-Notice that since this function is monotonic: if all cows are reachable with a certain power level $P$, they will still be reachable with any power level greater than $P$.
+Notice that this function is monotonic: if all cows are reachable with a certain power level $P$, they will still be reachable with any power level greater than $P$.
 
 Therefore, binary search can be employed to find the minimum value of `power` for which `all_reachable(power)` holds true.
 

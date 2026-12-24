@@ -1,0 +1,90 @@
+# Spelling (cspell, configured in cspell.json) and repeated words ("the the")
+# in the prose of the guide; see py/check_spelling.py. A correct word that gets
+# flagged -- a name, a problem title, CP jargon -- goes in
+# .cspell/usaco-guide-words.txt.
+#
+# It never fails a pull request: findings show up as warnings on the diff
+# (--warn-only). Only an error running cspell itself fails the check.
+name: Spelling
+
+on:
+  # Sweeps the whole guide, not just the files a pull request touches.
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - 'content/**/*.mdx'
+      - 'solutions/**/*.mdx'
+      - 'cspell.json'
+      - '.cspell/**'
+      - 'py/check_spelling.py'
+      - 'package.json'
+      - '.github/workflows/spelling.yml'
+
+# A new push supersedes whatever the previous one was still checking. Cancelling
+# is scoped to pull requests: a run on master is validating what actually ships,
+# so let it finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  spelling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # need the base branch to diff against
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Use Node.js 20.x
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20.x
+      # Same Corepack and node_modules caching as the Code Snippets workflow;
+      # see there for why.
+      - name: Cache Corepack
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/node/corepack
+          key: corepack-${{ hashFiles('package.json') }}
+      - name: Enable Corepack
+        run: corepack enable
+      - name: Cache node modules
+        uses: actions/cache@v6
+        id: node-modules
+        with:
+          path: node_modules
+          key: node-modules-${{ hashFiles('**/yarn.lock') }}
+      - name: Install dependencies
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: yarn
+
+      # A pull request checks only the .mdx files it touches, so a typo
+      # elsewhere is not reported on unrelated work. A manual run, or a change to
+      # the configuration, the word list, the checker or the cspell version,
+      # sweeps everything instead: no .mdx diff would exercise those.
+      - name: Check spelling
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          if [ '${{ github.event_name }}' = 'workflow_dispatch' ]; then
+            echo 'Manual run; checking every .mdx.'
+            python py/check_spelling.py --warn-only --all
+          elif git diff --name-only "$BASE_REF...HEAD" | grep -qxE \
+              'cspell\.json|\.cspell/.*|py/check_spelling\.py|\.github/workflows/spelling\.yml' \
+              || git diff "$BASE_REF...HEAD" -- package.json | grep -q '^[-+].*"cspell"'; then
+            echo 'The spell check itself changed; checking every .mdx.'
+            python py/check_spelling.py --warn-only --all
+          else
+            git diff --name-only --diff-filter=d "$BASE_REF...HEAD" \
+              | grep -E '^(content|solutions)/.*\.mdx$' > changed.txt || true
+            if [ -s changed.txt ]; then
+              xargs python py/check_spelling.py --warn-only < changed.txt
+            else
+              echo 'No .mdx changed; nothing to check.'
+            fi
+          fi

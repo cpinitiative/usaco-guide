@@ -163,7 +163,7 @@ Let's look at an example of how this algorithm works, for $n = 252$.
 
 At this point, the for loop terminates, because $i$ is already 3 which is
 greater than $\lfloor \sqrt{7} \rfloor$. In the last step, we add $7$ to the
-list of factors $v$, because it otherwise won't be added, for a final prime
+list of factors $\texttt{ret}$, because it otherwise won't be added, for a final prime
 factorization of $\{2, 2, 3, 3, 7\}$.
 
 <FocusProblem problem="sample" />
@@ -212,7 +212,7 @@ public class Divisors {
 		for (int q = 0; q < queryNum; q++) {
 			int x = Integer.parseInt(read.readLine());
 			int divisors = 0;
-			for (int i = 1; i * i <= n; i++) {
+			for (int i = 1; i * i <= x; i++) {
 				if (x % i == 0) { divisors += i * i == x ? 1 : 2; }
 			}
 			ans.append(divisors).append('\n');
@@ -277,7 +277,7 @@ with $\mathcal{O}(x \log x)$ preprocessing:
 1. For each $k \leq 10^6$, find any prime number that divides $k$.
    To find this, we can use the
    [Sieve of Eratosthenes](https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes)
-   which runs in $\mathcal{O}(n \log n)$, where $n$ is the larger numbers we consider.
+   which runs in $\mathcal{O}(n \log n)$, where $n$ is the largest number we consider.
    There's also a version of the sieve that runs in
    [linear time](https://codeforces.com/blog/entry/54090), but we won't be needing it.
 2. We can find the prime factorization of $x$ by repeatedly dividing
@@ -492,7 +492,7 @@ $$
 Coding $\operatorname{lcm}$ as `a * b / gcd(a, b)` might cause integer overflow if the
 value of `a * b` is greater than the max size of the data type of `a * b` (e.g.
 the max size of `int` in C++ and Java is around 2 billion).
-Dividng `a` by `gcd(a, b)` first, then multiplying it by `b` will prevent
+Dividing `a` by `gcd(a, b)` first, then multiplying it by `b` will prevent
 integer overflow if the result fits in an `int`.
 
 </Warning>
@@ -620,7 +620,7 @@ def phi(n: int) -> int:
 </LanguageSection>
 
 Usually in problems we need to precompute the totient of all numbers between $1$ and $n$, then factorizing is not efficient. The idea is the same as the
-Sieve of Eratosthenes. Since it's almost the same with the Sieve of Eratosthenes the time complexity will be: $\mathcal{O}(N\log\log{N})$.
+Sieve of Eratosthenes. Since it's almost the same as the Sieve of Eratosthenes the time complexity will be: $\mathcal{O}(N\log\log{N})$.
 
 <LanguageSection>
 <CPPSection>

@@ -8,7 +8,7 @@ author: Mrinall Umasudhan, Ryan Chou
 <Spoiler title="Hint 1">
 
 Consider how you can process the cows to minimize the number of cows joining the line.
-Think about that possible situations where a cow would be willing to wait behind the others.
+Think about the possible situations where a cow would be willing to wait behind the others.
 
 </Spoiler>
 
@@ -23,7 +23,7 @@ Consider which data structures will be useful in being able to get the cow that 
 
 [Official Analysis (C++)](http://www.usaco.org/current/data/sol_lemonade_silver_open18.html)
 
-The greedy strategy is to have cows with a smaller waiting time to be at the back of the line.
+The greedy strategy is to have cows with a smaller $w_i$ at the back of the line.
 
 ## Implementation
 
@@ -65,6 +65,14 @@ int main() {
 </CPPSection>
 <JavaSection>
 
+<Warning>
+
+If every cow joins the line (for example, for $N = 1$), the list runs empty and
+`arr.get(0)` throws an exception. Sorting again for every cow also makes the
+program take $\mathcal{O}(N^2 \log N)$ time.
+
+</Warning>
+
 ```java
 import java.io.*;
 import java.util.*;
@@ -73,8 +81,7 @@ class cows {
 	public cows(int vals) { this.vals = vals; }
 	public int getVals() { return this.vals; }
 }
-class Sort implements Comparator<cows> {  // Comparator for a specialized in
-	                                      // O(log N) for simple time limits.
+class Sort implements Comparator<cows> {  // largest w first
 	public int compare(cows a, cows b) { return Integer.compare(b.vals, a.vals); }
 }
 public class lemonade {

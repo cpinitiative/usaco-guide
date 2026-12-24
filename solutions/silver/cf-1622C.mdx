@@ -33,7 +33,7 @@ operations into 2 parts:
 After the above operations, our array will look something like this:
 
 $$
-[\underbrace{mn,\ mn,\ \dots,\ mn}_{i \text{ elements}} \mid \underbrace{arr[n-i],\ \dots,\ arr[n-1]}_{n-i \text{ elements}}]
+[\underbrace{mn,\ mn,\ \dots,\ mn}_{i + 1 \text{ elements}} \mid \underbrace{arr[1],\ \dots,\ arr[n-i-1]}_{n-i-1 \text{ elements}}]
 $$
 
 Now, for every valid split $i$ from $0$ to $\min(m, n-1)$, we return true if we can reduce the sum
@@ -42,7 +42,7 @@ by at least $\sum_{i=1}^{n} a_i - k$.
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(N \log N)$
+**Time Complexity:** $\mathcal{O}(N \log N + N \log(\sum a_i - k))$
 
 <LanguageSection>
 <CPPSection>
@@ -81,7 +81,7 @@ int main() {
 		auto can = [&](long long mid) -> bool {
 			for (int i = 0; i <= std::min(mid, (long long)n - 1); i++) {
 				long long mn = arr[0] - (mid - i);
-				// decrement arr[0] by (mid - i) and repalace i elements with it
+				// decrement arr[0] by (mid - i) and replace i elements with it
 				if (suffix_arr[n - i] - (mn * i) + (mid - i) >= total - k) {
 					return true;
 				}
@@ -162,7 +162,7 @@ public class SetOrDecrease {
 		return false;
 	}
 
-	// BeginCodeSnip{Kattio}
+	// CodeSnip{Kattio}
 }
 ```
 

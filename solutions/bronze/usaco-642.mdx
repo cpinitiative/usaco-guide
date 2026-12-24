@@ -28,21 +28,24 @@ Note that removing less than three cows is not beneficial, as removing one more 
 using namespace std;
 
 int main() {
+	freopen("reduce.in", "r", stdin);
+	freopen("reduce.out", "w", stdout);
+
 	int n;
 	cin >> n;
 
 	vector<pair<int, int>> cows(n);
 
-	vector<int> sort_by_x(n);
-	vector<int> sort_by_y(n);
+	vector<pair<int, int>> sort_by_x(n);
+	vector<pair<int, int>> sort_by_y(n);
 
 	for (int i = 0; i < n; i++) {
 		int x, y;
 		cin >> x >> y;
 		cows[i] = {x, y};
 
-		sort_by_x[i] = x;
-		sort_by_y[i] = y;
+		sort_by_x[i] = {x, i};
+		sort_by_y[i] = {y, i};
 	}
 
 	sort(sort_by_x.begin(), sort_by_x.end());
@@ -53,8 +56,8 @@ int main() {
 		auto [x, y] = cows[i];
 
 		// the 3 most extreme in any of the 4 directions.
-		if (x <= sort_by_x[3] || x >= sort_by_x[n - 3] || y <= sort_by_y[2] ||
-		    y >= sort_by_y[n - 3]) {
+		if (make_pair(x, i) <= sort_by_x[2] || make_pair(x, i) >= sort_by_x[n - 3] ||
+		    make_pair(y, i) <= sort_by_y[2] || make_pair(y, i) >= sort_by_y[n - 3]) {
 			candidates.push_back(i);
 		}
 	}
@@ -70,9 +73,9 @@ int main() {
 
 		// Compute area
 		int min_x = INT_MAX;
-		int max_x = INT_MAX;
+		int max_x = INT_MIN;
 		int min_y = INT_MAX;
-		int max_y = INT_MAX;
+		int max_y = INT_MIN;
 		for (int i = 0; i < cows.size(); i++) {
 			if (removing.count(i)) continue;
 
