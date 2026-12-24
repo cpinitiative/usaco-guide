@@ -65,181 +65,70 @@ Because both the slopes and the query points are monotonic, this can be maintain
 #include <bits/stdc++.h>
 using namespace std;
 
-namespace geo {
-const double EPS = 1e-9;
+using ll = long long;
 
-template <typename T> class point {
-	static_assert(is_arithmetic<T>::value, "T must be an arithmetic type");
+const ll INF = 1e16;
+
+/** The line y = mx + b, which is the best one from x = start on. */
+struct Line {
+	ll m, b, start;
+};
+
+/**
+ * Finds the maximum of some lines at a given x.
+ * The slopes of the lines and the values of x have to be increasing.
+ */
+class MonotonicHull {
+  private:
+	deque<Line> lines;
 
   public:
-	T x, y;
-
-	point() : x(T{}), y(T{}) {}
-
-	point(const T &_x, const T &_y) : x(_x), y(_y) {}
-
-	template <typename S> operator point<S>() const {
-		return point<S>(static_cast<S>(x), static_cast<S>(y));
-	}
-
-	template <typename S> point &operator=(const point<S> &p) {
-		x = p.x;
-		y = p.y;
-		return *this;
-	}
-
-	point &operator+=(const point &p) {
-		x += p.x;
-		y += p.y;
-		return *this;
-	}
-
-	point &operator-=(const point &p) {
-		x -= p.x;
-		y -= p.y;
-		return *this;
-	}
-
-	point &operator*=(const T &s) {
-		x *= s;
-		y *= s;
-		return *this;
-	}
-
-	void swap(point &p) {
-		swap(x, p.x);
-		swap(y, p.y);
-	}
-};
-
-template <typename T> point<T> make_point(const T &x, const T &y) {
-	return point<T>(x, y);
-}
-
-template <typename T> void swap(point<T> &p, point<T> &q) { p.swap(q); }
-
-template <typename T> point<T> operator-(const point<T> &p) {
-	return point<T>(-p.x, -p.y);
-}
-
-template <typename T> point<T> operator+(point<T> p, const point<T> &q) {
-	return p += q;
-}
-
-template <typename T> point<T> operator-(point<T> p, const point<T> &q) {
-	return p -= q;
-}
-
-template <typename T> point<T> operator*(point<T> p, const T &s) { return p *= s; }
-
-template <typename T> point<T> operator*(const T &s, point<T> p) { return p *= s; }
-
-template <typename T> T cross(const point<T> &p, const point<T> &q) {
-	long double ret = (long double)p.x * q.y - (long double)p.y * q.x;
-	if (abs(ret) > 1e18) return ret > 0 ? 1 : -1;
-	return (T)ret;
-}
-
-template <typename T> T operator^(const point<T> &p, const point<T> &q) {
-	return cross(p, q);
-}
-
-template <typename T> bool operator==(const point<T> &p, const point<T> &q) {
-	if constexpr (is_integral<T>::value) return p.x == q.x && p.y == q.y;
-	else return abs(p.x - q.x) <= EPS && abs(p.y - q.y) <= EPS;
-}
-
-template <typename T> bool operator!=(const point<T> &p, const point<T> &q) {
-	return !(p == q);
-}
-
-template <typename T> bool operator<(const point<T> &p, const point<T> &q) {
-	return p.x < q.x || (p.x == q.x && p.y < q.y);
-}
-
-template <typename T> bool operator>(const point<T> &p, const point<T> &q) {
-	return q < p;
-}
-
-template <typename T> bool operator<=(const point<T> &p, const point<T> &q) {
-	return !(p > q);
-}
-
-template <typename T> bool operator>=(const point<T> &p, const point<T> &q) {
-	return !(p < q);
-}
-}  // namespace geo
-
-struct monotonic_dp_hull {
-	long long prev_x = LLONG_MIN, prev_y = 1;
-	deque<geo::point<long long>> points;
-
-	void add(const geo::point<long long> &p) {
-		assert(points.empty() || p.x >= points.back().x);
-		if (!points.empty() && p.x == points.back().x) {
-			if (p.y <= points.back().y) return;
-			points.pop_back();
+	void add(ll m, ll b) {
+		ll start = LLONG_MIN;
+		while (!lines.empty()) {
+			// The first integer x where the new line is at least as high as the last
+			const ll db = lines.back().b - b, dm = m - lines.back().m;
+			start = db / dm + (db % dm > 0);
+			if (start > lines.back().start) { break; }
+			lines.pop_back();
 		}
-		while (size() >= 2 &&
-		       ((points.back() - p) ^ (points[size() - 2] - points.back())) <= 0)
-			points.pop_back();
-		points.push_back(p);
+		lines.push_back({m, b, start});
 	}
 
-	void add(long long m, long long b) { add(geo::point(m, b)); }
-
-	long long query(long long x, long long y = 1) {
-		assert(size() > 0);
-		assert(prev_x == LLONG_MIN || x * prev_y >= prev_x * y);
-		prev_x = x, prev_y = y;
-		while (size() >= 2 &&
-		       x * (points[1].x - points[0].x) >= (points[0].y - points[1].y) * y)
-			points.pop_front();
-		return points[0].x * x + points[0].y * y;
+	ll query(ll x) {
+		while (lines.size() >= 2 && lines[1].start <= x) { lines.pop_front(); }
+		return lines[0].m * x + lines[0].b;
 	}
-
-	void clear() {
-		points.clear();
-		prev_x = LLONG_MIN, prev_y = 1;
-	}
-
-	int size() const { return points.size(); }
 };
-
-const long long INF = 1e16;
 
 int main() {
-	ios_base::sync_with_stdio(false);
-	cin.tie(NULL);
-
-	int N, M;
-	cin >> N >> M;
-	vector<long long> A(N + 1, 0);
-	for (int i = 1; i <= N; i++) cin >> A[i];
-	vector<long long> sum(N + 1), pre(N + 1), suf(N + 1);
-	for (int i = 1; i <= N; i++) {
-		sum[i] = sum[i - 1] + A[i];
-		pre[i] = pre[i - 1] + A[i] * i;
-		suf[i] = suf[i - 1] + A[i] * (N - i + 1);
+	int n, k;
+	cin >> n >> k;
+	vector<ll> sum(n + 1), pre(n + 1), suf(n + 1);
+	for (int i = 1; i <= n; i++) {
+		ll c;
+		cin >> c;
+		sum[i] = sum[i - 1] + c;
+		pre[i] = pre[i - 1] + c * i;
+		suf[i] = suf[i - 1] + c * (n - i + 1);
 	}
 
-	vector<vector<long long>> dp0(M + 1, vector<long long>(N + 1, INF));
-	vector<vector<long long>> dp1(M + 1, vector<long long>(N + 1, INF));
-
-	dp1[0][0] = 0;
-	for (int m = 1; m <= M; m++) {
-		monotonic_dp_hull md0, md1;
-		md1.add(0, 0);
-		for (int i = 1; i <= N; i++) {
-			dp0[m][i] =
-			    -md1.query((i - 1) - N) + suf[i - 1] - (N - (i - 1)) * sum[i - 1];
-			md0.add(i, -dp0[m][i] + pre[i] - i * sum[i]);
-			dp1[m][i] = -md0.query(sum[i]) + pre[i];
-			md1.add(sum[i], -dp1[m - 1][i] + suf[i]);
+	// valley and mountain[i] are f_{i,m} and g_{i,m} for the current m
+	vector<ll> mountain(n + 1, INF);
+	mountain[0] = 0;
+	for (int m = 1; m <= k; m++) {
+		MonotonicHull valleys, mountains;
+		mountains.add(0, 0);
+		for (int i = 1; i <= n; i++) {
+			const ll valley =
+			    -mountains.query(i - 1 - n) + suf[i - 1] - (n - i + 1) * sum[i - 1];
+			mountains.add(sum[i], suf[i] - mountain[i]);
+			valleys.add(i, pre[i] - i * sum[i] - valley);
+			mountain[i] = pre[i] - valleys.query(sum[i]);
 		}
 	}
 
-	cout << dp1[M][N] << '\n';
+	cout << mountain[n] << endl;
 }
 ```
 
