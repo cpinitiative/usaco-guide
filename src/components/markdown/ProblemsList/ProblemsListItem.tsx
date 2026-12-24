@@ -1,4 +1,9 @@
-import { olympiads, ProblemInfo, probSources } from '../../../models/problem';
+import {
+  getContestURL,
+  olympiads,
+  ProblemInfo,
+  probSources,
+} from '../../../models/problem';
 import { UsacoTableProgress } from '../../Dashboard/DashboardProgress';
 import DifficultyBox from '../../DifficultyBox';
 import TextTooltip from '../../Tooltip/TextTooltip';
@@ -50,31 +55,10 @@ export default function ProblemsListItem(
           olympiads[problem.source as keyof typeof olympiads]?.[1])
       : null;
 
-  let resultsUrl = ''; // used only for division tables
-  if (isDivisionTable) {
-    const parts = problem.source.split(' ');
-    parts[0] = parts[0].substring(2);
-
-    if (parseInt(parts[0]) >= 26) {
-      // season26contest1results
-      let index = 0;
-      if (parts[1] == 'First') index = 1;
-      else if (parts[1] == 'Second') index = 2;
-      else if (parts[1] == 'Third') index = 3;
-      else if (parts[1] == 'Fourth') index = 4; // unsure of how US Open will be formatted yet, for now just use fourth + 4.
-
-      resultsUrl = `http://www.usaco.org/index.php?page=season${parts[0]}contest${index}results`;
-    } else {
-      // dec24results
-      if (parts[1] === 'US') parts[1] = 'open';
-      else parts[1] = parts[1].toLowerCase().substring(0, 3);
-      resultsUrl = `http://www.usaco.org/index.php?page=${parts[1]}${parts[0]}results`;
-    }
-  }
   const sourceCol = isDivisionTable ? (
     <ListTableCell className="font-medium whitespace-nowrap">
       <a
-        href={resultsUrl}
+        href={getContestURL(problem.source)}
         className={'truncate'}
         style={{ maxWidth: '15rem' }}
         target="_blank"
