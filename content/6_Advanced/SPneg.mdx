@@ -84,11 +84,10 @@ Bellman-Ford and Floyd-Warshall.
 
 #### Negative Cycles
 
-Before we try to compute the shortest path, we need to determine if a shortest
-path even exists. A negative cycle is a cycle whose edge weights sum to a negative
-number. If a negative cycle exists in a graph, any path which can reach that cycle
-can traverse that cycle an arbitrarily large amount of times, making the path
-length arbitrarily small.
+Before we try to compute a shortest path, we must determine whether one exists. A negative 
+cycle is a cycle whose edge weights sum to a negative number. If a path from the source to 
+the target can pass through a negative cycle, it can traverse that cycle arbitrarily many times, 
+making its length arbitrarily small. In that case, no shortest path exists.
 
 Thus, for any path from $s$ to $v$, there are three possible answers:
 - Impossible: no path exists from $s$ to $v$.
@@ -99,14 +98,14 @@ Thus, for any path from $s$ to $v$, there are three possible answers:
 
 Since the graph is sparse ($M \ll N^2$), Bellman-Ford, introduced
 [earlier](/gold/shortest-paths#Bellman-Ford), appears to be the natural choice.
-After $N-1$ iterations, all finite shortest distances are correct, since the shortest
-path with the most edges can have at most $N-1$ edges.
+After $N-1$ iterations, all finite shortest distances are correct, since a shortest 
+path can always be chosen to be simple and therefore contains at most $N-1$ edges.
 
 To detect paths with negative cycles, we can check if any edge can still be relaxed
 after these $N-1$ iterations. If the distance between $s$ and any vertex changes,
 it must be reachable from a negative cycle, since its apparent shortest path includes
-more than $N-1$ edges. We can mark all vertices whose path length changed on the
-last relaxation, and use BFS starting from every marked vertex to find all vertices
+more than $N-1$ edges. We can mark all vertices whose path length could change with 
+another relaxation, and use BFS starting from every marked vertex to find all vertices
 that are reachable from the negative cycles.
 
 ### Implementation
@@ -260,16 +259,14 @@ while True:
 Since this problem asks for the shortest path between any arbitrary pair of vertices,
 and $N$ is relatively small, Floyd-Warshall, also introduced [earlier](/gold/shortest-paths#Floyd-Warshall),
 appears to be the natural choice. Similar to above, after $N$ iterations, all finite
-distances are correct, since every vertex has been considered as a possible intermediary
+shortest-path distances are correct, since every vertex has been considered as a possible intermediary
 vertex.
 
 To detect paths with negative cycles, check all distances between a vertex and itself.
 If this distance is negative, then this means that that vertex is part of a negative cycle
 or can reach a negative cycle and vice versa. Thus, any path that can contain this vertex as an intermediary
-is also part of a negative cycle or can reach a negative cycle.
-
-For a path $(i, j)$, if path $(i,k)$ is finite and path $(k, j)$ is finite, and the distance between
-$k$ and itself is negative, then path $(i, j)$ must have an arbitrarily small length.
+is also part of a negative cycle or can reach a negative cycle. Specifically, if if $i$ can reach $k$, 
+$k$ can reach $j$, and $\text[k][k] < 0$, then the shortest-path distance from $i$ to $j$ is $-\infty$.
 
 ### Implementation
 
@@ -492,7 +489,7 @@ int main() {
 		edges.push_back({b, a, -d});
 	}
 
-	// Feasbility check
+	// Feasibility check
 	vector<ll> dist(N + 1, 0);
 
 	for (int i = 0; i < N; i++) {
