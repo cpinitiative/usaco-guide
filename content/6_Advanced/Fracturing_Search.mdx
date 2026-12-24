@@ -68,7 +68,7 @@ Let's look at an example.
 
 ### Problem
 
-> Given a graph with $N\le 50$ vertices and at most $\binom{N}{2}$ edges, find
+> Given a connected graph with $N\le 50$ vertices and at most $\binom{N}{2}$ edges, find
 > the $K$-th ($K\le 10^4$) smallest spanning tree.
 
 ### Solution
@@ -87,7 +87,7 @@ $\mathcal{O}(NK)$ spanning trees in order to find the $K$-th smallest.
 The first step is to consider the easier problem of finding the second MST. To
 do this, we can choose to exclude one edge of the MST and then find the smallest
 possible replacement for it. Let the edges in the MST be labeled $1\dots N-1$.
-Then one idea is to let the $i$-th child subspace of the root to consist of all
+Then one idea is to let the $i$-th child subspace of the root consist of all
 spanning trees not including edge $i$ of the minimum spanning tree for each
 $i\in [1,N-1]$.
 
@@ -209,6 +209,13 @@ is the approach that the first analysis solution takes, although it includes an
 extra $\log N$ factor due to `upper_bound`. I have removed this in my solution
 below.
 
+<Warning>
+
+This program crashes if every location has only one model: `v` is then empty
+and the program reads `v[0]`.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -283,7 +290,7 @@ each robot to have a bounded number of "child" robots. However, if you look at
 my DFS function above, it seems that every robot can have up to $N$ children!
 Nevertheless, the DFS takes $\mathcal{O}(K)$ rather than $\mathcal{O}(KN)$ time
 due to the break statement, which works since we sorted by second-cheapest
-robot.
+controller.
 
 In fact, we can modify the DFS function so that every robot has at most three
 rather than $N$ children.
@@ -327,6 +334,13 @@ for the $i$-th location. Then the transitions are as follows:
 
 Since there exists exactly one way to get from the cheapest robot to every
 possible robot, we can use a priority queue.
+
+<Warning>
+
+This program crashes if every location has only one model: `v` is then empty
+and the program reads `v[0]`.
+
+</Warning>
 
 ```cpp
 #include <bits/stdc++.h>

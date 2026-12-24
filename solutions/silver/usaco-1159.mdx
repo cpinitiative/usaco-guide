@@ -11,6 +11,14 @@ author: Nathan Gong, Jesse Choe, Ricky Zhang
 
 **Time Complexity:** $\mathcal{O}(T\cdot (N + M))$
 
+<Warning>
+
+`dist` is not updated when the pointer moves to a closer field, so the old,
+larger distance is stored. For $N = 8$ with the roads 3-7, 5-8 and 2-3, the
+program prints 5 instead of 2.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -238,6 +246,15 @@ field $i$ using `std::lower_bound`.
 
 <LanguageSection>
 <CPPSection>
+
+<Warning>
+
+Components are numbered from 0 to `cur`, so `c < cur` never tries the last one
+as the middle component. For $N = 14$ with the roads 1-12, 6-7 and 7-14, the
+best middle component $\{13\}$ is the last one, and the program prints 4
+instead of 2.
+
+</Warning>
 
 ```cpp
 #include <bits/stdc++.h>

@@ -28,7 +28,7 @@ description: Decomposing Kruskal's algorithm to solve problems about minimum/max
 
 ## Tutorial
 
-Suppose we want to support static path queries on a tree of size $N$ for the minimum edge between two vertices. Advanced readers may think of techniques like binary lifting, HLD, or even LCT to support operations in logarithmic complexity. A Kruskal Reconstruction Tree (KRT) can answer such queries in $\mathcal{O}(1)$ with $\mathcal{O}(N \log N)$ construction.
+Suppose we want to support static path queries on a tree of size $N$ for the maximum edge between two vertices. Advanced readers may think of techniques like binary lifting, HLD, or even LCT to support operations in logarithmic complexity. A Kruskal Reconstruction Tree (KRT) can answer such queries in $\mathcal{O}(1)$ with $\mathcal{O}(N \log N)$ construction.
 
 We can build a KRT as follows:
 
@@ -41,7 +41,7 @@ We end up with a binary tree of size $2N -1$. We can support queries by returnin
 
 For a rough proof of correctness, consider the following:
 
-> Consider the KRT right before adding the node corresponding to $\texttt{lca}(u, v)$. By definition of LCA, $u$ and $v$ are not connected, implying that the minimum weight edge can not be weighted less than $\texttt{lca}(u, v)$. Additionally, because all edges added after the one corresponding to $\texttt{lca}(u, v)$ are of greater weight, our answer is indeed the edge corresponding to $\texttt{lca}(u, v)$.
+> Consider the KRT right before adding the node corresponding to $\texttt{lca}(u, v)$. By definition of LCA, $u$ and $v$ are not connected, implying that the maximum weight edge on their path can not be weighted less than $\texttt{lca}(u, v)$. Additionally, because all edges added after the one corresponding to $\texttt{lca}(u, v)$ are of greater weight, our answer is indeed the edge corresponding to $\texttt{lca}(u, v)$.
 
 Thus, by using [$\mathcal{O}(1)$ LCA methods](/gold/lca-euler?lang=cpp), we can answer our queries with the aforementioned complexity.
 

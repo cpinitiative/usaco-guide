@@ -25,8 +25,8 @@ For a string $S$:
 - $S[i]$ denotes the character at index $i$ starting from $0$
 - $S[l:r]$ denotes the substring beginning at index $l$ and ending at index $r$
 - $S[:r]$ is equivalent to $S[0:r]$, represents the prefix ending at $r$
-- $S[l:]$ is equivalent to $S[l:|S| - 1]$, represents the suffix beginning of $l$.
-- $S + T$ denotes concactinating $T$ to the end of $S$. Note that this implies that addition is **non-commutative**.
+- $S[l:]$ is equivalent to $S[l:|S| - 1]$, represents the suffix beginning at $l$.
+- $S + T$ denotes concatenating $T$ to the end of $S$. Note that this implies that addition is **non-commutative**.
 
 </Info>
 
@@ -47,14 +47,14 @@ For a string $S$:
 	<Resource
 		source="TC"
 		title="String Searching"
-		url="introduction-to-string-searching-algorithms"
+		url="https://www.topcoder.com/thrive/articles/Introduction%20to%20String%20Searching%20Algorithms"
 	 />
 </Resources>
 
 Define an array $\pi_S$ of size $|S|$ such that $\pi_S[i]$ is equal to the length of the longest nontrivial suffix of the prefix ending at position $i$ that coincides with a prefix of the entire string. Formally,
 
 $$
-\pi_S[i] = \max \{k \: | \: 1 \leq k < i \text{ and } S[0:k - 1] \equiv S[i - (k - 1): i] \}
+\pi_S[i] = \max \{k \: | \: 1 \leq k \leq i \text{ and } S[0:k - 1] \equiv S[i - (k - 1): i] \}
 $$
 
 In other words, for a given index $i$, we would like to compute the length of the longest substring that ends at $i$, such that this string also happens to be a prefix of the *entire* string. One such string that satisfies this criteria is the prefix ending at $i$; we will be disregarding this solution for obvious reasons.
@@ -76,7 +76,7 @@ In the general case, however, this is not necessarily true. That is to say, $S[\
 
 In the second example above, we let $j = 2$.
 
-The only thing that remains is to be able to efficiently find all the $j$ that we might possibly need. To recap, if the position we're currently at is $j$, to handle transitions we need to find the largest index $k$ that satisfies the prefix property $S[:k - 1] \equiv S[j - k + 1 : j]$. Since $j < i$, this value is simply $\pi_S[j - 1]$, a value that has already been computed. All that remains is to handle the case where $j = 0$. If $S[0] = S[i + 1]$, $\pi_S[i + 1] = 1$, otherwise $\pi_S[i + 1] = 0$.
+The only thing that remains is to be able to efficiently find all the $j$ that we might possibly need. To recap, if the position we're currently at is $j$, to handle transitions we need to find the largest index $k$ that satisfies the prefix property $S[:k - 1] \equiv S[j - k : j - 1]$. Since $j < i$, this value is simply $\pi_S[j - 1]$, a value that has already been computed. All that remains is to handle the case where $j = 0$. If $S[0] = S[i + 1]$, $\pi_S[i + 1] = 1$, otherwise $\pi_S[i + 1] = 0$.
 
 <LanguageSection>
 <CPPSection>
@@ -149,12 +149,12 @@ and of the suffix of $S$ starting at the given position.
 
 Here's some examples of what this function might look like:
 - `aabxaayaab` $\rightarrow$ $Z=[10,1,0,0,2,1,0,3,1,0]$
-- `aabxaabxcaabxaabxay` $\rightarrow$ $Z=[18,1,0,0,4,1,0,0,0,8,1,0,0,5,1,0,0,1,0]$
+- `aabxaabxcaabxaabxay` $\rightarrow$ $Z=[19,1,0,0,4,1,0,0,0,8,1,0,0,5,1,0,0,1,0]$
 
 Let's also take a closer look at $Z_9=8$ (0-indexed) for the second string.
 The value for this position is $8$ because that's the longest common prefix
-between the string itself **aabxaabxcaabx**aabxay and the suffix starting
-at position $9$ **aabxaabx**ay (also 0-indexed).
+between the string itself **`aabxaabx`**`caabxaabxay` and the suffix starting
+at position $9$ **`aabxaabx`**`ay` (also 0-indexed).
 
 To efficiently compute this array, we maintain the $[l, r]$ interval such that $S_{l\dots r}$ is also a prefix, i.e. $Z_l=r-l+1$.
 
@@ -273,7 +273,7 @@ print(len(s))
 determines the longest palindrome centered at each character.
 
 Let's denote $dp_i$ as the maximum diameter of a palindrome centered at $i$.
-Manacher's algorithm makes use of the previously determined $dp_j$, where $j < i$ incalculating $dp_i$. The main idea is that for a palindrome centered at $i$ with the borders $left$ and $right$ the $dp_j$ ($i < j \le right$) values are - probably - mirrors
+Manacher's algorithm makes use of the previously determined $dp_j$, where $j < i$ in calculating $dp_i$. The main idea is that for a palindrome centered at $i$ with the borders $left$ and $right$ the $dp_j$ ($i < j \le right$) values are - probably - mirrors
 of the $dp_k$ ($left \le k < i$) values on the left side of the palindrome.
 Probably because for some $j$ the maximum palindrome might cross the right border.
 This way the algorithm only considers the palindrome centers that could lead to the expansion of the maximum palindrome.
@@ -287,7 +287,7 @@ This way the algorithm only considers the palindrome centers that could lead to 
 #include <bits/stdc++.h>
 using namespace std;
 
-string menacher(string s) {
+string manacher(string s) {
 	// Preprocess the input so it can handle even length palindromes
 	string arr;
 	for (int i = 0; i < s.size(); i++) {
@@ -354,11 +354,11 @@ string menacher(string s) {
 
 		// Move to the new_center and update the left and right borders.
 		i = new_center;
+		if (i == arr.size()) { break; }
 		right = i + dp[i] / 2;
 		left = i - dp[i] / 2;
 	}
 
-	int lg = 0;
 	string ans = "";
 	for (int j = idx - dp[idx] / 2; j <= idx + dp[idx] / 2; j++) {
 		if (arr[j] != '#') { ans.push_back(arr[j]); }
@@ -370,7 +370,7 @@ string menacher(string s) {
 int main() {
 	string s;
 	cin >> s;
-	cout << menacher(s) << endl;
+	cout << manacher(s) << endl;
 }
 ```
 
@@ -428,7 +428,7 @@ This means that every prefix of a string is an ancestor of that string's node.
 using namespace std;
 
 const int NMAX = 5e3;
-const int WMAX = 1e6;
+const int WMAX = 1e6 + 1;
 const int MOD = 1e9 + 7;
 
 int trie[WMAX][26];
@@ -511,32 +511,32 @@ int main() {
 </Resources>
 
 The Aho-Corasick algorithm stores the pattern words in a trie structure, described above.
-It uses the trie to transition from a state to anoother.
+It uses the trie to transition from a state to another.
 Similar to KMP algorithm, we want to reuse the information we have already processed.
 
-A **suffix link** or **failure link** for a node $u$ is a special edge that points to the longest proper suffix of the string corresponding to node $u$.
+A **suffix link** or **failure link** for a node $u$ is a special edge that points to the longest proper suffix of the string corresponding to node $u$ that is also in the trie.
 The suffix links for the root and all its immediate children point to the root node.
 For all other nodes $u$ with parent $p$ and letter $c$ on the edge $p \rightarrow u$ the suffix link
 can be computed by following $p$'s failure link and transitioning to letter $c$ from there.
 
 While processing the string $S$ the algorithm maintains the current node in the trie such that word
-formed in the node is equal to the longest suffix ending in $i$.
+formed in the node is equal to the longest suffix ending in $i$ that is in the trie.
 
 For example, when transitioning from $i$ to $i+1$ in $S$ there only are two choices:
 1. If $node$ does have an outgoing edge with letter $S_{i+1}$, then move down the edge.
-2. Otherwise, follow the failure link of $S_i$ and transition to letter $S_{i+1}$ from there.
+2. Otherwise, follow the failure link of $node$ and transition to letter $S_{i+1}$ from there.
 
-The image below depicts how the structure looks like for the words $[a, ag, c, caa, gag, gc, gca]$.
+The image below depicts what the structure looks like for the words $[a, ag, c, caa, gag, gc, gca]$.
 
 <center>
 ![Trie](/content/6_Advanced/Trie.png)
 <i> An Aho-Corasick trie with failure links as light edges. </i>
 </center>
 
-There is a special case when some words are substring of other words in the wordlist. This could lead to some problems depending on the implementation. [Dictionary links](https://www.youtube.com/watch?v=OFKxWFew_L0) can solve this problem.
+There is a special case when some words are substrings of other words in the wordlist. This could lead to some problems depending on the implementation. [Dictionary links](https://www.youtube.com/watch?v=OFKxWFew_L0) can solve this problem.
 They act like suffix links that point to the first suffix that is also a word in the wordlist. The code below constructs the structure using a BFS.
 
-**Time Complexity:** $\mathcal{O}(m\sigma)$ - where $m$ is the size of the alphabet and $\sigma$ the size of the alphabet
+**Time Complexity:** $\mathcal{O}(m\sigma)$ - where $m$ is the total length of the words and $\sigma$ the size of the alphabet
 
 <LanguageSection>
 <CPPSection>
@@ -572,7 +572,7 @@ void add_word(const string &word, const int &idx) {
 	leaf[node].push_back(idx);
 }
 
-/** BFS to building the failure and suffix links */
+/** BFS to build the failure and suffix links */
 void build() {
 	queue<int> q;
 	int node = 1;

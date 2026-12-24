@@ -53,7 +53,7 @@ A nice way to reformulate the Quadrangle Inequality is the following: when we in
 We can then apply the idea behind Divide & Conquer.
 Fix a given $i$. First, compute $\text{opt}(i,n/2)$.
 Then compute $\text{opt}(i, n/4)$ using the fact that it is less than or equal to $\text{opt}(i, n/2)$.
-Similarly, we can compute $\text{opt}(i, 3n/4)$ and recursively split the ranges in half, keeping track on the lower and upper bounds. Refer to the code below for more details.
+Similarly, we can compute $\text{opt}(i, 3n/4)$ and recursively split the ranges in half, keeping track of the lower and upper bounds. Refer to the code below for more details.
 
 To begin analyzing the complexity of the Divide & Conquer, first note that there are $\mathcal{O}(\log{n})$ levels in the recursion. We claim that $\mathcal{O}(n)$ steps are being done at each level. Let the total length of the $\text{opt}$ intervals (denoted by $rl$ and $rr$ in the code) in the $k$th level be $S_k$, and observe that any time an interval from level $k$ of length $l$ is split, the resulting interval(s) have total length at most $l + 1$. Furthermore, at level $k$, at most $2^k$ splits are performed, so we have that $S_{k + 1} \leq S_k + 2^k$. Applying the bound inductively with $S_0 = n$ gives that for each level $k$,
 
@@ -103,7 +103,7 @@ const int MAX_K = 7;
 // calc[i][j] stores the # of steps to get all cows distance j away to door i
 // to make implementing a cyclic array easier, we double the size
 vector<vector<ll>> calc(2 * MAX_N, vector<ll>(MAX_N + 1, 0));
-// dp[i][j] stores the answer for doors 0,1,.., j and i doors open
+// dp[i][j] stores the answer for doors 0,1,.., j and i + 1 doors open
 vector<vector<ll>> dp(MAX_K + 1, vector<ll>(MAX_N + 1, INT64_MAX));
 
 int rot;

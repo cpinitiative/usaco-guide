@@ -14,7 +14,7 @@ author: Sofia Yang, Mohammad Nour Massri, Neo Wang, Ruben Jing
 We can binary search for the largest valid segment size. If this segment is
 valid, update the current value of $\texttt{ret}$ with our indices $i$ and $j$.
 Rather than using a `map`, we instead opt to use a presized
-[HashTable](/gold/faster-hashmap) for faster $\mathcal{O}(1)$
+[HashTable](/gold/hashmaps) for faster $\mathcal{O}(1)$
 query operations.
 
 ## Implementation
@@ -123,7 +123,7 @@ int main() {
 	int lo = 1, hi = n;
 	lo--;
 	assert(lo <= hi);  // assuming f is decreasing
-	while (lo < hi) {  // find first index such that f is true
+	while (lo < hi) {  // find last index such that f is true
 		int mid = lo + (hi - lo + 1) / 2;
 		check(mid) ? lo = mid : hi = mid - 1;
 	}

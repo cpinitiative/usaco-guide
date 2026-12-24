@@ -41,11 +41,11 @@ Let's define $l$ to be the sorted array of all occurrences of $v$ in our array $
 and have $b$ be the array we run our max-subarray algorithm on, where $l[i]$
 directly corresponds to $b[i]$. Initially, every element in $b[i]$ is set to $1$.
 Now, to handle occurrences of $c$ in a possible subarray, we compress the intervals
-between each value of $l$. More specifically, we perform the following operation
-for all valid $i$:
+between each value of $l$. More specifically, we insert the following element
+between $b[i - 1]$ and $b[i]$ for all valid $i$:
 
 $$
-b[i] \mathrel{-}= \texttt{freq}(l[i - 1] + 1, l[i] - 1, c).
+-\texttt{freq}(l[i - 1] + 1, l[i] - 1, c).
 $$
 
 With this transformation, we can apply our max-subarray algorithm of choice to get our answer.
@@ -64,7 +64,7 @@ strategy is as follows:
 Our DP algorithm works in a similar way. Consider sweeping left to right, and
 having $\texttt{dp}[v]$ equal the number of occurrences of $v$ in our current prefix, while
 also keeping a counter for the number of times we encounter $c$. Then, for this
-prefix, the countribution for this prefix would be $\texttt{dp}[v] - \texttt{freq}(1, i, c)$, if we are currently at index $i$.
+prefix, the contribution for this prefix would be $\texttt{dp}[v] - \texttt{freq}(1, i, c)$, if we are currently at index $i$.
 
 However, it's not always optimal to take the entire prefix when transforming certain
 occurrences of $v$ into $c$. More specifically, if $\texttt{dp}[v] < \texttt{freq}(1, i, c)$, then we should cut off this current prefix and start a new subarray. Thus,

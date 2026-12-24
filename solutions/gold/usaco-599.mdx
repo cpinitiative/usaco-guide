@@ -20,7 +20,7 @@ is how to pinpoint Bessie's location after traversing some edges and vertices
 from each starting point.
 
 As the official solution states, it is better to visualize the map as a string
-consisting of angles and edges rather than a polynomial. We can pinpoint
+consisting of angles and edges rather than a polygon. We can pinpoint
 Bessie's location if the current path is not repeated somewhere else in the map.
 If we were to frame this as a string-matching problem, we would want to find the
 shortest substring of the map such that it only appears once.
@@ -30,7 +30,7 @@ To handle angles, we can note that there are only two possible interior angles, 
 ![angle pic](/solutions/gold/usaco-599/di_ang.png)
 
 We use hashing to find the shortest substring of the map. Distinguishing
-vertices from angles, we brute force through lengths in increasing order and use
+edges from angles, we brute force through lengths in increasing order and use
 a one-base polynomial hash to check if the substring appears only once. If we
 find an appropriate substring, we find the total distance that we travelled
 before finding out where we were.
@@ -40,6 +40,18 @@ before finding out where we were.
 
 <LanguageSection>
 <CPPSection>
+
+<Warning>
+
+The base `P = 31` is smaller than the values it hashes (edge lengths up to
+$2 \cdot 10^5$ and the angle codes), so different sequences can get the same
+hash: 200002 followed by 1 hashes like 200001 followed by 32.
+
+Also, `Coord` stores `int`s, so with coordinates near $10^5$ the cross product
+for `rt` (up to $4 \cdot 10^{10}$) overflows, and an angle can get the wrong
+type or stop the program at the `assert`.
+
+</Warning>
 
 ```cpp
 #include <bits/stdc++.h>
@@ -135,7 +147,7 @@ int main() {
 		hash.push_back((hash.back() * P + dist[(i - 1 + n) % n][i][0]) % MOD);
 		hash.push_back((hash.back() * P + ang[i]) % MOD);
 	}
-	hash.push_back(hash.back() * P + dist[n - 1][0][0]);
+	hash.push_back((hash.back() * P + dist[n - 1][0][0]) % MOD);
 
 	function<int(int i, int j)> get_hash = [&](int i, int j) {
 		// gets the hash for the substring from i -> j

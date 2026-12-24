@@ -119,6 +119,16 @@ public class Centroid {
 
 <PySection>
 
+<Warning>
+
+This program recurses once per tree level without raising Python's default
+recursion limit of 1000, so on a path of more than about 1000 nodes it stops
+with a `RecursionError`, and it gets a runtime error on some of the CSES tests.
+Raising the limit with `sys.setrecursionlimit` avoids the error, but then the
+program is too slow for CSES.
+
+</Warning>
+
 ```py
 MAX_N = 200000
 g = [[] for i in range(MAX_N + 1)]  # graph

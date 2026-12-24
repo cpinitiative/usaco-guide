@@ -39,7 +39,7 @@ Our entire subsequence is ones, so the answer is $2^k - 1$.
 
 It's always optimal to take the smallest suffix of $[l, r]$ that
 has $K - X$ zeros. To intuitively understand this, consider the fact that
-we want to maximize the first position where we have a zero in our subsequence. Given that we need to take at least $K-X$ zeros, it's optimal take the last $K-X$ zeros in our range. Because we are
+we want to maximize the first position where we have a zero in our subsequence. Given that we need to take at least $K-X$ zeros, it's optimal to take the last $K-X$ zeros in our range. Because we are
 trying to maximize our resulting subsequence, it's also optimal to take the ones inside the suffix we end up taking.
 Note that there are other ways of maximizing the first zero position.
 
@@ -156,7 +156,7 @@ int main() {
 	/** @return the number of 1s in the range [l, r] */
 	const auto get_ones = [&](int l, int r) -> int {
 		const auto get_pref = [&](int x) -> int {
-			// we can use our prefix hash, but x might be in the middle of an interval
+			// we can use our prefix sum, but x might be in the middle of an interval
 			// thus we split our answer into our prefix sum value and a smaller interval
 			const int pos = upper_bound(begin(vals), end(vals), x) - begin(vals);
 			return pref[pos - 1] + diff[pos - 1] * (x - vals[pos - 1] + 1);

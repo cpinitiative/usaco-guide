@@ -1,0 +1,45 @@
+# Every link from the guide into itself, and every redirect in src/redirects.txt,
+# must end at a page. Build Tests crawls the built site too, but the crawl only
+# sees server-rendered links, and problem lists render their solution links in
+# the browser, so most solution pages are never visited. This reads the source
+# instead; see py/check_internal_links.py.
+name: Internal Links
+
+on:
+  pull_request:
+    branches:
+      - master
+    # A link can break from either end -- the page holding it, or the page,
+    # redirect or route it points to -- so anything that adds or removes a page
+    # counts.
+    paths:
+      - 'content/**'
+      - 'solutions/**'
+      - 'public/**'
+      - 'src/pages/**'
+      - 'src/redirects.txt'
+      - 'src/utils/books.ts'
+      - 'src/components/markdown/ResourcesList.tsx'
+      - 'src/components/markdown/ProblemsList/DivisionList/div_to_probs.json'
+      - 'py/check_internal_links.py'
+      - '.github/workflows/internal-links.yml'
+
+# A new push supersedes whatever the previous one was still checking. Cancelling
+# is scoped to pull requests: a run on master is validating what actually ships,
+# so let it finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check-internal-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      # Always the whole guide: renaming a module breaks links in other files.
+      - name: Check internal links
+        run: python py/check_internal_links.py

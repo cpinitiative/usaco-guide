@@ -318,6 +318,7 @@ int main() {
 
 ```java
 import java.io.*;
+import java.util.Arrays;
 import java.util.StringTokenizer;
 
 public class Floodfill {
@@ -385,6 +386,12 @@ flood fill and the flood fill algorithm itself:
 <CPPSection>
 
 ```cpp
+// BeginCodeSnip{Includes}
+#include <iostream>
+
+using namespace std;
+// EndCodeSnip
+
 const int MAX_N = 1000;
 
 int grid[MAX_N][MAX_N];  // the grid itself
@@ -740,7 +747,7 @@ print(room_num)
 
 ### Python Optimization: Padding
 
-We can speed up floodfill by a constant time factor using an alternate way of ensuring no out-of-bounds accessing of the grid happens. Imagine a one-cell padding on all four sides of the array, for which the cells of which are marked as already having been visited. We can then get rid of the bound checking where we check if the next cell we visit is inclusive between 0 and the dimensions of the array. These cells in the padding may be added to the queue, but when they are visited in the floodfill loop, they are skipped for being marked visited and no out-of-bounds accessing happens. Furthermore, no additional out-of-bounds cells beyond the padding are added to the queue.
+We can speed up floodfill by a constant time factor using an alternate way of ensuring no out-of-bounds accessing of the grid happens. Imagine a one-cell padding on all four sides of the array, the cells of which are marked as already having been visited. We can then get rid of the bound checking where we check if the next cell we visit is inclusive between 0 and the dimensions of the array. These cells in the padding may be added to the queue, but when they are visited in the floodfill loop, they are skipped for being marked visited and no out-of-bounds accessing happens. Furthermore, no additional out-of-bounds cells beyond the padding are added to the queue.
 
 One option for adding padding would be to start our entire grid with a filler row in the beginning, and also start each row with an element before we take in input. After input, then we can add the padding at the ends of rows and bottom of the grid. However, in python we only need to do the latter part as we can have the padding at the right and bottom of the matrix act as the padding for the left and top as the coordinate for the left and top, -1, would be interpreted as the end of the array.
 
