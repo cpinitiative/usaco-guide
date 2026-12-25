@@ -9,7 +9,7 @@ import {
  * https://github.com/cpinitiative/online-judge-modal
  */
 export const ONLINE_JUDGE_URL =
-  'https://thecodingwizard--usaco-judge-fastapi-app.modal.run';
+  'https://cpinitiative-claude--usaco-judge-fastapi-app.modal.run';
 
 export type OnlineJudgeLanguage = 'cpp' | 'java' | 'py';
 
