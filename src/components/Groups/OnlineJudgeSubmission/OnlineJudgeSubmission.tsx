@@ -25,12 +25,9 @@ const OnlineJudgeSubmission = ({
         <>
           {submission.status === 'done' && submission.verdict !== 'AC' && (
             <p>
-              Common issues: Java users should name their class Main. Remember
-              to use standard input/output instead of file input/output.
-              Finally, our grader currently has an issue that requires you to
-              output an endline (ex. \n or endl) at the end of the output. This
-              is a bug (it works on USACO without the endline) that we're
-              working on fixing.
+              Common issues: If the problem statement names an output file, such
+              as paint.out, only what your program writes to that file counts.
+              Java users should make their class public or name it Main.
             </p>
           )}
           {submission.verdict === 'CE' && (
