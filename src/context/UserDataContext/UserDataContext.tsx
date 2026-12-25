@@ -37,6 +37,8 @@ export type UserData = {
   hideModules: boolean;
   /** show ignored modules in dashboard */
   showIgnored: boolean;
+  /** wrap long lines in code blocks (otherwise they scroll horizontally) */
+  wrapCode: boolean;
   /** used for usaco monthlies table (I think) */
   divisionTableQuery: {
     division: string;
@@ -97,6 +99,7 @@ export const assignDefaultsToUserData = (data: object): UserData => {
     hideDifficulty: false,
     hideModules: false,
     showIgnored: true,
+    wrapCode: true,
     divisionTableQuery: {
       division: '',
       season: '',
