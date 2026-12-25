@@ -23,7 +23,7 @@ const NavBar = ({ alignNavButtonsRight = true }) => {
     'text-gray-500 hover:text-gray-800 dark:text-dark-med-emphasis dark:hover:text-dark-high-emphasis transition';
   return (
     <div
-      className={`flex ${
+      className={`flex print:hidden ${
         alignNavButtonsRight ? 'sm:justify-between' : 'justify-between'
       }`}
     >

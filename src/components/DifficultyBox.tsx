@@ -19,7 +19,7 @@ export default function DifficultyBox({
   return (
     <span
       className={
-        'mr-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs leading-4 font-medium ' +
+        'mr-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs leading-4 font-medium print:-ml-2.5 ' +
         difficultyClasses[difficulty]
       }
     >

@@ -31,7 +31,7 @@ export default function FocusProblem({
   // transform creates a new stacking context :(
   return (
     <div
-      className={`block shadow transition dark:bg-gray-900 mb-4${
+      className={`block shadow transition dark:bg-gray-900 print:shadow-none mb-4${
         isHovered ? '-translate-y-1 transform shadow-lg' : ''
       }`}
       id={'problem-' + problem.uniqueId}
@@ -65,7 +65,7 @@ export default function FocusProblem({
               </a>
             </div>
           </div>
-          <div className="mt-1 ml-2 flex shrink-0 items-center justify-center sm:mr-2">
+          <div className="mt-1 ml-2 flex shrink-0 items-center justify-center sm:mr-2 print:hidden">
             <div className="mr-2">
               <ProblemsListItemDropdown
                 onShowSolutionSketch={(problem: ProblemInfo) => {

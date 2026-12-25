@@ -1,4 +1,5 @@
 import React from 'react';
+import useIsPrinting from '../../hooks/useIsPrinting';
 
 export interface SpoilerProps {
   title: string;
@@ -26,7 +27,8 @@ const Spoiler = ({
   title,
   startExpanded = false,
 }: SpoilerProps): JSX.Element => {
-  const [show, setShow] = React.useState(startExpanded);
+  const [expanded, setExpanded] = React.useState(startExpanded);
+  const show = useIsPrinting() || expanded;
 
   let expandCodeBlock = false;
   const arrChildren = React.Children.toArray(children);
@@ -50,7 +52,7 @@ const Spoiler = ({
       <p
         className="flex items-start p-4"
         onClick={_e => {
-          setShow(!show);
+          setExpanded(!expanded);
         }}
         style={{ marginBottom: 0 }}
       >

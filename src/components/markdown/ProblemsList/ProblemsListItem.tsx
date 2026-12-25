@@ -39,7 +39,7 @@ export default function ProblemsListItem(
   const id = `problem-${problem.uniqueId}`;
 
   const statusCol = (
-    <ListTableCell className="font-medium whitespace-nowrap">
+    <ListTableCell className="font-medium whitespace-nowrap print:hidden">
       <div
         style={{ height: '1.25rem' }}
         className="flex items-center justify-center"
@@ -56,7 +56,7 @@ export default function ProblemsListItem(
       : null;
 
   const sourceCol = isDivisionTable ? (
-    <ListTableCell className="font-medium whitespace-nowrap">
+    <ListTableCell className="font-medium whitespace-nowrap print:pl-0">
       <a
         href={getContestURL(problem.source)}
         className={'truncate'}
@@ -68,7 +68,7 @@ export default function ProblemsListItem(
       </a>
     </ListTableCell>
   ) : (
-    <ListTableCell className="font-medium whitespace-nowrap">
+    <ListTableCell className="font-medium whitespace-nowrap print:pl-0">
       {sourceTooltip ? (
         <TextTooltip content={sourceTooltip}>{problem.source}</TextTooltip>
       ) : (
@@ -127,13 +127,15 @@ export default function ProblemsListItem(
               </ListTableCell>
             )
           : difficultyCol)}
-      <ListTableCell className="font-medium whitespace-nowrap">
+      <ListTableCell
+        className={`font-medium whitespace-nowrap ${props.showTags ? '' : 'print:hidden'}`}
+      >
         {problem.tags && problem.tags.length ? (
           <details
             open={props.showTags}
             className="dark:text-dark-med-emphasis text-gray-500"
           >
-            <summary>Show Tags</summary>
+            <summary className="print:hidden">Show Tags</summary>
             <span className="text-xs">{problem.tags.sort().join(', ')}</span>
           </details>
         ) : null}
@@ -151,7 +153,7 @@ export default function ProblemsListItem(
           )}
         </ListTableCell>
       )}
-      <td className="pr-2 text-center md:pr-3">
+      <td className="pr-2 text-center md:pr-3 print:hidden">
         <ProblemsListItemDropdown {...props} isFocusProblem={false} />
       </td>
     </ListTableRow>
