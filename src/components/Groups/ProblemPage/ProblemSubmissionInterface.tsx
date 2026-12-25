@@ -169,10 +169,10 @@ export default function ProblemSubmissionInterface({
       </div>
       <div className="mt-1 text-sm text-gray-900 dark:text-gray-300">
         <>
-          If the problem statement names an input and an output file, such as
-          paint.in and paint.out, your program has to use them. Otherwise, use
-          standard input/output. When using Java, make your class public or name
-          it Main. You can use{' '}
+          All problems submitted through this website can use standard
+          input/output. If the problem statement names files, such as paint.in
+          and paint.out, you can use those instead. When using Java, make your
+          class public or name it Main. You can use{' '}
           <a
             href="https://ide.usaco.guide/"
             target="_blank"

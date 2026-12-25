@@ -25,8 +25,8 @@ const OnlineJudgeSubmission = ({
         <>
           {submission.status === 'done' && submission.verdict !== 'AC' && (
             <p>
-              Common issues: If the problem statement names an output file, such
-              as paint.out, only what your program writes to that file counts.
+              Common issues: If your program creates the output file named in
+              the problem statement, such as paint.out, only that file counts.
               Java users should make their class public or name it Main.
             </p>
           )}

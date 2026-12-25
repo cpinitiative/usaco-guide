@@ -142,6 +142,8 @@ export async function judgeSubmission({
         source_code: sourceCode,
         compiler_options: COMPILER_OPTIONS[language],
         language: JUDGE_LANGUAGE[language],
+        // Older USACO problems use files. Accept answers on stdout there, too.
+        allow_stdout: true,
       }),
     });
   } catch (e) {
