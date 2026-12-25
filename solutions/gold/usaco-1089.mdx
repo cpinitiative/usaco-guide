@@ -1,0 +1,84 @@
+---
+id: usaco-1089
+source: USACO Gold 2021 January
+title: Uddered but not Herd
+author: Aarav Sethi
+---
+[Official Analysis (C++, Java)](https://usaco.org/current/data/sol_prob1_gold_jan21.html)
+
+## Explanation
+The first subtask has $N \leq 8$, and the second has $N \leq 20$, the subtask statement does not reveal the number directly.
+
+The main idea is that rather than testing every permutation of the alphabet, you could use [Bitmask DP](/gold/dp-bitmasks) on a subset of characters. For every subset store the minimum number of times the alphabet would need to restart with only characters of that subset.
+
+This would cover every subset, for example:
+- $\{1\} -> \{1, 2\}$ -> $\{1,2,3\}$ (1, 2, 3)
+- $\{2\} -> \{2, 3\}$ -> $\{1,2,3\}$ (2, 3, 1)
+- $\{3\} -> \{1, 3\}$ -> $\{1,2,3\}$ (3, 1, 2)
+
+The transitions could be implemented by seeing whenever you insert character $a$, for every character $b$ already in the set count how many times it follows character $a$, and add to the state. This can be precomputed as `appears[a][b] = number of times you see a then b`.
+
+> Do note, you would need to compress the characters to integers rather than directly treating them as characters or indices $1...26$ since it would fail on inputs where $N > 20$.
+
+## Implementation
+
+**Time Complexity:** $\mathcal{O}(N^2 \cdot 2^N)$
+
+<LanguageSection>
+
+<CPPSection>
+
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+	string s;
+	cin >> s;
+
+	// Create a character mapping
+	vector<int> charMap(26, -1);
+	vector<char> chars;
+	for (int i = 0; i < s.size(); i++) {
+		int x = s[i] - 'a';
+		if (charMap[x] == -1) {
+			charMap[x] = chars.size();
+			chars.push_back(x);
+		}
+	}
+
+	// Precompute how much times a certain pair appears
+	vector<vector<int>> appears(chars.size(), vector<int>(chars.size(), 0));
+	for (int i = 1; i < s.size(); i++) {
+		int x = s[i - 1] - 'a', y = s[i] - 'a';
+		x = charMap[x];
+		y = charMap[y];
+		appears[x][y]++;
+	}
+
+	// Solve using DP
+	vector<int> dp(1 << chars.size(), INT_MAX);
+	dp[0] = 1;
+	for (int previousMask = 0; previousMask < (1 << chars.size()); previousMask++) {
+		if (dp[previousMask] == INT_MAX) continue;  // not computed yet
+
+		for (int c = 0; c < chars.size(); c++) {
+			if (previousMask & (1 << c)) continue;  // bit should not be on
+
+			int newMask = previousMask | (1 << c);
+			int addedCost = 0;
+			for (int x = 0; x < chars.size(); x++) {
+				if (!(newMask & (1 << x))) continue;
+				addedCost += appears[x][c];
+			}
+
+			dp[newMask] = min(dp[newMask], dp[previousMask] + addedCost);
+		}
+	}
+	cout << dp[(1 << chars.size()) - 1] << "\n";  // Minimum cost for a complete set
+}
+```
+
+</CPPSection>
+
+</LanguageSection>
