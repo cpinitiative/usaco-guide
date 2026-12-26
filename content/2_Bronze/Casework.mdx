@@ -161,65 +161,67 @@ print(f"{minimum}\n{maximum}", file=open("herding.out", "w"))
 </LanguageSection>
 
 </Spoiler>
-
-## Problems
-
-<Problems problems="casework" />
 # Check Your Understanding
 
 <Quiz>
   <Quiz.Question>
-    In the USACO Bronze problem **Sleepy Cow Herding**, three cows are initially placed at distinct integer positions $a < b < c$ on a number line. When is the **minimum** number of moves needed to group all three cows together equal to $1$?
+    Which of the following best describes the primary goal of breaking a problem down using **casework**?
     <Quiz.Answer>
-      Whenever $c - a = 2$ (all three cows are already consecutive).
+      To avoid analyzing edge cases by handling all inputs with a single formula.
       <Quiz.Explanation>
-        Incorrect. If $c - a = 2$, the three cows are already in consecutive positions, so $0$ moves are required.
+        Incorrect. Casework explicitly separates distinct scenarios and edge cases so each one can be analyzed accurately on its own.
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer correct>
-      When the cows are not already consecutive, and either $b - a = 2$ or $c - b = 2$.
+      To partition all possible scenarios into mutually exclusive cases that can be solved separately, while reusing shared logic across similar cases.
       <Quiz.Explanation>
-        Correct. If two adjacent cows have exactly one empty space between them (a difference of $2$), the third cow on the far end can jump straight into that middle gap in a single move.
+        Correct. Dividing a problem into distinct cases allows you to solve each case independently and spot structural similarities so multiple cases can share the same method.
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer>
-      When both gaps $b - a$ and $c - b$ are strictly greater than $2$.
+      To reduce the time complexity of any brute-force algorithm from exponential to $\mathcal{O}(1)$.
       <Quiz.Explanation>
-        Incorrect. If both gaps are greater than $2$, no single jump can immediately place all three cows into consecutive positions; it always takes $2$ moves in that case.
+        Incorrect. While casework often simplifies logic or avoids unnecessary simulation, it is a problem-solving technique rather than a guarantee of $\mathcal{O}(1)$ runtime.
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer>
-      Whenever $c - a$ is an odd number.
+      To sort the input data in ascending order before running binary search.
       <Quiz.Explanation>
-        Incorrect. Whether $c - a$ is odd or even does not determine if a single move suffices—for example, positions $1, 2, 6$ have $c - a = 5$ (odd) yet still require $2$ moves.
+        Incorrect. Sorting and binary search are separate techniques; casework is about partitioning scenarios by their structural properties.
       </Quiz.Explanation>
     </Quiz.Answer>
   </Quiz.Question>
   <Quiz.Question>
-    In **Sleepy Cow Herding** with sorted cow positions $a < b < c$, how do we determine the **maximum** number of moves Farmer John can make before the cows become consecutive?
+    Suppose you are counting valid configurations of a grid using casework by splitting the problem into two cases: configurations with symmetry ($14$ valid arrangements) and configurations without symmetry ($22$ valid arrangements), where $4$ configurations were accidentally counted in both cases. How many unique valid configurations exist in total?
     <Quiz.Answer>
-      $\min(b - a, c - b) - 1$
+      $36$
       <Quiz.Explanation>
-        Incorrect. Taking the minimum gap wastes the larger empty region; to maximize moves, we want to step one space at a time across the larger gap.
+        Incorrect. Simply adding $14 + 22 = 36$ double-counts the $4$ overlapping configurations; cases must be mutually exclusive (or adjusted using the Principle of Inclusion-Exclusion).
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer correct>
-      $\max(b - a, c - b) - 1$
+      $32$
       <Quiz.Explanation>
-        Correct. Each move shrinks the active span by at least $1$, and by alternating the two cows on the side of the larger gap, we can visit every empty position in $\max(b - a, c - b) - 1$ moves.
+        Correct. When cases overlap, we subtract the intersection to avoid double-counting: $14 + 22 - 4 = 32$.
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer>
-      $(b - a) + (c - b) - 2$
+      $40$
       <Quiz.Explanation>
-        Incorrect. We cannot traverse both empty gaps completely because the very first move must jump an endpoint cow past the middle cow, permanently sacrificing one of the two gaps.
+        Incorrect. Overlapping configurations should be subtracted rather than added ($14 + 22 + 4 = 40$).
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer>
-      $c - a$
+      $18$
       <Quiz.Explanation>
-        Incorrect. $c - a$ counts the total span including occupied positions and the sacrificed smaller gap, overcounting the possible moves.
+        Incorrect. Subtracting the entire first case ($22 - 4 = 18$) omits the $10$ configurations that only belong to the first case.
       </Quiz.Explanation>
     </Quiz.Answer>
   </Quiz.Question>
 </Quiz>
+
+
+
+## Problems
+
+<Problems problems="casework" />
