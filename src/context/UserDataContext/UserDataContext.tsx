@@ -424,7 +424,7 @@ export const UserDataProvider = ({
       if (firebaseUser) {
         // Never take CREATING_ACCOUNT_FOR_FIRST_TIME from the imported file;
         // it's copied over from the existing Firebase doc instead.
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
         const { CREATING_ACCOUNT_FOR_FIRST_TIME: _, ...importedData } =
           data as any;
         const userDoc = doc(
