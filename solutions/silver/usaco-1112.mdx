@@ -9,7 +9,7 @@ author: John Zhou
 
 ## Explanation
 
-Firstly, let's consider solving this problem in 1D, where we pick intervals from the list $g(j)$, the values for an $1\times N$ pasture.
+Firstly, let's consider solving this problem in 1D, where we pick intervals from the list $g(j)$, the values for a $1\times N$ pasture.
 
 Let $g'(j)$ be $-1$ if $g(j)<100$, $0$ if $g(j)=100$, and $1$ if $g(j)>100$.
 We must find a range of $j$'s in which there are no $-1$'s, and at least one $0$.
@@ -20,7 +20,7 @@ Next, we sweep $j$ from $1$ to $N$, and keep track of the last index at which we
 For an interval to be picked, it must include a $0$, so the starting index must be no later than the last $0$ we encounter;
 the interval cannot include a $-1$, so the starting index must be later than the last $-1$ we encounter.
 Thus, any range with a starting index in the range $(j_{-1}, j_0]$ and an ending index at $j$ works, provided $j_{-1}<j_0$ and $g'(j)\in\{0,1\}$.
-Therr are are $j_0-j_{-1}$ intervals; we accumulate those numbers if the conditions are satisfied to get our answer.
+There are $j_0-j_{-1}$ intervals; we accumulate those numbers if the conditions are satisfied to get our answer.
 We initialize both $j_0$ and $j_{-1}$ to $0$, so that they produce no accumulation initially, and that all possibilities of $(0, j_0]$ will be counted if a $-1$ has not occurred yet.
 
 Now, we generalize this onto two dimensions, where we pick subrectangles from an $N\times N$ pasture. We denote the values in the pasture $G(i, j)$ for $i,j\in[1,N]$.
@@ -69,7 +69,7 @@ int main() {
 		for (int j = 1; j <= n; j++) g_prime[j] = 1;
 
 		for (int i2 = i1; i2 <= n; i2++) {
-			// i_0 and i_{-1} in explanation, respectively
+			// j_0 and j_{-1} in explanation, respectively
 			int last_zero = 0, last_neg = 0;
 			for (int j = 1; j <= n; j++) {
 				// Update g'

@@ -91,7 +91,8 @@ int main() {
 ```py
 MOD = 1000000007
 
-n = int(open("help.in".readline()))
+filein = open("help.in")
+n = int(filein.readline())
 
 # If the segment is open the value will be positive else negative
 a = [0] * (2 * n + 1)
@@ -141,8 +142,8 @@ To control this, **sort the segments by their left endpoints**. This means that 
 
 We also know that our new segment forms a new disjoint segment if and only if it merges with previous segments that don't intersect with it. Therefore, the transition formula is,
 
-If $x$ is the number of previous segments that don't intsersect $segment_k$,
-$c_{k+1} = c_k + 2^x$
+If $x$ is the number of previous segments that don't intersect $\texttt{seg}_{k+1}$,
+$c_{k+1} = 2c_k + 2^x$
 
 To count the $x$, we use an indexed set that stores the right endpoints of previous segments. We can use its `order_of_key` function to determine the number of previous segments that end before our left endpoint.
 

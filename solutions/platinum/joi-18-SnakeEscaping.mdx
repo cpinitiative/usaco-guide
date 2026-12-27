@@ -6,7 +6,7 @@ author: Kai Wang
 ---
 
 We use SOS DP to compute $super[mask]$ and $sub[mask]$, which denote
-$\sum\limits_{mask\in S} a_S$ and $\sum\limits_{S\in mask} a_S$ respectively.
+$\sum\limits_{mask\subseteq S} a_S$ and $\sum\limits_{S\subseteq mask} a_S$ respectively.
 
 For a query, let $A$ be the set of $0$'s, $B$ be the set of $1$'s, and $C$ be
 the set of $?$'s. By Pigeonhole principle, $\min\{A,B,C\}\le 6$, and I claim we
@@ -17,10 +17,10 @@ and 1's at B. Since there are $2^{|C|}$ subsets, this takes
 $\mathcal{O}(2^{|C|})$ operations.
 
 Otherwise, we can answer queries with the **principle of inclusion-exclusion**.
-The answer is simply $\sum\limits_{a\in A} super[B | a] (-1)^{|a|}$, which we
+The answer is simply $\sum\limits_{a\subseteq A} super[B | a] (-1)^{|a|}$, which we
 can calculate in $\mathcal{O}(2^{|A|})$.
 
-The answer is also $\sum\limits_{b\in B} sub[C | b] (-1)^{|B|-|b|}$, which we
+The answer is also $\sum\limits_{b\subseteq B} sub[C | b] (-1)^{|B|-|b|}$, which we
 can calculate in $\mathcal{O}(2^{|B|})$. They can be computed efficiently with
 submask enumeration. For a detailed explanation on how submask enumeration
 works, check

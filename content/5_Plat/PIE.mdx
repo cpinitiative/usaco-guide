@@ -22,7 +22,7 @@ frequency: 1
 
 The inclusion-exclusion principle relates to finding the size of the union of some sets.
 
-Verbally it can be stated as following:
+Verbally it can be stated as follows:
 <center>
 
 Sum the sizes of the sets separately, subtract the sizes of all pairwise intersections of the sets, add back the sizes of intersections of triples of the sets, subtract the size of quadruples of the sets, ...
@@ -38,12 +38,12 @@ $$
 Written in a compact form:
 
 $$
-\bigg|\bigcup_{i=1}^nA_i \bigg|= \sum_{0 \neq J \in \{1, 2,\dots,n\} } (-1)^{|J|-1} \bigg| \bigcap_{j \in J} A_j \bigg|
+\bigg|\bigcup_{i=1}^nA_i \bigg|= \sum_{\emptyset \neq J \subseteq \{1, 2,\dots,n\} } (-1)^{|J|-1} \bigg| \bigcap_{j \in J} A_j \bigg|
 $$
 
 ## Mobius Function
 
-The [Mobius function](https://en.wikipedia.org/wiki/M%C3%B6bius_function) is a multiplicative function that comes in handy when dealing with inclusion-exclusion technique and divisors-related problems. It has values in $\{-1, 0, 1\}$  depending on number's factorization.
+The [Mobius function](https://en.wikipedia.org/wiki/M%C3%B6bius_function) is a multiplicative function that comes in handy when dealing with inclusion-exclusion technique and divisors-related problems. It has values in $\{-1, 0, 1\}$  depending on the number's factorization.
 
 $$
 \mu(n)=\begin{cases}
@@ -85,7 +85,7 @@ for (int i = 1; i < VALMAX; i++) {
 
 ## Explanation
 
-A perfect application for inclusion-exclusion principle and mobius function. In this particular case the set $A_i$ - previously mentioned in the tutorial section - denotes how many numbers are divisible with $i^2$ and we're asked to find out $\bigg| \bigcup_{i=1}^{\sqrt{n}} A_i \bigg|$. The precomputed mobius array tells whether to add or subtract $A_i$.
+A perfect application for inclusion-exclusion principle and mobius function. In this particular case the set $A_i$ - previously mentioned in the tutorial section - denotes how many numbers are divisible with $i^2$ and we're asked to find out $n - \bigg| \bigcup_{i=2}^{\sqrt{n}} A_i \bigg|$. The precomputed mobius array tells whether to add or subtract $A_i$.
 
 ## Implementation
 
@@ -100,7 +100,7 @@ A perfect application for inclusion-exclusion principle and mobius function. In 
 
 using namespace std;
 
-const int VALMAX = 1e7;
+const int VALMAX = 1e7 + 1;
 
 int mobius[VALMAX];
 
@@ -228,13 +228,13 @@ A dynamic programming approach with bitmasking would look like this:
 
 $dp[i][mask] = \text{the number of strings of length i that match all the patterns in set, but none other patterns. } $ The recurrence is:
 $$
-dp[i][mask \& j]=dp[i-1][j]\text{ where j is a set of patterns that match character c at position i}
+dp[i][mask \& j] \mathrel{+}= dp[i-1][j]\text{ where mask is the set of patterns that match character c at position i}
 $$
 The following code illustrates this:
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(M \cdot N \cdot 2^N)$, where $M$ is size of each strings in patterns and $N$ is the size of patterns.
+**Time Complexity:** $\mathcal{O}(26 \cdot M \cdot 2^N)$, where $M$ is the size of each string in patterns and $N$ is the size of patterns.
 
 <LanguageSection>
 <CPPSection>
@@ -278,9 +278,9 @@ int howMany(vector<string> patterns, int k) {
 
 The problem can also be solved using the inclusion exclusion principle.
 
-An important observation is that we can easily count the strings that satisfy some specific patterns. Simply iterate through the positions of all patterns. If all the patterns contain $?$ then we can use any letter from $a$ to $z$ giving us $26$ solution, otherwise we can only put the fixed letter contained by a pattern. The answer is the product.
+An important observation is that we can easily count the strings that satisfy some specific patterns. Simply iterate through the positions of all patterns. If all the patterns contain $?$ then we can use any letter from $a$ to $z$ giving us $26$ solutions, otherwise we can only put the fixed letter contained by a pattern. The answer is the product.
 
-Iterate over subsets - denoted by $A$ - of patterns consisting of exactly $k$ strings. For this specific subset count the number of string that can only match all the patterns in subset $A$. Apply the inclusion-exclusion principle over all supersets $B$ such that $A \subset B$.
+Iterate over subsets - denoted by $A$ - of patterns consisting of exactly $k$ strings. For this specific subset count the number of strings that can only match all the patterns in subset $A$. Apply the inclusion-exclusion principle over all supersets $B$ such that $A \subset B$.
 
 $$
 solve(A) = \sum_{B \supseteq A} (-1)^{|B|-k} \cdot f(B)
@@ -308,11 +308,11 @@ int howMany(vector<string> patterns, int k) {
 	int m = patterns[0].size();
 	int ans = 0;
 	for (int mask = 0; mask < (1 << n); mask++) {
-		// subsets with exactly k patterns matters
+		// only subsets with exactly k patterns matter
 		if (__builtin_popcount(mask) != k) { continue; }
-		// iterate over all superset of current subset mask
-		for (int supermask = mask; supermask < (1 << n); supermask++) {
-			if ((mask & supermask) != mask) { continue; }
+		// iterate over all supersets of the current subset mask
+		for (int supermask = mask; supermask < (1 << n);
+		     supermask = (supermask + 1) | mask) {
 			int sign = ((__builtin_popcount(supermask) - k) & 1 ? -1 : 1);
 			int freq = 1;  // checks how many valid strings satisfy the supermask
 			for (int i = 0; i < m; i++) {

@@ -16,7 +16,7 @@ This may seem like a bit of a deus ex machina, but we can claim the following:
 
 Why is this? Well, since we consider the edges in non-decreasing order of weight, $A$ and $B$ already sharing a path would imply that they can be connected by edges of lesser length than the $k$-th minimal length edge.
 
-Notice how similar this idea of considering edges in order non-decreaasing weight and adding edges between disconnected nodes is to [Kruskal's Algorithm](/gold/mst#kruskals).
+Notice how similar this idea of considering edges in order of non-decreasing weight and adding edges between disconnected nodes is to [Kruskal's Algorithm](/gold/mst#kruskals).
 This gives us the idea that if the given distance matrix is of a weighted tree,
 then that weighted tree must be the [Minimum Spanning Tree (MST)](/gold/mst) of the original graph, given by the distance matrix!
 
@@ -60,7 +60,7 @@ int find(int x) {
 void Union(int a, int b) {
 	a = find(a), b = find(b);
 	if (a == b) return;
-	if (sz[a] > sz[b]) swap(a, b);
+	if (sz[a] < sz[b]) swap(a, b);
 	par[b] = a;
 	sz[a] += sz[b];
 }

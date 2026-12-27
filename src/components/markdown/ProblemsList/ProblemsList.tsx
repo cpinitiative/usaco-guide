@@ -10,6 +10,7 @@ import {
   useSetProblemListPage,
   useShowTagsSetting,
 } from '../../../context/UserDataContext/properties/simpleProperties';
+import useIsPrinting from '../../../hooks/useIsPrinting';
 import { ProblemInfo } from '../../../models/problem';
 import { ListTable } from '../ListTable/ListTable';
 import { DivisionProblemInfo } from './DivisionList/DivisionProblemInfo';
@@ -185,9 +186,11 @@ export function ProblemsList(unannotatedProps: ProblemsListProps): JSX.Element {
     if (isUserDataLoaded) setStoredPage(pageKey, newPage);
   };
 
-  const shownProblems = isPaginated
-    ? props.problems!.slice(page * pageSize!, (page + 1) * pageSize!)
-    : props.problems!;
+  const isPrinting = useIsPrinting();
+  const shownProblems =
+    isPaginated && !isPrinting
+      ? props.problems!.slice(page * pageSize!, (page + 1) * pageSize!)
+      : props.problems!;
 
   return (
     <>

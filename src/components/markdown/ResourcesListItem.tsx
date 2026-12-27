@@ -20,7 +20,7 @@ export default function ResourcesListItem({
   const id = `resource-${encodeURIComponent(resource.url!)}`;
 
   const statusCol = (
-    <ListTableCell className="pl-4 font-medium whitespace-nowrap sm:pl-6">
+    <ListTableCell className="pl-4 font-medium whitespace-nowrap sm:pl-6 print:hidden">
       <div
         style={{ height: '1.25rem' }}
         className="flex items-center justify-center"
@@ -30,7 +30,7 @@ export default function ResourcesListItem({
     </ListTableCell>
   );
   const sourceCol = (
-    <ListTableCell className="dark:text-dark-med-emphasis whitespace-nowrap text-gray-500">
+    <ListTableCell className="dark:text-dark-med-emphasis whitespace-nowrap text-gray-500 print:pl-0">
       {resource.source && (
         <>
           {resource.sourceDescription ? (
@@ -136,7 +136,7 @@ export default function ResourcesListItem({
       {sourceCol}
       {urlCol}
       {childrenCol}
-      <td className="pr-2 text-center md:pr-3">{more}</td>
+      <td className="pr-2 text-center md:pr-3 print:hidden">{more}</td>
     </ListTableRow>
   );
 }

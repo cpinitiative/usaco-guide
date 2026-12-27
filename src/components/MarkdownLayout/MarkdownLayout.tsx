@@ -56,7 +56,7 @@ const ContentContainer = ({ children, tableOfContents, wide = false }) => {
 
   return (
     <main
-      className="relative overflow-x-hidden pt-6 focus:outline-hidden lg:pt-2"
+      className="relative overflow-x-hidden pt-6 focus:outline-hidden lg:pt-2 print:overflow-visible"
       tabIndex={0}
     >
       <div className="mx-auto">
@@ -64,7 +64,7 @@ const ContentContainer = ({ children, tableOfContents, wide = false }) => {
           {/* Placeholder for the sidebar */}
           {!isDesktopSidebarHidden && (
             <div
-              className="order-1 hidden shrink-0 lg:block"
+              className="order-1 hidden shrink-0 lg:block print:hidden"
               style={{ width: '20rem' }}
             />
           )}
@@ -78,7 +78,7 @@ const ContentContainer = ({ children, tableOfContents, wide = false }) => {
               its right edge stays in the same place as when the sidebar is
               visible. */}
           <div
-            className={`order-2 w-0 min-w-0 flex-1 overflow-x-auto px-4 sm:px-6 lg:px-8 ${
+            className={`order-2 w-0 min-w-0 flex-1 overflow-x-auto px-4 sm:px-6 lg:px-8 print:overflow-visible ${
               wide
                 ? isDesktopSidebarHidden
                   ? 'max-w-7xl lg:max-w-[100rem]'
@@ -88,7 +88,7 @@ const ContentContainer = ({ children, tableOfContents, wide = false }) => {
                   : 'max-w-4xl'
             }`}
           >
-            <div className="hidden lg:block">
+            <div className="hidden lg:block print:hidden">
               <NavBar />
               <div className="h-8" />
             </div>

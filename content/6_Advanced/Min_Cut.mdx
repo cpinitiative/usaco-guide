@@ -58,7 +58,7 @@ The **min-cut max-flow theorem** states that in general, we can always achieve s
 > The maximum value of an $s$-$t$ flow equals the minimum capacity of an
 > $s$-$t$ cut.
 
-To show tightness, we just need to construct a flow $f$ and cut $(S, T)$ such that $\operatorname{val}(f) = \operatorname{cap}(S, T)$. To do this, we will let $f$ be any maximum flow, then use the fact that $f$ cannot have any remaining augmenting paths to construct a minimum capacity $(S, T)$ cut. In fact, it turns out this cut can be constructed by letting $S$ be the set of nodes reachable from $S$ in the residual graph (and $T$ be the set of all other nodes, i.e. $V - S$). To see why this is the case, consider the following diagram:
+To show tightness, we just need to construct a flow $f$ and cut $(S, T)$ such that $\operatorname{val}(f) = \operatorname{cap}(S, T)$. To do this, we will let $f$ be any maximum flow, then use the fact that $f$ cannot have any remaining augmenting paths to construct a minimum capacity $(S, T)$ cut. In fact, it turns out this cut can be constructed by letting $S$ be the set of nodes reachable from $s$ in the residual graph (and $T$ be the set of all other nodes, i.e. $V - S$). To see why this is the case, consider the following diagram:
 ![600|center](/content/6_Advanced/Min_Cut/mcmf.png)
 
 By definition, the red edges must be saturated to capacity, otherwise nodes in $S$ would be able to reach nodes in $T$. Similarly, the blue edges must have 0 flow. Therefore, the flow across this cut equals the capacity of this cut, as desired.
@@ -87,7 +87,7 @@ $2N+1$, and the following edges:
   $\infty$.
 
 First we find a max flow, which tells us the number of edges with capacity 1 we
-need to cut. To find the min cut itself, BFS from the source once more time.
+need to cut. To find the min cut itself, BFS from the source one more time.
 Edges $(a,b)$ connecting vertices that are reachable from the source
 (`lev[a] != -1`) to vertices that aren't (`lev[b] == -1`) are part of the
 minimum cut. In this case, each of these edges must be of the form $(0,i)$ or
@@ -98,6 +98,32 @@ Note that edges of the form $r\to N+c$ can't be cut because they have capacity
 $\infty$.
 
 ```cpp
+// BeginCodeSnip{Benq Template}
+#include <bits/stdc++.h>
+using namespace std;
+
+using ll = long long;
+using vi = vector<int>;
+template <class T> using V = vector<T>;
+
+const int MOD = 1e9 + 7;
+
+#define sz(x) int((x).size())
+#define rsz resize
+#define ft front()
+#define pb push_back
+#define FOR(i, a, b) for (int i = (a); i < (b); ++i)
+#define F0R(i, a) FOR(i, 0, a)
+#define trav(a, x) for (auto &a : x)
+
+template <class... T> void re(T &...t) { ((cin >> t), ...); }
+template <class T, class... U> void ps(const T &t, const U &...u) {
+	cout << t;
+	((cout << ' ' << u), ...);
+	cout << '\n';
+}
+// EndCodeSnip
+
 struct Dinic {     // flow template
 	using F = ll;  // flow type
 	struct Edge {
@@ -205,32 +231,33 @@ find the size of a maximum antichain in the remaining graph, which as mentioned
 in CPH is just an instance of minimum path cover.
 
 ```cpp
-TopoSort<500> T;
+// uses Dinic from the solution above
 int n, m;
-bool link[500][500];
-vi out[500];
-Dinic<1005> D;
+bool reach[500][500];
 
 int main() {
-	setIO();
 	re(n, m);
 	F0R(i, m) {
 		int x, y;
 		re(x, y);
-		T.ae(x, y);
-		link[x][y] = 1;
+		reach[x][y] = 1;
 	}
-	F0R(k, n) F0R(a, n) F0R(b, n) link[a][b] |= link[a][k] & link[k][b];
-	T.sort(n);
+	F0R(k, n) F0R(a, n) F0R(b, n) reach[a][b] |= reach[a][k] & reach[k][b];
 	vi bad;
-	F0R(i, n) if (T.in[i]) bad.pb(i);  // cannot be part of S
-	trav(a, bad) F0R(i, n) link[a][i] = link[i][a] = 0;
+	F0R(i, n) {
+		bool after_cycle = 0;
+		F0R(a, n) after_cycle |= reach[a][a] & reach[a][i];
+		if (after_cycle) bad.pb(i);  // cannot be part of S
+	}
+	trav(a, bad) F0R(i, n) reach[a][i] = reach[i][a] = 0;
+	Dinic D;
+	D.init(2 * n + 2);
 	F0R(i, n) {
 		D.ae(2 * n, i, 1);
 		D.ae(i + n, 2 * n + 1, 1);
 	}
-	F0R(i, n) F0R(j, n) if (link[i][j]) D.ae(i, n + j, 1);
-	int chain = n - sz(bad) - D.maxFlow(2 * n + 2, 2 * n, 2 * n + 1);
+	F0R(i, n) F0R(j, n) if (reach[i][j]) D.ae(i, n + j, 1);
+	int chain = n - sz(bad) - D.maxFlow(2 * n, 2 * n + 1);
 	ps(chain);
 }
 ```

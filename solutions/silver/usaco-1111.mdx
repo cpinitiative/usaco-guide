@@ -93,6 +93,18 @@ all her ancestors and return to the present.
 
 **Time Complexity:** $\mathcal{O}(N \log N)$
 
+<Warning>
+
+In the C++ and Python programs, two Ox years 12 apart count as 12 years that can
+be skipped, although those years hold an ancestor. For $K = 2$ and ancestors
+born 1 and 13 years ago they print 12 instead of 24.
+
+When there are fewer than $K - 1$ gaps, as for $K = 3$ and ancestors born 1, 2
+and 3 years ago, the C++ and Python programs also read past the end of `gaps`;
+the Python program crashes.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -162,8 +174,7 @@ public class yearOfTheCow {
 		// gaps between Ox years (excluding endpoints)
 		List<Integer> gaps = new ArrayList<>();
 		for (int i = 1; i < years.size(); i++) {
-			gaps.add(years.get(i) - years.get(i - 1) -
-			         (years[i] - years[i - 1] == 12 ? 0 : 12));
+			gaps.add(years.get(i) - years.get(i - 1) - 12);
 		}
 
 		gaps.sort(Collections.reverseOrder());
@@ -173,7 +184,7 @@ public class yearOfTheCow {
 		io.close();
 	}
 
-	// BeginCodeSnip{Kattio}
+	// CodeSnip{Kattio}
 }
 ```
 

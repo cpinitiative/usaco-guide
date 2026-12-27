@@ -1,4 +1,9 @@
-import { olympiads, ProblemInfo, probSources } from '../../../models/problem';
+import {
+  getContestURL,
+  olympiads,
+  ProblemInfo,
+  probSources,
+} from '../../../models/problem';
 import { UsacoTableProgress } from '../../Dashboard/DashboardProgress';
 import DifficultyBox from '../../DifficultyBox';
 import TextTooltip from '../../Tooltip/TextTooltip';
@@ -34,7 +39,7 @@ export default function ProblemsListItem(
   const id = `problem-${problem.uniqueId}`;
 
   const statusCol = (
-    <ListTableCell className="font-medium whitespace-nowrap">
+    <ListTableCell className="font-medium whitespace-nowrap print:hidden">
       <div
         style={{ height: '1.25rem' }}
         className="flex items-center justify-center"
@@ -50,31 +55,10 @@ export default function ProblemsListItem(
           olympiads[problem.source as keyof typeof olympiads]?.[1])
       : null;
 
-  let resultsUrl = ''; // used only for division tables
-  if (isDivisionTable) {
-    const parts = problem.source.split(' ');
-    parts[0] = parts[0].substring(2);
-
-    if (parseInt(parts[0]) >= 26) {
-      // season26contest1results
-      let index = 0;
-      if (parts[1] == 'First') index = 1;
-      else if (parts[1] == 'Second') index = 2;
-      else if (parts[1] == 'Third') index = 3;
-      else if (parts[1] == 'Fourth') index = 4; // unsure of how US Open will be formatted yet, for now just use fourth + 4.
-
-      resultsUrl = `http://www.usaco.org/index.php?page=season${parts[0]}contest${index}results`;
-    } else {
-      // dec24results
-      if (parts[1] === 'US') parts[1] = 'open';
-      else parts[1] = parts[1].toLowerCase().substring(0, 3);
-      resultsUrl = `http://www.usaco.org/index.php?page=${parts[1]}${parts[0]}results`;
-    }
-  }
   const sourceCol = isDivisionTable ? (
-    <ListTableCell className="font-medium whitespace-nowrap">
+    <ListTableCell className="font-medium whitespace-nowrap print:pl-0">
       <a
-        href={resultsUrl}
+        href={getContestURL(problem.source)}
         className={'truncate'}
         style={{ maxWidth: '15rem' }}
         target="_blank"
@@ -84,7 +68,7 @@ export default function ProblemsListItem(
       </a>
     </ListTableCell>
   ) : (
-    <ListTableCell className="font-medium whitespace-nowrap">
+    <ListTableCell className="font-medium whitespace-nowrap print:pl-0">
       {sourceTooltip ? (
         <TextTooltip content={sourceTooltip}>{problem.source}</TextTooltip>
       ) : (
@@ -143,13 +127,15 @@ export default function ProblemsListItem(
               </ListTableCell>
             )
           : difficultyCol)}
-      <ListTableCell className="font-medium whitespace-nowrap">
+      <ListTableCell
+        className={`font-medium whitespace-nowrap ${props.showTags ? '' : 'print:hidden'}`}
+      >
         {problem.tags && problem.tags.length ? (
           <details
             open={props.showTags}
             className="dark:text-dark-med-emphasis text-gray-500"
           >
-            <summary>Show Tags</summary>
+            <summary className="print:hidden">Show Tags</summary>
             <span className="text-xs">{problem.tags.sort().join(', ')}</span>
           </details>
         ) : null}
@@ -167,7 +153,7 @@ export default function ProblemsListItem(
           )}
         </ListTableCell>
       )}
-      <td className="pr-2 text-center md:pr-3">
+      <td className="pr-2 text-center md:pr-3 print:hidden">
         <ProblemsListItemDropdown {...props} isFocusProblem={false} />
       </td>
     </ListTableRow>

@@ -14,14 +14,14 @@ We can binary search over the largest possible median that is possible to achiev
 To check whether a median at least $x$ is achievable on an interval, we need to count the number of elements that are $\ge x$ and the number of elements that are $< x$.
 
 If the number of elements $\ge x$ is greater than the number of elements $< x$, we can say that this median is achievable.
-Note that there must be strictly more elements greater than or equal to $x$ than less than $x$ because of how the problem defines the median for subarrays even sizes.
+Note that there must be strictly more elements greater than or equal to $x$ than less than $x$ because of how the problem defines the median for subarrays of even sizes.
 
 Let $f(i)$ be the number of elements in the prefix that are $\ge x$ - the number of elements in the prefix that are $< x$.
 
 We can prove that if $f(i) - f(j) > 0$ and $i \ge j + k$, it is possible to have a median of $x$.
 This is because on the range from $i$ to $j$ there will be more elements greater than or equal to $x$ than less than $x$ which means that the median will also be greater than or equal to $x$.
 
-From here we can perform a linear search for the max difference keeping track of the minimum element in the prefix $f(0\dots i-k)$ which ensures that the size is always at least $k$. If it greater than $0$, then this median is possible to achieve.
+From here we can perform a linear search for the max difference keeping track of the minimum element in the prefix $f(0\dots i-k)$ which ensures that the size is always at least $k$. If it is greater than $0$, then this median is possible to achieve.
 
 ## Implementation
 
@@ -50,7 +50,7 @@ int main() {
 		for (int i = 0; i < n; i++) {
 			/*
 			 * If a[i] is greater than or equal to the median, it
-			 * contributes 1 to f(i) Otherwise if it less than the median,
+			 * contributes 1 to f(i). Otherwise if it is less than the median,
 			 * it contributes -1 to f(i)
 			 */
 			f[i] = a[i] >= median ? 1 : -1;
@@ -110,7 +110,7 @@ public class MaxMedian {
 			for (int i = 0; i < n; i++) {
 				/*
 				 * If a[i] is greater than or equal to the median, it
-				 * contributes 1 to f(i) Otherwise if it less than the median,
+				 * contributes 1 to f(i). Otherwise if it is less than the median,
 				 * it contributes -1 to f(i)
 				 */
 				f[i] = a[i] >= median ? 1 : -1;
@@ -158,7 +158,7 @@ while lo < hi:
 	f = []
 	for i in range(n):
 		# If a[i] is greater than or equal to the median, it contributes 1 to f(i)
-		# Otherwise if it less than the median, it contributes -1 to f(i)
+		# Otherwise if it is less than the median, it contributes -1 to f(i)
 		f.append(1 if a[i] >= median else -1)
 		if i > 0:
 			f[i] += f[i - 1]

@@ -13,10 +13,10 @@ First, let's find an easy way to find the longest balanced subsequence (LBS) of 
 
 ![400|center](/solutions/advanced/cf-1924D/greedy.png)
 
-Note that a blue downstroke is unpaired iff it is the first downstroke to go from $y = i$ to $y = i - 1$ for some $i \le 0$. Therefore, the total number of unpaired downstrokes is precisely the minimum $y$ ever hit by our path. If we want an LBS of length $2k$ we must have $k$ paired downstrokes and $m - k$ unpaired downstrokes, so the question then becomes:
+Note that a blue downstroke is unpaired iff it is the first downstroke to go from $y = i$ to $y = i - 1$ for some $i \le 0$. Therefore, the total number of unpaired downstrokes is precisely the absolute value of the minimum $y$ ever hit by our path. If we want an LBS of length $2k$ we must have $k$ paired downstrokes and $m - k$ unpaired downstrokes, so the question then becomes:
 > How many paths with $n$ upstrokes and $m$ downstrokes touch, but do not cross, the line $y = k - m$?
 
-For convenience, we can get rid of the "do not cross" condition by counting the number of paths that go below $y = k - m$ (inclusive), then subtracting the number of paths that go below $y = k - m - 1$. This is equivalent to counting the number of strings with LBS length at most $k$, then subtracting those with LBS length at most $k - 1$.
+For convenience, we can get rid of the "do not cross" condition by counting the number of paths that go below $y = k - m$ (inclusive), then subtracting the number of paths that go below $y = k - m - 1$. This is equivalent to counting the number of strings with LBS length at most $2k$, then subtracting those with LBS length at most $2(k - 1)$.
 
 To count the number of paths that go below $y = k - m$, we consider three cases:
 - $m \le k$. In this case, we always start below the line at $y = 0 \le k - m$, so all $\binom{n + m}{m}$ paths are valid.
@@ -50,7 +50,7 @@ void ad(int &a, int b) {
 int sb(int a, int b) { return ((a -= b) < 0 ? a + M : a); };
 int binom[MX][MX];
 
-// number of strings with LBS <= k
+// number of strings with LBS <= 2k
 // i.e. that touch the line y = k - m
 int f(int n, int m, int k) {
 	if (n > m) swap(n, m);

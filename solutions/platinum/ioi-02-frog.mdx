@@ -10,12 +10,12 @@ author: Mihnea Brebenel
 Since $N \le 5000$, we can iterate through every pair of points.
 
 To avoid processing the same set of points multiple times, we'll only
-search for the pairs that don't have an collinear point of equal distance to the left.
+search for the pairs that don't have a collinear point of equal distance to the left.
 Once this check succeeds, we'll see how many equally-spaced points to the right there are.
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(N \log N + N^2 \cdot \max(R, C))$
+**Time Complexity:** $\mathcal{O}(N^2)$
 
 <LanguageSection>
 <CPPSection>
@@ -52,7 +52,7 @@ int main() {
 	vector<Point> points(n);
 
 	// Hashing a struct is too complicated, so let's use a boolean array
-	array<bool, 100000000> seen;
+	static array<bool, 100000000> seen;
 	auto hash = [&](const Point &p) -> int { return p.x * 10000 + p.y; };
 	for (Point &p : points) {
 		cin >> p;

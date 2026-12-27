@@ -21,7 +21,7 @@ We can choose to exclude one endpoint or the other, which gives us a picture lik
 
 While this'll count all the triplets in between them, we aren't taking into account any triplets which use both the elements at $i$ and $j$, since those aren't included in our "PIE-like" transition.<Asterisk>Our transition takes all triplets from $[i + 1, j]$ and $[i, j - 1]$</Asterisk>
 
-To do this, we can precalculate the number of triplets which start at $i$ and end at $j$ in $\mathcal{O}(N^2)$ time by storing the occurrences of the compliment of $i$ and $j$ in an array.
+To do this, we can precalculate the number of triplets which start at $i$ and end at $j$ in $\mathcal{O}(N^2)$ time by storing the occurrences of the complement of $i$ and $j$ in an array.
 
 More formally, our final transition is:
 
@@ -62,7 +62,7 @@ int main() {
 
 	// number of triplets such that i and k are fixed
 	vector<vector<ll>> ways(n, vector<ll>(n, 0));
-	vector<int> frq(2 * MAX_VAL);
+	vector<int> frq(2 * MAX_VAL + 1);
 
 	for (int i = n - 2; i >= 0; i--) {
 		// be careful to only consider values in between i and j
@@ -72,7 +72,7 @@ int main() {
 			// separate val from shifted amt
 			int compliment = (MAX_VAL * 3) - (val[i] + val[j]);
 
-			if (compliment >= 0 && compliment < (2 * MAX_VAL)) {
+			if (compliment >= 0 && compliment <= (2 * MAX_VAL)) {
 				ways[i][j] = frq[compliment];
 			}
 			frq[val[j]]++;
@@ -117,7 +117,7 @@ public class Threesum {
 			for (int j = 0; j < N; j++) { cnt[a[j] + MAX_VAL] = 0; }
 			for (int j = i + 1; j < N; j++) {
 				int k = -a[i] - a[j];
-				if (k >= -MAX_VALUE && k <= MAX_VALUE) {
+				if (k >= -MAX_VAL && k <= MAX_VAL) {
 					dp[i + 1][j + 1] += cnt[k + MAX_VAL];
 				}
 				cnt[a[j] + MAX_VAL]++;

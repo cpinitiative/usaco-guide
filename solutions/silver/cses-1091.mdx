@@ -78,7 +78,7 @@ public class ConcertTickets {
 			int priceOfTicket = io.nextInt();
 			/*
 			 * If the set already contains the same key value,
-			 * create another pair next to it
+			 * increase its count by one
 			 */
 			if (ticketMultiset.containsKey(priceOfTicket)) {
 				ticketMultiset.put(priceOfTicket,
@@ -100,9 +100,8 @@ public class ConcertTickets {
 			if (val != null) {
 				pw.println(val.getKey());
 				/*
-				 * If there's more than one set with the key value,
-				 * then replace the current set with
-				 * the next-lowest set with the same key
+				 * If this was the last ticket with this price, remove the price.
+				 * Otherwise, decrease its count by one.
 				 */
 				if (val.getValue() == 1) {
 					ticketMultiset.remove(val.getKey());
@@ -167,7 +166,7 @@ public class ConcertTickets {
 import sys
 from bisect import *
 
-sys.setrecursionlimit(200000)
+sys.setrecursionlimit(10**6)
 
 
 def get_endpoint(idx: int) -> int:

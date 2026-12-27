@@ -96,7 +96,7 @@ $$
 do this, let's break down $x ^ n$ into binary components. For example,
 $5 ^ {10}$ = $5 ^ {1010_2}$ = $5 ^ 8 \cdot 5 ^ 2$. Then, if we know $x ^ y$ for
 all $y$ which are powers of two ($x ^ 1$, $x ^ 2$, $x ^ 4$, $\dots$ ,
-$x ^ {2^{\lfloor{\log_2n} \rfloor}}$, we can compute $x ^ n$ in
+$x ^ {2^{\lfloor{\log_2n} \rfloor}}$), we can compute $x ^ n$ in
 $\mathcal{O}(\log n)$.
 
 To deal with $m$, observe that modulo doesn't affect multiplications, so we can
@@ -229,7 +229,7 @@ To perform this, we'll multiply by $500000004$ (the modular inverse of $2$), and
 		url="algebra/module-inverse.html"
 		starred
 	>
-		Various ways to take modular inverse, we'll only discuss the second here
+		Various ways to take modular inverse, we'll only discuss two of them here
 	</Resource>
 </Resources>
 
@@ -245,6 +245,25 @@ of $a$ modulo $p$.
 <CPPSection>
 
 ```cpp
+// BeginCodeSnip{Includes and exp (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+using ll = long long;
+
+ll exp(ll x, ll n, ll m) {
+	assert(n >= 0);
+	x %= m;  // note: m * m must be less than 2^63 to avoid ll overflow
+	ll res = 1;
+	while (n > 0) {
+		if (n % 2 == 1) { res = res * x % m; }
+		x = x * x % m;
+		n /= 2;
+	}
+	return res;
+}
+// EndCodeSnip
+
 const int MOD = 1e9 + 7;
 
 int main() {
@@ -260,7 +279,22 @@ int main() {
 ```java
 public class Main {
 	public static final int MOD = (int)Math.pow(10, 9) + 7;
-	public static void main(String[] args) throws IOException {
+
+	// BeginCodeSnip{Exponentiation (from above)}
+	public static long exp(long x, long n, long m) {
+		assert (n >= 0);
+		x %= m;  // note: m * m must be less than 2^63 to avoid ll overflow
+		long res = 1;
+		while (n > 0) {
+			if (n % 2 == 1) { res = res * x % m; }
+			x = x * x % m;
+			n /= 2;
+		}
+		return res;
+	}
+	// EndCodeSnip
+
+	public static void main(String[] args) {
 		long x = exp(2, MOD - 2, MOD);
 		System.out.println(x);  // 500000004
 		assert (2 * x % MOD == 1);
@@ -308,15 +342,15 @@ Here is a short recursive implementation of the above formula:
 <CPPSection>
 
 ```cpp
-int inv(int x) { return x <= 1 ? x : MOD - MOD / x * inv(MOD % x) % MOD; }
+int inv(int x) { return x <= 1 ? x : MOD - 1LL * (MOD / x) * inv(MOD % x) % MOD; }
 ```
 
 </CPPSection>
 <JavaSection>
 
-```
+```java
 static int inv(int x) {
-	return x <= 1 ? x : MOD - MOD / x * inv(MOD % x) % MOD;
+	return x <= 1 ? x : (int)(MOD - (long)(MOD / x) * inv(MOD % x) % MOD);
 }
 ```
 
@@ -331,14 +365,14 @@ def inv(x: int) -> int:
 </PySection>
 </LanguageSection>
 
-The advantage of this approach is that we can precompute the inverse modular of numbers in the range $[1, MOD)$ in $\mathcal{O}(MOD)$.
+The advantage of this approach is that we can precompute the modular inverses of numbers in the range $[1, MOD)$ in $\mathcal{O}(MOD)$.
 
 <LanguageSection>
 <CPPSection>
 
 ```cpp
 inv[1] = 1;  // assume we already defined this array
-for (int i = 2; i < MOD; i++) { inv[i] = MOD - MOD / i * inv[MOD % i] % MOD; }
+for (int i = 2; i < MOD; i++) { inv[i] = MOD - 1LL * (MOD / i) * inv[MOD % i] % MOD; }
 ```
 
 </CPPSection>
@@ -346,7 +380,9 @@ for (int i = 2; i < MOD; i++) { inv[i] = MOD - MOD / i * inv[MOD % i] % MOD; }
 
 ```java
 inv[1] = 1;  // assume we already defined this array
-for (int i = 2; i < MOD; i++) { inv[i] = MOD - MOD / i * inv[MOD % i] % MOD; }
+for (int i = 2; i < MOD; i++) {
+	inv[i] = (int)(MOD - (long)(MOD / i) * inv[MOD % i] % MOD);
+}
 ```
 
 </JavaSection>
@@ -355,7 +391,7 @@ for (int i = 2; i < MOD; i++) { inv[i] = MOD - MOD / i * inv[MOD % i] % MOD; }
 ```py
 inv[1] = 1  # assume we already defined this array
 for i in range(2, MOD):
-	inv[i] = MOD - MOD / i * inv[MOD % i] % MOD
+	inv[i] = MOD - MOD // i * inv[MOD % i] % MOD
 ```
 
 </PySection>
@@ -456,7 +492,7 @@ int main() {
 	}
 	{
 		mi a = 1e8, b = 1e8, c = 1e8;
-		// cout << a * b * c << "\n";  // Errors- we have to cast this an an int
+		// cout << a * b * c << "\n";  // Errors- we have to cast this to an int
 		cout << (int)(a * b * c) << "\n";  // 49000000
 	}
 }

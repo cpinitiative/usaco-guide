@@ -38,6 +38,14 @@ To maximize the number of breakouts, we can have a breakout on each of the $M$ d
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+Day 1 is always a breakout, so any positive first entry is a contradiction, but
+this program only rejects a first entry of exactly 1. For the log `2 -1` it
+prints `1 2` instead of -1.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 
@@ -127,7 +135,7 @@ import java.io.*;
 import java.util.*;
 
 public class Taming {
-	public static void main(String[] args) {
+	public static void main(String[] args) throws IOException {
 		Kattio io = new Kattio("taming");
 		int n = io.nextInt();
 		int[] log = new int[n];
@@ -185,7 +193,7 @@ inputs = [str(i) for i in fin.read().splitlines()]
 days = int(inputs[0])
 entry = [int(i) for i in inputs[1].split(" ")]
 
-time = -1  # Keep tracks of the days left where 0 outbreaks is guaranteed
+time = -1  # Keep track of the days left where 0 outbreaks is guaranteed
 outbreaks = 0  # Count the number of outbreaks that must happen
 potential = 0  # Count the number of outbreaks that can potentially happen
 valid = True  # Check if the input is valid
@@ -300,6 +308,7 @@ public class taming {
 		for (int i = 0; i < N; i++) { A[i] = Integer.parseInt(s.nextToken()); }
 		if (A[0] > 0) {
 			out.println(-1);
+			out.close();
 			return;
 		}
 		A[0] = 0;

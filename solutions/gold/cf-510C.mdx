@@ -12,7 +12,7 @@ We can make the characters of the alphabet nodes in a directed graph and perform
 </Spoiler>
 
 <Spoiler title="Hint 2">
-The direction of the edges of this graph are can be determined by adjacent pairs of words in our input.
+The direction of the edges of this graph can be determined by adjacent pairs of words in our input.
 </Spoiler>
 
 <Spoiler title="Solution">
@@ -20,22 +20,22 @@ The direction of the edges of this graph are can be determined by adjacent pairs
 The key idea here is to perform topological sort on the characters of the alphabet.
 
 We compare each pair of consecutive strings to determine the relative placement of one pair of letters in the alphabet. When comparing two strings,
-we look at the first occurrence of a different letters. In other words, we take the common prefix out and compare the first letters.
+we look at the first occurrence of a different letter. In other words, we take the common prefix out and compare the first letters.
 
 For example, if we are given,
 ```
 axcd
 axbe
 ```
-We see that the common prefix is "ax", so the first pair of differing letters is 'c' and 'b'.
-Since "axcd" comes first, that means 'c' comes before 'b' in our modified alphabet.
+We see that the common prefix is `ax`, so the first pair of differing letters is 'c' and 'b'.
+Since `axcd` comes first, that means 'c' comes before 'b' in our modified alphabet.
 
 In the special case that one word is the prefix of the other such as the case with,
 ```
 abc
 abcde
 ```
-the lexicographically greater string is the longer string. If the two strings are the same, then we can just output "Impossible".
+the lexicographically greater string is the longer string. If the longer string comes first, then we can just output "Impossible".
 
 ## Implementation
 
@@ -112,7 +112,7 @@ int main() {
 
 	topological_sort();
 
-	// If topological sort not completeable, it's impossible
+	// If topological sort is not completable, it's impossible
 	if (sorted.size() < 26) {
 		cout << "Impossible" << endl;
 	} else {

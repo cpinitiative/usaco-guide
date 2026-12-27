@@ -28,7 +28,7 @@ For problems where we're asked to minimize/maximize some value, we can ask ourse
 
 <Spoiler title="Answer to Hint 1">
 
-Note that for the minimum power that we launch a cow with is monotonic, since there is a set point where smaller values of $R$ will stop working.
+Note that the minimum power that we launch a cow with is monotonic, since there is a set point where smaller values of $R$ will stop working.
 
 This implies a binary search on the power $R$.
 
@@ -64,7 +64,15 @@ This works because just like our power, there exists a set point where a cow bei
 
 ## Implementation
 
-**Time Complexity:** $\mathcal{O}(N \log^2 N)$
+**Time Complexity:** $\mathcal{O}(N \log^2 X)$, where $X$ is the largest coordinate
+
+<Warning>
+
+In the C++ and Java programs, `pos + power` can overflow an `int`, so launches far
+to the right are wrongly rejected: for haybales at 0, 1 and 1000000000 they
+print 999999998.5 instead of 499999999.5.
+
+</Warning>
 
 <LanguageSection>
 <CPPSection>

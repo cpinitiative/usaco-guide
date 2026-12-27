@@ -16,7 +16,7 @@ frequency: 0
 	<Resource
 		source="cp-algo"
 		title="Finding max and number of occurrences"
-		url="data_structures/segment_tree.html#toc-tgt-8"
+		url="data_structures/segment_tree.html#finding-the-maximum-and-the-number-of-times-it-appears"
 		starred
 	/>
 </Resources>
@@ -25,7 +25,7 @@ We would like a data structure that can efficiently handle two types of operatio
 1. Update index $i$ to value $v$
 2. Report the minimum and the number of occurrences of the minimum on a range $[l, r]$
 
-We can use a normal segment tree to handle range queries, but slightly modify each node and the merge operation. Let each node be a pair of values $(\texttt{val}, \texttt{cnt})$, where $\texttt{val}$ is the minimum value and $\texttt{cnt}$ is the number occurrences of the minimum value.
+We can use a normal segment tree to handle range queries, but slightly modify each node and the merge operation. Let each node be a pair of values $(\texttt{val}, \texttt{cnt})$, where $\texttt{val}$ is the minimum value and $\texttt{cnt}$ is the number of occurrences of the minimum value.
 
 If node $c$ has two children $a$ and $b$, then
 - if $a.\texttt{val} < b.\texttt{val}$, then $c = a$
@@ -98,9 +98,9 @@ We sweep from left to right over the $x$-coordinates, maintaining two events for
 each rectangle: one for the left boundary and one for the right boundary.
 Maintain a Lazy Segment Tree over the $y$-coordinates.
 - When we run into a left boundary of some rectangle with $y$-coordinates $(y_0,
-  y_1)$, increase each index $i \in [y_0, y_1]$ by 1
+  y_1)$, increase each index $i \in [y_0, y_1 - 1]$ by 1
 - When we run into a right boundary of some rectangle with $y$-coordinates
-  $(y_0, y_1)$, decrease each index $i \in [y_0, y_1]$ by 1
+  $(y_0, y_1)$, decrease each index $i \in [y_0, y_1 - 1]$ by 1
 
 Then, for each $x$, we simply need to count the number of non-zero indices which
 corresponds to indices that are covered by at least one rectangle. How can we do
@@ -131,7 +131,7 @@ const int MAXN = 2 * MAXX + 1;
 struct Event {
 	int t, x, y0, y1;
 	// t = 1 for left bound, -1 for right bound
-	bool operator<(const Event &e) { return x < e.x; }
+	bool operator<(const Event &e) const { return x < e.x; }
 };
 
 int N;

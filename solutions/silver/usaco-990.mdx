@@ -33,7 +33,7 @@ The optimal approach is to repeatedly fill buckets with exactly $b$ berries unti
 or the tree no longer has at least $b$ berries remaining.
 If there are still buckets to fill after this, sort the remaining trees by the value $B_i \bmod b$,
 where $B_i$ is the number of berries on tree $i$.
-hen, iterate through the trees in descending order of $B_i \bmod b$,
+Then, iterate through the trees in descending order of $B_i \bmod b$,
 filling the remaining buckets as efficiently as possible.
 
 This process can be repeated for each possible value of $b$ from $1$ to $\max(B_i)$.
@@ -81,8 +81,8 @@ void solve() {
 		// If the amount is not enough for K / 2 baskets, it is not valid
 		if (amount < K / 2) { continue; }
 		if (amount >= K) {
-			// If there is greater than or equal to "i" sections for both Bessie
-			// and Ellie, then Bessie can collect (K / 2) * i berries
+			// If there are greater than or equal to K sections for both Bessie
+			// and Elsie, then Bessie can collect (K / 2) * i berries
 			mx = max(mx, (K / 2) * i);
 			continue;
 		}
@@ -105,6 +105,14 @@ int main() {
 
 </CPPSection>
 <JavaSection>
+
+<Warning>
+
+If there are fewer than $K/2$ berries in total, no basket size is tried and
+this program prints -1 instead of 0; for example, with $N = 1$, $K = 4$ and a
+tree with one berry.
+
+</Warning>
 
 ```java
 import java.io.*;
@@ -236,7 +244,7 @@ for i in range(1, max(berries) + 1):
 	full = 0  # number of full baskets
 	tmp = 0
 
-	# sum of leftovers
+	# number of full baskets with i berries each
 	for j in range(n):
 		full += berries[j] // mod
 

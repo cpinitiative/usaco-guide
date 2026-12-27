@@ -33,13 +33,13 @@ What information do we have to keep track after processing the first $i$ cows?
 
 While it may seem that the index is all we need, since we can only decrease the right-most cow with the one to the left of it, we also have to keep track of the current cow's hunger value such that we don't make it impossible to get the right-most cow to zero.
 
-More formally, if we let $\texttt{dp}[i][j] =$ the number of tuples that can be formed if the first $i - 1$ elements are set to zero and the $i$th element is hunger value $j$, then this state affects all states $\texttt{dp}[i + 1][k - h_i]$ such that $h_i \leq k \leq h_{i + 1}$.
+More formally, if we let $\texttt{dp}[i][j] =$ the number of tuples that can be formed if the first $i - 1$ elements are set to zero and the $i$th element is hunger value $j$, then this state affects all states $\texttt{dp}[i + 1][k - j]$ such that $j \leq k \leq h_{i + 1}$.
 
 Let's calculate the time complexity!
 
-We'll have $N \cdot \max H$ number of states, and each transition can take up to $\max H$ operations, so our time complexity would be $\mathcal{O}(N(\max H)^2)$. Unfortunately, in odd cases, we'll have to try all possible $x < \min H$, which'll give us a resulting time complexity of $\mathcal{O}(N(\max H)^3)$ (since all the elements can be the same).
+We'll have $N \cdot \max H$ number of states, and each transition can take up to $\max H$ operations, so our time complexity would be $\mathcal{O}(N(\max H)^2)$. Unfortunately, in odd cases, we'll have to try all possible $x \leq \min H$, which'll give us a resulting time complexity of $\mathcal{O}(N(\max H)^3)$ (since all the elements can be the same).
 
-Luckily, because our transition updates a contiguous range of states ($[0, h_i]$), we can process our transition in $\mathcal{O}(1)$ with a difference array. For example, if we're currently on $\texttt{dp}[i][j]$, our algorithm would manually add $\texttt{dp}[i][j]$ to $\texttt{dp}[i + 1][k]$ where $k$ is within the range $[0, h_i]$. Instead, we'll add $\texttt{dp}[i][j]$ to $\texttt{diff}[0]$ and remember to subtract it at $\texttt{diff}[h_i]$.
+Luckily, because our transition updates a contiguous range of states ($[0, h_{i + 1} - j]$), we can process our transition in $\mathcal{O}(1)$ with a difference array. For example, if we're currently on $\texttt{dp}[i][j]$, our algorithm would manually add $\texttt{dp}[i][j]$ to $\texttt{dp}[i + 1][k]$ where $k$ is within the range $[0, h_{i + 1} - j]$. Instead, we'll add $\texttt{dp}[i][j]$ to $\texttt{diff}[0]$ and remember to subtract it at $\texttt{diff}[h_{i + 1} - j + 1]$.
 
 This speeds up our algorithm to $\mathcal{O}(N(\max H)^2)$!
 ## Implementation

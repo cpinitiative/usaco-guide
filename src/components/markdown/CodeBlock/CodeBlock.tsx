@@ -5,6 +5,7 @@
 import clsx from 'clsx';
 import { themes } from 'prism-react-renderer';
 import * as React from 'react';
+import useIsPrinting from '../../../hooks/useIsPrinting';
 import { SpoilerContext } from '../Spoiler';
 import Highlight from './SyntaxHighlighting/Highlight.js';
 import Prism from './SyntaxHighlighting/prism';
@@ -97,13 +98,16 @@ const CodeSnipButton = ({
   );
 };
 
+interface CodeBlockProps {
+  children: string;
+  className: string | undefined;
+  isDarkMode: boolean;
+  copyButton?: boolean;
+}
+
 class CodeBlock extends React.Component<
-  {
-    children: string;
-    className: string | undefined;
-    isDarkMode: boolean;
-    copyButton?: boolean;
-  },
+  // If isPrinting is true, everything is expanded
+  CodeBlockProps & { isPrinting: boolean },
   {
     collapsed: boolean;
     codeSnipShow: boolean[];
@@ -192,6 +196,10 @@ class CodeBlock extends React.Component<
     });
   }
 
+  isSnipShown(id: number): boolean {
+    return this.props.isPrinting || this.state.codeSnipShow[id];
+  }
+
   renderTokens(
     tokens,
     maxLines,
@@ -209,7 +217,7 @@ class CodeBlock extends React.Component<
         // inside code snip
         if (i == codeSnips[curSnip].begin) {
           delta -= 1;
-          if (!this.state.codeSnipShow[curSnip]) {
+          if (!this.isSnipShown(curSnip)) {
             --maxLines;
             return (
               // press to show code snip
@@ -244,7 +252,7 @@ class CodeBlock extends React.Component<
           delta -= 1;
           ++curSnip;
           return null;
-        } else if (!this.state.codeSnipShow[curSnip]) return null;
+        } else if (!this.isSnipShown(curSnip)) return null;
       }
 
       //proceed as normal: (show must == true)
@@ -291,8 +299,10 @@ class CodeBlock extends React.Component<
       1 -
       this.codeSnips.reduce((acc, cur) => acc + (cur.end - cur.begin), 0);
     const isCodeBlockExpandable =
+      !this.props.isPrinting &&
       !(this.context as React.ContextType<typeof SpoilerContext>)
-        .expandCodeBlock && linesOfCode > 15;
+        .expandCodeBlock &&
+      linesOfCode > 15;
     const isDarkMode = this.props.isDarkMode;
 
     let language = className?.replace(/language-/, '');
@@ -327,7 +337,7 @@ class CodeBlock extends React.Component<
             onClick={() => {
               navigator.clipboard.writeText(code);
             }}
-            className="code-block-copy-button focus:outline-hidden"
+            className="code-block-copy-button focus:outline-hidden print:hidden"
             style={
               {
                 '--right-offset': rightOffset,
@@ -429,4 +439,6 @@ class CodeBlock extends React.Component<
   }
 }
 
-export default CodeBlock;
+export default function PrintableCodeBlock(props: CodeBlockProps): JSX.Element {
+  return <CodeBlock {...props} isPrinting={useIsPrinting()} />;
+}

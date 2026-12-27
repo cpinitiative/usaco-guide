@@ -54,7 +54,7 @@ struct SegmentTree {
 	void update(int x, int value) {
 		x += size;
 		tree[x] += value;
-		while (x > 0) {
+		while (x > 1) {
 			x /= 2;
 			tree[x] = tree[2 * x] + tree[2 * x + 1];
 		}
@@ -329,6 +329,14 @@ public class Balancing {
 
 There is also an alternative solution using a binary indexed tree.
 
+<Warning>
+
+The answer is only recorded when `up` and `down` are equal, so when no line
+gives equality the best partition is missed. For the cows $(11, 7)$, $(7, 11)$,
+$(9, 7)$ and $(3, 5)$ these programs print 4 instead of 2.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -421,6 +429,9 @@ int main() {
 <JavaSection>
 
 ```java
+import java.io.*;
+import java.util.*;
+
 public class Balancing {
 	static final int MAX_Y = 1_000_000;
 
@@ -512,10 +523,10 @@ data structure. To check if a chosen maximum number of cows in any of the four
 regions, henceforth referred to as $M^*$, is feasible, we calculate the maximum
 height of all four regions for each possible $x$ partition with at most $M^*$
 cows in the region. We then go through every $x$ coordinate and check if the sum
-of the heights of the southern and northern regions is larger than the height of
+of the heights of the southern and northern regions is at least the height of
 the farm. As there are each two regions in the north and south, we always take
 the minimum between north-west/north-east and south-west/south-east. If there is
-such an $x$ partition that leads to the sum being larger than the height of the
+such an $x$ partition that leads to the sum being at least the height of the
 farm, then there is one solution with the current $x$ and $y$ partition.
 
 We do a coordinate compression on the $x$ and $y$ coordinates to simplify the
@@ -528,13 +539,20 @@ implementation.
 <LanguageSection>
 <CPPSection>
 
+<Warning>
+
+With one cow no partition is tried, so the binary search ends at its upper
+bound $N + 1$ and this program prints 2 instead of 1.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
 
 /**
  * Calculate the maximum height of the left bottom region for each possible
- * partion based on the x coordinate which has maximum max_cows cows
+ * partition based on the x coordinate which has maximum max_cows cows
  * in the region.
  * @return bound[i] is the maximum possible height for the region 0..i,
  * 0..bound[i], in which the number of cows is less than or equal to max_cows
@@ -633,7 +651,7 @@ int main() {
 		for (int x = 0; x < N - 1; x++) {
 			/*
 			 * if the sum of the heights of the southern and northern regions is
-			 * larger than the height of the farm, then there is one solution
+			 * at least the height of the farm, then there is one solution
 			 * with the current maximum M, i.e. mid
 			 */
 			if (min(west_south_height[x], east_south_height[N - 2 - x]) + 1 +

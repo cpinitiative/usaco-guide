@@ -9,7 +9,7 @@ author: Ryan Chou, Mithil Srungarapu
 
 ## Explanation
 
-Since there are only $3$ cows and $N \leq 1000$, we can sort all of the entries
+Since there are only $3$ cows and $N \leq 100$, we can sort all of the entries
 by date and update the selected cow's milk value for each entry.
 
 ## Implementation
@@ -55,7 +55,7 @@ int main() {
 	for (const tuple<int, string, int> &u : updates) {
 		// Change output values based on input.
 		outputs[get<1>(u)] += get<2>(u);
-		int max_output = 0;
+		int max_output = INT32_MIN;
 		for (const auto &[_, output] : outputs) {
 			max_output = max(max_output, output);
 		}
@@ -126,7 +126,7 @@ public class Measurement {
 		for (Update u : updates) {
 			// Change output values based on input.
 			outputs.put(u.cow, outputs.get(u.cow) + u.change);
-			int maxOutput = 0;
+			int maxOutput = Integer.MIN_VALUE;
 			for (int o : outputs.values()) { maxOutput = Math.max(maxOutput, o); }
 
 			List<String> newDisplay = new ArrayList<>();

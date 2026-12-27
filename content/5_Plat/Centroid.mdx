@@ -125,7 +125,7 @@ public class FindCentroid {
 		return (subSize[node] = res);
 	}
 
-	// Find the centroid of the tree (the subtree with <= N/2 nodes)
+	// Find the centroid of the tree (the node whose subtrees all have <= N/2 nodes)
 	public static int getCentroid(int node, int par) {
 		for (int next : adj[node]) {
 			if (next == par) { continue; }
@@ -216,7 +216,7 @@ if __name__ == "__main__":
 <FocusProblem problem="sam2" />
 
 **Centroid Decomposition** is a divide and conquer technique for trees.
-**Centroid Decomposition** works by repeated splitting the tree and each of the
+**Centroid Decomposition** works by repeatedly splitting the tree and each of the
 resulting subgraphs at the centroid, producing $\mathcal{O}(\log N)$ layers of
 subgraphs.
 
@@ -263,7 +263,7 @@ The implementation by
 [Carpanese](https://medium.com/carpanese/an-illustrated-introduction-to-centroid-decomposition-8c1989d53308#d10f)
 (ll. 20-21) leads to a segmentation fault due to an invalidated iterator in the range-based for loop after erasing the element.
 Instead, you can store an `is_removed` array and check it before visiting children (this approach is presented below).
-Alternatively, the following code in the Carpanese article (line 3 is the problematic one):
+Alternatively, the following code in the Carpanese article (line 2 is the problematic one):
 
 ```cpp
 for (auto v : tree[centroid])
@@ -317,7 +317,7 @@ int get_subtree_size(int node, int parent = -1) {
  * containing node `node` after node removals
  * @param node current node
  * @param tree_size size of current subtree after node removals
- * @param parent parent of u
+ * @param parent parent of `node`
  * @return first centroid found
  */
 int get_centroid(int node, int tree_size, int parent = -1) {
@@ -503,7 +503,7 @@ void paint(int node) {
 	min_dist[node] = 0;
 }
 
-/** Print the minimal distance between `node` to a red node */
+/** Print the minimal distance between `node` and a red node */
 void query(int node) {
 	int ans = min_dist[node];
 	for (auto &[ancestor, dist] : ancestors[node]) {

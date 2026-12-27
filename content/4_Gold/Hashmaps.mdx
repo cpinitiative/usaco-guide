@@ -41,9 +41,8 @@ arbitrary order.
 <CPPSection>
 
 There is no built in method for hashing pairs or vectors. Namely,
-`unordered_set<vector<int>>` does not work. In this case, we can use an
-[sorted map](/silver/intro-sorted-sets) (which supports all of the functions used
-in the code above) or declare our own hash function.
+`unordered_set<vector<int>>` does not work. In this case, we can use a
+[sorted map](/silver/intro-sorted-sets) or declare our own hash function.
 
 <Resources>
 	<Resource
@@ -252,7 +251,7 @@ int main() {
 		vector<int> multiples = gen_multiples(prime);
 		double runtime = insert_numbers(multiples);
 		cerr << runtime << "\n";
-		if (runtime > 1) {
+		if (runtime > 0.2) {
 			// output hack case for https://cses.fi/problemset/task/1640/
 			cout << N << " 1\n";
 			for (int i = 0; i < N; ++i) {
@@ -285,7 +284,7 @@ Here is a drop-in replacement for `unordered_map` that seems to work well in pra
 ```cpp
 struct chash {
 	// any random-ish large odd number will do
-	const uint64_t C = uint64_t(2e18 * PI) + 71;
+	const uint64_t C = uint64_t(2e18 * acos(-1)) + 71;
 	// random 32-bit number
 	const uint32_t RANDOM = chrono::steady_clock::now().time_since_epoch().count();
 	size_t operator()(uint64_t x) const {
@@ -366,6 +365,20 @@ These are the same template arguments as the default `gp_hash_table`, except
 actual size of the hash table.
 
 ```cpp
+// BeginCodeSnip{Includes and ht (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+#include <ext/pb_ds/assoc_container.hpp>
+using namespace __gnu_pbds;
+
+template <class K, class V>
+using ht =
+    gp_hash_table<K, V, hash<K>, equal_to<K>, direct_mask_range_hashing<>,
+                  linear_probe_fn<>,
+                  hash_standard_resize_policy<hash_exponential_size_policy<>,
+                                              hash_load_check_resize_trigger<>, true>>;
+// EndCodeSnip
+
 int main() {
 	ht<int, null_type> g;
 	g.resize(5);

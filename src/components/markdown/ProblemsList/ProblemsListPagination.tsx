@@ -42,7 +42,7 @@ export default function ProblemsListPagination({
 
   return (
     <nav
-      className="mb-4 flex flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6 md:px-0"
+      className="mb-4 flex flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6 md:px-0 print:hidden"
       aria-label="Problem list pagination"
     >
       <p className="dark:text-dark-med-emphasis text-sm text-gray-500">

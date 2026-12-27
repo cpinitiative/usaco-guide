@@ -239,6 +239,7 @@ Instead of counting directly, notice that each element $x$ is either:
 1. In $T$ and $S$
 2. In neither
 3. In $S$ but not in $T$.
+
 If $x$ is in $T$ but not in $S$, $T$ isn't a valid subset.
 
 Given that each element can be in three possible states, our overall complexity is actually $\mathcal{O}(3^N)$.
@@ -281,7 +282,7 @@ for mask in range(1 << n):
 </PySection>
 </LanguageSection>
 
-When we subtract $1$ from $\texttt{submask}$, the rightmost bit flips to a $0$ and all bits to the right of it will become $1$.
+When we subtract $1$ from $\texttt{submask}$, the rightmost set bit flips to a $0$ and all bits to the right of it will become $1$.
 Applying the bitwise AND with $\texttt{mask}$ removes all extra bits not in $\texttt{mask}$.
 From this process, we can get all strict subsets in increasing order by calculating $\texttt{mask} \oplus \texttt{submask}$, which does set subtraction.
 
@@ -294,7 +295,7 @@ Let $\texttt{dp}[S]$ be the minimum number of partitions such that in each parti
 
 We can first find which sets $T$ form a complete graph, setting $\texttt{dp}[T]$ to $1$ and $\infty$ otherwise.
 This can be done naively in $\mathcal{O}(2^N \cdot N^2)$ or $\mathcal{O}(2^N \cdot N)$
-by setting the adjacency list as a bitmask and using bit manipulations if a set of nodes is a complete graph.
+by setting the adjacency list as a bitmask and using bit manipulations to check if a set of nodes is a complete graph.
 
 Then we can transition as follows:
 $$
@@ -469,6 +470,7 @@ Then, here are some equivalent operations between masks and these integers:
 - Bitwise OR is LCM
 - Iterating over bits is iterating over prime divisors
 - Iterating over submasks is iterating over divisors
+
 Choosing a set with GCD $1$ is equivalent to choosing a set of bitmasks that AND
 to $0$. For example, we can see that $\{6, 10 \}$ doesn't have GCD $1$ because
 $0b011 \& 0b101 = 0b001 \neq 0$. On the other hand, $\{6, 10, 15 \}$ has GCD $1$

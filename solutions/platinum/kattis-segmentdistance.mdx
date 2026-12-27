@@ -106,12 +106,12 @@ bool intersect(Point a, Point b, Point c, Point d) {
 	// The point-to-segment distance checks will handle the collinear cases.
 	if (abs(cross_prod) < 1e-9) return false;
 
-	// Solve for parameters t (for AB) and u (for CD) using the accepted logic
-	// We derive these from the linear system: a + t*ab = c + u*cd
+	// Solve for parameters t (for CD) and u (for AB) using the accepted logic
+	// We derive these from the linear system: a + u*ab = c + t*cd
 	double t = (ab.x * (c.y - a.y) + ab.y * (a.x - c.x)) / cross_prod;
 	double u = (cd.x * (a.y - c.y) + cd.y * (c.x - a.x)) / -cross_prod;
 
-	// Check if the intersection point lies strictly within both segments
+	// Check if the intersection point lies within both segments
 	return (0.0 <= t && t <= 1.0) && (0.0 <= u && u <= 1.0);
 }
 // EndCodeSnip
@@ -148,8 +148,8 @@ void solve() {
 	Point a, b, c, d;
 	cin >> a.x >> a.y >> b.x >> b.y >> c.x >> c.y >> d.x >> d.y;
 
-	// Case 1: Strict Intersection
-	// If the segments strictly cross, distance is 0.
+	// Case 1: Intersection
+	// If the segments cross or touch, distance is 0.
 	if (intersect(a, b, c, d)) {
 		cout << "0.00\n";
 	}

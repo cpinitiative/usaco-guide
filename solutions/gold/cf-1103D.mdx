@@ -9,7 +9,7 @@ author: Abhinav Singh, Justin Ji
 
 <Spoiler title="Hint 1">
 
-Let $g$ be the the GCD of array values, $\gcd(a_1, \dots, a_n)$. What is the bound
+Let $g$ be the GCD of array values, $\gcd(a_1, \dots, a_n)$. What is the bound
 on the number of primes in the factorization of $g$?
 
 </Spoiler>
@@ -40,7 +40,7 @@ at least one prime from $g$, we only consider the $m$ cheapest judges for each
 value of $a_i$.
 
 However, naively performing a merging subsets bitmask DP on each runs in
-$\mathcal{O}(MK \cdot 3^M)$, where $K$ is the number of distinct values of $a_i$.
+$\mathcal{O}(M^2 K \cdot 3^M)$, where $K$ is the number of distinct values of $a_i$.
 How can we reduce the number of DP transitions to consider?
 
 </Spoiler>
@@ -129,13 +129,13 @@ Here, we must play all 3 judges to remove all the primes in $p$.
 ### Optimizing Valid Transitions
 
 To eliminate a set of primes $S$ from a value of $a_i$, we must divide out
-all relevant prime powers. If the product of these prime powers is $\leq K$, then
+all relevant prime powers. If the product of these prime powers is $\leq k$, then
 removing this set of primes from $g$ is possible.
 
 Formally, let $q_j = p_j^{v_{p_j}(a_i)}$ be the full power of prime $p_j$ dividing $a_i$. We can remove a set $S$ if
 
 $$
-\prod_{j \in S} q_j \leq K,
+\prod_{j \in S} q_j \leq k,
 $$
 
 since this product is the smallest divisor of $a_i$ containing every prime in $S$.
@@ -173,7 +173,7 @@ for (int j = 1; j < (1 << m); j++) {
 </LanguageSection>
 
 Because we reduced the number of judges to consider, we can afford to
-calculate all the subset removal cost for each judge. However, the number
+calculate all the subset removal costs for each judge. However, the number
 of transitions is still too large.
 
 Once again, we can reduce the number of transitions with the bound on
@@ -187,7 +187,7 @@ This reduces the number of transitions to $\mathcal{O}(M \cdot 2^M)$.
 The overall algorithm is as follows:
 - First, remove all redundant judges, keeping the $M$ least experienced judges
   for each distinct value of $a_i$. This results in $\mathcal{O}(MK)$ judges to
-  consider judges. Note that we remove all prime-powers not present in $p$ from
+  consider. Note that we remove all prime-powers not present in $p$ from
   values of $a_i$.
 - We calculate all possible transition masks for each remaining judge. For a
   possible transition mask, we only consider this judge if it is among the
@@ -252,6 +252,14 @@ For example, fast I/O is likely necessary for a solution to pass.
 
 <LanguageSection>
 <CPPSection>
+
+<Warning>
+
+`primes` holds `long long` values, but the loop variable `j` is an `int`, so a
+prime factor of the GCD above $2^{31}$ is cut down, and if it becomes 1 the
+inner `while` never ends.
+
+</Warning>
 
 ```cpp
 #include <bits/stdc++.h>

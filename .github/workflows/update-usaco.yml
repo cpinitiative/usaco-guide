@@ -2,8 +2,30 @@ name: Fetch from usaco-problems
 on: workflow_dispatch
 
 jobs:
+  update_usaco_problems:
+    name: Update usaco-problems
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate a token
+        id: generate_token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          repositories: usaco-problems
+          permission-actions: write
+      - name: Look for new contests on usaco.org
+        run: |
+          url=$(gh workflow run update.yml --ref main)
+          echo "$url"
+          gh run watch --exit-status --interval 10 "$(basename "$url")"
+        env:
+          GH_REPO: ${{ github.repository_owner }}/usaco-problems
+          GH_TOKEN: ${{ steps.generate_token.outputs.token }}
   update_problems:
     name: Update problems
+    needs: update_usaco_problems
+    if: ${{ !cancelled() }} # even if the update fails
     runs-on: ubuntu-latest
     steps:
       - name: Checkout usaco-guide
@@ -42,7 +64,6 @@ jobs:
           if [ -z "$pr_number" ]
           then
             git checkout -B auto
-            git push -f origin auto
           else
             git checkout auto
           fi
@@ -54,27 +75,24 @@ jobs:
       #   run: |
       #     pip install -r src/components/markdown/ProblemsList/DivisionList/scripts/requirements.txt
       #     python src/components/markdown/ProblemsList/DivisionList/scripts/update.py -s $(( $(date +%y) - 1 )) -e $(date +%y)
-      - name: Build list of problem ids
-        run: |
-          yarn
-          yarn build
-          echo 'ids.log tail:'
-          cat -b ids.log | tail -n 10
       - name: Add new problems
         run: |
-          npx ts-node --skipProject usaco-problems/add_problems
-          git add .
-          bash .git/hooks/pre-commit || git add .
+          yarn
+          yarn tsx usaco-problems/add_problems.ts
+          git add -u
+          bash .git/hooks/pre-commit || git add -u # formats the files
           git config --global user.name usaco-autofetch[bot]
           git config --global user.email usaco-autofetch[bot]@users.noreply.github.com
           echo "pr_number: $pr_number"
-          if git commit -m 'problem auto-updates'
+          if ! git diff --cached --quiet
           then
-            git push origin auto
+            git commit -m 'problem auto-updates'
             if [ -z "$pr_number" ]
             then
+              git push -f origin auto
               gh pr create --title 'Problem auto-updates' -F usaco-problems/out/report.txt
             else
+              git push origin auto
               gh pr edit $pr_number -F usaco-problems/out/report.txt
             fi
           else

@@ -9,6 +9,7 @@ import {
   useStore,
 } from 'jotai';
 import React from 'react';
+import useIsPrinting from '../../hooks/useIsPrinting';
 
 const finalAnswersAtom = atom<number[]>([]); //saved previous answers
 
@@ -170,6 +171,21 @@ const ActualQuiz = props => {
       }
     }
   );
+
+  const isPrinting = useIsPrinting();
+  if (isPrinting) {
+    return (
+      <div className="quiz space-y-8">
+        {questionList.map((question, i) => (
+          <div key={i}>
+            <p className="break-after-avoid font-bold">Question {i + 1}</p>
+            {/* Separate stores, so that each question prints unanswered */}
+            <Provider>{question}</Provider>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="quiz">

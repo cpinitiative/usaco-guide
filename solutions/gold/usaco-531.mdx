@@ -86,12 +86,10 @@ int main() {
 			eliminated++;
 			ans += e.weight;
 			// if all but 1 team has been eliminated
-			if (eliminated == n - 1) {
-				cout << ans << endl;
-				return 0;
-			}
+			if (eliminated == n - 1) { break; }
 		}
 	}
+	cout << ans << endl;
 }
 ```
 
@@ -146,13 +144,12 @@ public class Superbull {
 			// Find an unvisited node with the highest score.
 			for (int j = 0; j < N; j++) {
 				if (visited[j]) { continue; }
-				if (node == -1 || (score[i] > score[node])) { node = j; }
+				if (node == -1 || (score[j] > score[node])) { node = j; }
 			}
 
 			// Add this node to the MST.
 			max_cost += score[node];
 			visited[node] = true;
-			System.out.println(node);
 
 			// Re-evaluate all other node scores.
 			for (int j = 0; j < N; j++) {

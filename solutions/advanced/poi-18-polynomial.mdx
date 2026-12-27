@@ -12,12 +12,12 @@ solution will involve the Fast Fourier Transform. Indeed, our solution is mostly
 based on the idea behind the Discrete Fourier Transform - that
 $P(x) = P_{even}(x^2) + x \cdot P_{odd}(x^2)$ for any polynomial $P$.
 
-Let $\texttt{solve}(k, P) = (P(q^{ki}) \bmod M)_{i = 0}^{N / k}$. Our answer
+Let $\texttt{solve}(k, P) = (P(q^{ki}) \bmod M)_{i = 0}^{N / k - 1}$. Our answer
 will be $\texttt{solve}(1, W)$, and we will compute $\texttt{solve}(k, P)$
 recursively in $\mathcal O(\frac{N}{k} \log \frac{N}{k})$ time.
 
 First, precompute all $q^i \bmod M$. If $k = N$, then $P$ is a constant
-polynomial. and can be evaluated in constant time. Otherwise, let
+polynomial and can be evaluated in constant time. Otherwise, let
 $v = \texttt{solve}(k, P)$, $u_\text{even} = \texttt{solve}(2k,
 P_\text{even})$,
 and $u_\text{odd} = \texttt{solve}(2k, P_\text{odd})$. We have two cases when
@@ -45,7 +45,7 @@ computing each $v[i]$:
 Putting this all together, we get:
 
 $$
-v[i] = \left(u_\text{even}\left[i \bmod \frac{N}{2k}\right] + p^{ki} \cdot
+v[i] = \left(u_\text{even}\left[i \bmod \frac{N}{2k}\right] + q^{ki} \cdot
        u_\text{odd}\left[i \bmod \frac{N}{2k}\right]\right) \bmod M
 $$
 

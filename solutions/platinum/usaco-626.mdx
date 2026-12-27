@@ -11,6 +11,14 @@ author: Benjamin Qi
 
 **Time Complexity:** $\mathcal{O}(N^2K)$
 
+<Warning>
+
+Unreachable states are marked with `MOD` ($10^9 + 7$), but a real total distance
+can equal exactly $10^9 + 7$; such a state is then skipped and a larger answer
+may be printed.
+
+</Warning>
+
 ```cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -111,7 +119,7 @@ tcTU > T fstTrue(T lo, T hi, U f) {
 tcTU > T lstTrue(T lo, T hi, U f) {
 	lo--;
 	assert(lo <= hi);  // assuming f is decreasing
-	while (lo < hi) {  // find first index such that f is true
+	while (lo < hi) {  // find last index such that f is true
 		T mid = lo + (hi - lo + 1) / 2;
 		f(mid) ? lo = mid : hi = mid - 1;
 	}

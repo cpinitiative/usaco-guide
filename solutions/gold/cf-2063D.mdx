@@ -55,8 +55,8 @@ all valid values of $x$.
 
 We can make the following claims:
 1. $f(x)$ is strictly increasing, while $g(x)$ is strictly decreasing.
-2. $f(x)$ and $g(x)$ have consecutive differences that are non-increasing, making them convex.
-3. The function $h(x) = f(x) + g(x)$ is convex.
+2. $f(x)$ and $g(x)$ have consecutive differences that are non-increasing, making them concave.
+3. The function $h(x) = f(x) + g(x)$ is concave.
 
 Try to figure out why each of these claims are true!
 
@@ -72,16 +72,16 @@ pair up the $x$ biggest points with the $x$ smallest points. If we move
 to making $x+1$ pairs, our only difference is that we add a new pair:
 the $x+1$th smallest value, and the $x+1$th biggest value. Adding this pair
 gives at most the same amount of area as adding pair $x$ into our answer, making
-the consecutive differences non-decreasing.
+the consecutive differences non-increasing.
 
 For claim 3, this is a well-known theorem. The easiest way to justify this is to
-use calculus: in this case, convexity requires the second derivative to
+use calculus: in this case, concavity requires the second derivative to
 be non-positive. We can simply apply linearity and see that adding multiple
 functions results with a second derivative that is still non-positive.
 
 </Spoiler>
 
-Now, because convex functions are unimodal,
+Now, because concave functions are unimodal,
 our problem is reduced to maximizing a unimodal function. This can be
 handled with ternary or binary search. Make sure to properly restrict your search space,
 as only some values of $x$ are valid.
@@ -141,7 +141,7 @@ int main() {
 			 * We use binary search to find the maximum of our function. (See module)
 			 * In this case, because our function strictly increases, reaches its
 			 * maximum, and becomes strictly decreasing, we find the first point where
-			 * the function beceomes strictly decreasing.
+			 * the function becomes strictly decreasing.
 			 */
 			int lo = std::max(0, 2 * i - m);
 			int hi = std::min(i, n - i);

@@ -47,7 +47,7 @@ Now that you've made it here, try figuring out a way to calculate this by yourse
 
 <Spoiler title="Calculating inside distances">
 
-We can solve this with a [DFS](/silver/graph-traversal) through the tree since the inside value of the parent is just the inside value of the child (plus a slash).
+We can solve this with a [DFS](/silver/graph-traversal) through the tree since the inside value of the parent is the sum over its children of the child's inside value plus the length of the child's name (and a slash if it is a directory) for every leaf in that child's subtree.
 
 </Spoiler>
 
@@ -57,7 +57,7 @@ Surprisingly, we can also solve this with a DFS!
 
 Note that if we have already calculated the outside value for a node's parent, we have all the information we need to calculate itself as well.
 
-This is because every outside node must be in the parent's subtree ($\texttt{inside}[p] - \texttt{inside}[n]$), or outside that parent's subtree ($\texttt{outside}[p]$). Here, $p$ represents the parent, and $n$ represents the current node.
+This is because every outside node must be in the parent's subtree ($\texttt{inside}[p]$ without the part that came from $n$), or outside that parent's subtree ($\texttt{outside}[p]$). Here, $p$ represents the parent, and $n$ represents the current node.
 
 ![](/solutions/gold/usaco-814/outside.png)
 
@@ -69,6 +69,15 @@ This is because every outside node must be in the parent's subtree ($\texttt{ins
 
 <LanguageSection>
 <CPPSection>
+
+<Warning>
+
+The minimum is also taken over files, where Bessie can't be. A file's own name
+isn't counted in its value, so a file can beat every directory: for a root
+`bessie` holding the file `aaaaaaaaaa` and the folder `b` with the file `c`,
+the program prints 6 instead of 13.
+
+</Warning>
 
 ```cpp
 #include <bits/stdc++.h>

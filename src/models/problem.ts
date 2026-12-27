@@ -258,6 +258,23 @@ export const isUsaco = (source: string): boolean => {
   return false;
 };
 
+// The results page of a contest in the division list, like 2024 December
+export function getContestURL(contest: string): string {
+  const [year, name] = contest.split(' ');
+  const season = year.substring(2);
+  let page;
+  if (+year < 2026) {
+    const month = name === 'US' ? 'open' : name.toLowerCase().substring(0, 3);
+    page = `${month}${season}results`; // dec24results
+  } else if (name === 'US') {
+    page = `season${season}open`;
+  } else {
+    const number = ['First', 'Second', 'Third'].indexOf(name) + 1;
+    page = `season${season}contest${number}results`;
+  }
+  return `http://www.usaco.org/index.php?page=${page}`;
+}
+
 // throws if it detects invalid USACO Metadata
 // TODO: add more checks?
 export function checkInvalidUsacoMetadata(metadata: ProblemMetadata) {

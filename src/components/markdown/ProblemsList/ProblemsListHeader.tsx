@@ -20,13 +20,13 @@ export default function ProblemsListHeader(
   return (
     <tr className="border-b border-gray-200 bg-gray-50 pr-4 md:pr-6 dark:border-gray-700 dark:bg-gray-800">
       <th
-        className="px-3 py-3 text-center text-xs leading-4 font-medium tracking-wider uppercase"
+        className="px-3 py-3 text-center text-xs leading-4 font-medium tracking-wider uppercase print:hidden"
         colSpan={2} // first column is anchor
       >
         Status
       </th>
 
-      <th className="px-3 py-3 text-left text-xs leading-4 font-medium tracking-wider uppercase">
+      <th className="px-3 py-3 text-left text-xs leading-4 font-medium tracking-wider uppercase print:pl-0">
         {props.isDivisionTable ? 'Contest' : 'Source'}
       </th>
 
@@ -55,7 +55,9 @@ export default function ProblemsListHeader(
           </th>
         ))}
 
-      <th className="px-3 py-3 text-left text-xs leading-4 font-medium tracking-wider uppercase">
+      <th
+        className={`px-3 py-3 text-left text-xs leading-4 font-medium tracking-wider uppercase ${props.showTags ? '' : 'print:hidden'}`}
+      >
         Tags
       </th>
 
@@ -65,7 +67,7 @@ export default function ProblemsListHeader(
         </th>
       )}
 
-      <th className="py-3 pr-2 text-left text-xs leading-4 font-medium tracking-wider uppercase md:pr-3">
+      <th className="py-3 pr-2 text-left text-xs leading-4 font-medium tracking-wider uppercase md:pr-3 print:hidden">
         {/*More*/}
       </th>
     </tr>

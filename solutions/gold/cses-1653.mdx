@@ -146,10 +146,10 @@ int main() {
 				auto prev = dp[mask ^ (1 << i)];
 				int num_rides = prev.first;
 				int total_weight = prev.second;
-				// We need to use a new ride.
+				// Add the weight of the ith person to the current ride.
 				if (total_weight + weight[i] <= max_weight) total_weight += weight[i];
 				else {
-					// Add the weight of the ith person to the current ride.
+					// We need to use a new ride.
 					num_rides++;
 					total_weight = weight[i];
 				}
@@ -186,12 +186,12 @@ for mask in range(1, 1 << people):
 			num_rides = prev[0]
 			total_weight = prev[1]
 
-			# We need to use a new ride
+			# Add the weight of the ith person to the current ride
 			if total_weight + weight[i] <= max_weight:
 				total_weight += weight[i]
 
 			else:
-				# Add the weight of the ith person to the current ride
+				# We need to use a new ride
 				num_rides += 1
 				total_weight = weight[i]
 

@@ -27,7 +27,7 @@ To calculate $\texttt{seg}[i]$,
 
 Now we can build and update any value in our segment tree.
 
-To answer an query, we can split the range $[l, r]$ into $\mathcal O(\log N)$ segments. To calculate the answer, we just repeatedly merge these segments until there is one left and take the $\texttt{pref}$.
+To answer a query, we can split the range $[l, r]$ into $\mathcal O(\log N)$ segments. To calculate the answer, we just repeatedly merge these segments until there is one left and take the $\texttt{pref}$.
 
 <LanguageSection>
 
@@ -109,7 +109,7 @@ To update the value at position $i$ to $x$, we add $x-a_i$ to each of the values
 in the range $[i,N]$.
 
 To answer a query of type 2, our answer would be
-$\max_{i \in [a, b]}(\texttt{ps}[i]) - \texttt{ps}[{a-1}]$.
+$\max_{i \in [a-1, b]}(\texttt{ps}[i]) - \texttt{ps}[{a-1}]$.
 
 <LanguageSection>
 
@@ -199,7 +199,7 @@ int main() {
 			st.upd(i, n, x - a[i]);
 			a[i] = x;
 		} else {
-			// max ps in the range [a,b] - ps[a-1]
+			// max ps in the range [a-1,b] - ps[a-1]
 			int a, b;
 			cin >> a >> b;
 			cout << st.qry(a - 1, b) - st.qry(a - 1, a - 1) << '\n';

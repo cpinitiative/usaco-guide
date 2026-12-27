@@ -21,6 +21,14 @@ Since $N \leq 1000$, we can simulate this process for every possible starting co
 
 **Time Complexity:** $\mathcal{O}(N^2)$
 
+<Warning>
+
+`unique` only removes equal neighbors, so this program misses a repeated value
+that isn't next to its copy. For $N = 5$ and the sums `3 6 9 7`, it prints
+`1 2 4 5 2` instead of `2 1 5 4 3`. It passes the example.
+
+</Warning>
+
 ```cpp
 #include <algorithm>
 #include <cstdio>
@@ -88,6 +96,13 @@ int main() {
 <Info title="Time Complexity">
 Since the `in` operator in Python takes $\mathcal{O}(N)$ time, this solution is slower than the C++ version.
 </Info>
+
+<Warning>
+
+This program rejects only 0 and values above $N$, so a candidate list that
+contains a negative cow number is accepted and can be printed.
+
+</Warning>
 
 ```py
 data = open("photo.in").read().strip().split("\n")

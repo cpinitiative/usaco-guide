@@ -202,7 +202,7 @@ public class MaxSubarraySumKadane {
 ```py
 n = int(input())
 
-x = [int(input()) for _ in range(n)]
+x = [int(i) for i in input().split()]
 
 current_sum = x[0]
 max_subarray_sum = x[0]
@@ -677,7 +677,7 @@ The second part, applying the operations, can be done exactly the same way.
 
 ### Implementation - Greg and Array
 
-**Time Complexity:** $\mathcal{O}(N+M)$
+**Time Complexity:** $\mathcal{O}(N+M+K)$
 
 <LanguageSection>
 <CPPSection>
@@ -852,15 +852,15 @@ for i in range(1, n + 1):
     </Quiz.Answer>
   </Quiz.Question>
   <Quiz.Question>
-    Given that $\texttt{pref}[i][j]$ gives us the sum of the grid for every element with $0 \leq x \leq i$ and $0 \leq y \leq j$, what would be the most optimal way to compute $\texttt{pref}[i][j]$ given only $\texttt{pref}[0 \leq x \le i][0 \leq y \le j]$?
+    Given that $\texttt{pref}[i][j]$ gives us the sum of the grid for every element with $0 \leq x \leq i$ and $0 \leq y \leq j$, what would be the most optimal way to compute $\texttt{pref}[i][j]$ given only $\texttt{grid}$ and $\texttt{pref}[0 \leq x \le i][0 \leq y \le j]$?
     <Quiz.Answer>
-      $\texttt{pref}[i][j]$ = $\texttt{pref}[i - 1][j] + \texttt{pref}[i][j - 1]$
+      $\texttt{pref}[i][j]$ = $\texttt{pref}[i - 1][j] + \texttt{pref}[i][j - 1] + \texttt{grid}[i][j]$
       <Quiz.Explanation>
         Incorrect. We double count $\texttt{pref}[i - 1][j - 1]$.
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer>
-      $\texttt{pref}[i][j] = \texttt{pref}[i - 1][j - 1] + \texttt{pref}[i][j - 1] + \texttt{pref}[i - 1][j]$
+      $\texttt{pref}[i][j] = \texttt{pref}[i - 1][j - 1] + \texttt{pref}[i][j - 1] + \texttt{pref}[i - 1][j] + \texttt{grid}[i][j]$
       <Quiz.Explanation>
         Incorrect. You should try visualizing the subgrids you're adding in the interactive example above.
       </Quiz.Explanation>
@@ -868,11 +868,11 @@ for i in range(1, n + 1):
     <Quiz.Answer>
       $\texttt{pref}[i][j] = \sum_{y=0}^{y < j} \sum_{x=0}^{x < i} \texttt{grid}[x][y]$
       <Quiz.Explanation>
-        Incorrect. Note how this makes the time complexity $\mathcal{O}(NM^2)$.
+        Incorrect. Note how this makes the time complexity $\mathcal{O}(N^2M^2)$.
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer correct>
-      $\texttt{pref}[i][j] = \texttt{pref}[i][j - 1] + \texttt{pref}[i - 1][j] - \texttt{pref}[i - 1][j - 1]$
+      $\texttt{pref}[i][j] = \texttt{pref}[i][j - 1] + \texttt{pref}[i - 1][j] - \texttt{pref}[i - 1][j - 1] + \texttt{grid}[i][j]$
       <Quiz.Explanation>
         Correct. This accurately subtracts the double counted area.
       </Quiz.Explanation>
@@ -1000,7 +1000,7 @@ for i in range(1, n + 1):
     <Quiz.Answer correct>
       $\mathcal{O}(n)$
       <Quiz.Explanation>
-        Correct. We can store the minimum prefix sum and the current prefix sum to find the minimum.
+        Correct. We can store the minimum prefix sum and the current prefix sum to find the maximum.
       </Quiz.Explanation>
     </Quiz.Answer>
     <Quiz.Answer>

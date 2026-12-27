@@ -12,6 +12,15 @@ By Vikas Thoutam
 <YouTube id="f-sdO29bOFQ" />
 
 <Spoiler title="Video Solution Code">
+
+<Warning>
+
+The last swap sets `cow2` twice and never `cow1`, so the first two cows can stay
+out of order. For example, on `2 1 3` the program prints 1 and 1 instead of 0
+and 0.
+
+</Warning>
+
 <LanguageSection>
 <CPPSection>
 
@@ -172,17 +181,17 @@ Let's consider the positions of our cows as $x_1$, $x_2$, and $x_3$, where $x_1 
 
 If the three cows are already all next to each other the answer is $0$.
 
-If two of the cows have a gap of one between then, then the answer must be one, because the last cow will move inside the gap (e.g. 3, 5, and 9, where 9 moves to 4).
+If two of the cows have a gap of one between them, then the answer must be one, because the last cow will move inside the gap (e.g. 3, 5, and 9, where 9 moves to 4).
 
 However, in all other cases, the minimum is 2.
-This is because we can always move $x_1$ to $x_2 + 2$ and $x_3$ to $x_2 + 1$ in two operations.
+This is because we can always move $x_1$ to $x_2 + 2$ and $x_3$ to $x_2 + 1$ in two operations (or, if $x_3 = x_2 + 1$, move $x_3$ to $x_2 - 2$ and $x_1$ to $x_2 - 1$).
 
 ### Maximum
 
 We will have 2 gaps, $x_1$ to $x_2$ and $x_2$ to $x_3$.
 
 After the first operation, one of these will disappear.
-The way to maximize the number of moves it to keep two adjacent cows at the endpoint,
+The way to maximize the number of moves is to keep two adjacent cows at the endpoint,
 and keep on flipping those two cows until all three cows are grouped in consecutive locations.
 
 We can move one of the endpoints to the other, and keep flipping them, to get the maximum number of moves.
@@ -268,6 +277,13 @@ class Main {
 </JavaSection>
 <PySection>
 
+<Warning>
+
+This version doesn't sort the three positions, but the input may list them in
+any order. For example, on `3 1 2` it prints 2 and 0 instead of 0 and 0.
+
+</Warning>
+
 ```py
 import sys
 
@@ -280,14 +296,13 @@ if x3 == x1 + 2:
 	print(0)
 	"""
 	If there is a difference by 2, it can be solved in one move.
-	3 5 9 -> 5 7 9
+	3 5 9 -> 3 4 5
 	"""
 elif x2 == x1 + 2 or x3 == x2 + 2:
 	print(1)
 	"""
 	It can always be solved in two moves by moving x1 -> x3 - 2 and x2 -> x3 - 1.
-	If there is less than one integer between the two elements, it'll be taken care
-	of in the if statement above.
+	If x2 and x3 are adjacent, move x3 -> x1 + 2 and x2 -> x1 + 1 instead.
 	"""
 else:
 	print(2)

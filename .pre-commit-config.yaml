@@ -5,8 +5,9 @@ ci:
   # Prettier runs from the repo's own node_modules, which pre-commit.ci has no
   # way to install. It is also already covered there by the autofix.ci workflow,
   # and two bots pushing format commits to the same branch would race, so this
-  # hook is for local commits only.
-  skip: [check-problem-tags, prettier]
+  # hook is for local commits only. check-spelling runs cspell from
+  # node_modules too; the Spelling workflow covers it in CI.
+  skip: [check-problem-tags, prettier, check-spelling]
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -59,11 +60,32 @@ repos:
         entry: python py/check_mdx.py
         language: python
         files: ^(content|solutions)/.*\.mdx$
+      # Checks the whole guide whatever changed, since renaming a module or
+      # redirect breaks links in files the commit does not touch. Under a
+      # second.
+      - id: check-internal-links
+        name: Check internal links
+        entry: python py/check_internal_links.py
+        language: python
+        files: ^(content/|solutions/|public/|src/pages/|src/redirects\.txt$|src/utils/books\.ts$|src/components/markdown/ResourcesList\.tsx$|src/components/markdown/ProblemsList/DivisionList/div_to_probs\.json$|py/check_internal_links\.py$)
+        pass_filenames: false
       - id: prettier
         name: Format with Prettier
         entry: yarn prettier --write --ignore-unknown
         language: system
         files: \.(json|ya?ml|[jt]sx?|css|scss|html|md)$
+        require_serial: true
+      # Spelling and repeated words in the prose, via cspell from the repo's
+      # node_modules (run `yarn` first). A correct word that gets flagged goes
+      # in .cspell/usaco-guide-words.txt. A change to the word list or config
+      # only checks that the list is sorted; the Spelling workflow re-checks
+      # the whole guide.
+      - id: check-spelling
+        name: Check spelling
+        entry: python py/check_spelling.py --warn-only
+        language: python
+        verbose: true # it never fails, so show what it found
+        files: ^((content|solutions)/.*\.mdx|cspell\.json|\.cspell/.*)$
         require_serial: true
       - id: check-problems-json
         name: Check problem data

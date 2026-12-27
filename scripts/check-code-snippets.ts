@@ -11,17 +11,26 @@ import { availableParallelism, tmpdir } from 'os';
 import path, { join, relative } from 'path';
 import { fileURLToPath } from 'url';
 import { promisify } from 'util';
+import { expandCodeSnips } from '../src/mdx-plugins/code-snips.js';
 
 /**
  * Checks the code snippets in .mdx files: C++ is compiled with g++
- * -fsyntax-only, Python is parsed.
+ * -fsyntax-only, Java with javac, Python is parsed and, when it is a whole
+ * program, checked by pyflakes for undefined names.
  *
  * Only C++ snippets that look like a whole program are compiled — the block
  * has to contain both an #include and a main (see MAIN). Fragments illustrating one
  * function, and snippets including a header that ships with the problem such
  * as grader.h, are skipped; neither is meant to compile alone. Python is
  * parsed rather than run, so fragments are fine as long as they stand on their
- * own, and blocks that open mid-indentation are skipped.
+ * own, and blocks that open mid-indentation are skipped. Python blocks that
+ * read their own input are also run through pyflakes, for undefined names only
+ * (see CHECK_PYTHON).
+ *
+ * Java is compiled only when the block is a whole program: a class (or other
+ * type) with a `static void main`. A bare method shown on its own is a fragment.
+ * CodeSnip markers such as `// CodeSnip{Kattio}` are expanded first, exactly as
+ * the site does, so what is compiled is what readers see.
  *
  * Pass the files to check, --all to sweep every .mdx under content/ and
  * solutions/, or nothing to check the ones this branch changed (against
@@ -59,18 +68,108 @@ const ERRORS = ['-Werror=vla', '-Werror=return-type'];
 /** Each check is its own process, so the pool can be as wide as the machine. */
 const JOBS = Number(process.env.JOBS) || availableParallelism();
 const PYTHON = process.env.PYTHON ?? 'python3';
+const JAVAC = process.env.JAVAC ?? 'javac';
 
-/** Reports a syntax error as `file:line:col: message`, without a traceback. */
-const PARSE_PYTHON = `
+/**
+ * javac is a JVM, and most of a small compile goes to starting it and warming
+ * up the JIT. The C1 compiler alone and the serial collector make each compile
+ * about a third faster here and keep many of them in parallel from crowding
+ * memory; neither changes what compiles.
+ */
+const JAVAC_FLAGS = [
+  '-J-XX:TieredStopAtLevel=1',
+  '-J-XX:+UseSerialGC',
+  '-proc:none',
+  '-nowarn',
+  '-Xmaxerrs',
+  '20',
+];
+
+/** A whole Java program: a top-level type and a main method. */
+const JAVA_TYPE =
+  /^(?:(?:public|final|abstract)\s+)*(?:class|interface|enum|record)\s+([A-Za-z_$][\w$]*)/m;
+const JAVA_MAIN = /\bstatic\s+void\s+main\s*\(/;
+
+/**
+ * Parsing alone misses the commonest way a Python snippet breaks: a name that
+ * does not exist, such as `myStr` on the line after `my_str = ...`. The program
+ * parses, and dies with a NameError the first time a reader runs it.
+ *
+ * pyflakes finds those, but most of what it says about this corpus is not a
+ * defect. Over the 714 Python blocks this checks, it reported 203 messages:
+ *
+ *   undefined name               184 in 54 blocks
+ *   `global x` never assigned      8 in 6 blocks
+ *   unused import                  7 in 7 blocks
+ *   unused local variable          2 in 2 blocks
+ *   `import *` used / relied on    2 in 1 block
+ *
+ * Only undefined names are enforced. The rest are style: a `global` that is
+ * only read is harmless, and the unused imports and variables were leftovers
+ * (`import sys` never used, a `color` copied from the C++ and never read), not
+ * bugs. The `import *` was `from bisect import *` calling `bisect()`, which is
+ * correct.
+ *
+ * Undefined names are only meaningful in a whole program, though. Most Python
+ * blocks on a module page are fragments that use `n`, `MOD` or an `add` defined
+ * in an earlier block or in the prose, and the LeetCode solutions use `List`
+ * and `math`, which LeetCode imports for you. 49 of the 54 blocks were like
+ * that. So a block counts as a whole program when it reads its own input: it
+ * calls input() or open(), or touches stdin (`sys.stdin`, or `stdin` imported
+ * from sys). A block that reads its own input starts from nothing, so every
+ * name it uses has to come from itself. That is 583 of the 714 blocks, and it
+ * left five with undefined names -- each one a real mistake, read by hand:
+ * `myStr` for `my_str`, `mod` for `MOD`, `filein` that was never opened, `a`
+ * for the row just read, and an `output_text` the template writes but never
+ * sets. Printing does not count: eight of the blocks with undefined names
+ * print but read nothing, such as `print(d[1])` about a dict built in the
+ * block above, and all eight are fragments. The version is pinned in CI
+ * (code-snippets.yml), since a new pyflakes could find new kinds of
+ * undefined name.
+ *
+ * The test is on the syntax tree, not the text, so a comment that says
+ * "input()" does not turn a fragment into a program.
+ *
+ * argv: the file, then 1 to run pyflakes on it or 0 to only parse it. Each
+ * problem is reported as `file:line:col: message`, without a traceback.
+ */
+const CHECK_PYTHON = `
 import ast, sys
-path = sys.argv[1]
+path, flakes = sys.argv[1], sys.argv[2] == '1'
+source = open(path).read()
 try:
-    ast.parse(open(path).read(), path)
+    tree = ast.parse(source, path)
 except SyntaxError as err:
     print(f'{path}:{err.lineno}:{err.offset}: {err.msg}', file=sys.stderr)
     if err.text:
         print('    ' + err.text.rstrip(), file=sys.stderr)
     sys.exit(1)
+
+def reads_input(tree):
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                and node.func.id in ('input', 'open')):
+            return True
+        if isinstance(node, ast.Attribute) and node.attr == 'stdin':
+            return True
+        if isinstance(node, ast.Name) and node.id == 'stdin':
+            return True
+        if isinstance(node, ast.alias) and node.name == 'stdin':
+            return True
+    return False
+
+if flakes and reads_input(tree):
+    from pyflakes.checker import Checker
+    from pyflakes.messages import UndefinedName
+    found = [m for m in Checker(tree, filename=path).messages
+             if isinstance(m, UndefinedName)]
+    lines = source.splitlines()
+    for m in sorted(found, key=lambda m: (m.lineno, m.col)):
+        print(f'{path}:{m.lineno}:{m.col + 1}: {m.message % m.message_args}',
+              file=sys.stderr)
+        print('    ' + lines[m.lineno - 1].rstrip(), file=sys.stderr)
+    if found:
+        sys.exit(1)
 `;
 
 /**
@@ -105,7 +204,7 @@ const X86_ONLY = /immintrin\.h|target\s*\(\s*"[^"]*(avx|sse|bmi|popcnt)/i;
 const MAIN =
   /^\s*(?:(?:signed|unsigned|int|long|short|void|auto|int32_t|int64_t)\s+)+main\s*\(|^\s*main\s*\([^;)]*\)\s*\{/m;
 
-type Lang = 'cpp' | 'py';
+type Lang = 'cpp' | 'py' | 'java';
 
 type Snippet = {
   file: string;
@@ -113,6 +212,11 @@ type Snippet = {
   line: number;
   code: string;
   lang: Lang;
+  /**
+   * For code that was expanded before compiling: the 0-indexed line of the
+   * snippet as written that each compiled line came from.
+   */
+  origin?: number[];
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -179,18 +283,64 @@ async function main() {
       }
     }
 
-    const cpp = snippets.filter(s => s.lang === 'cpp').length;
-    const py = snippets.length - cpp;
+    // Unlike a missing header, a missing JDK says nothing about the
+    // snippets. Locally that is a reason to skip them; CI has to have one.
+    if (snippets.some(s => s.lang === 'java') && !hasJavac()) {
+      if (process.env.CI) {
+        throw new Error(`No Java compiler found (tried ${JAVAC}).`);
+      }
+      const before = snippets.length;
+      snippets = snippets.filter(s => s.lang !== 'java');
+      const skipped = before - snippets.length;
+      console.warn(
+        `${JAVAC} was not found, so ${skipped} Java snippet${skipped === 1 ? '' : 's'} ` +
+          `${skipped === 1 ? 'was' : 'were'} skipped. Install a JDK to check ` +
+          `${skipped === 1 ? 'it' : 'them'} locally.`
+      );
+    }
+
+    // pyflakes is only a sharper check on top of the parse, so locally its
+    // absence means parsing only, as before. CI installs a pinned version and
+    // has to have it, or a missing install would silently pass everything.
+    let flakes = false;
+    if (snippets.some(s => s.lang === 'py')) {
+      flakes = hasPyflakes();
+      if (!flakes) {
+        if (process.env.CI) {
+          throw new Error(`pyflakes is not installed for ${PYTHON}.`);
+        }
+        console.warn(
+          `pyflakes is not installed for ${PYTHON}, so Python snippets are only ` +
+            `parsed, not checked for undefined names. Install it with ` +
+            `\`${PYTHON} -m pip install pyflakes==4.1.0\` to check them locally.`
+        );
+      }
+    }
+
+    const count = (lang: Lang) => snippets.filter(s => s.lang === lang).length;
+    const [cpp, java, py] = [count('cpp'), count('java'), count('py')];
+    const plural = (n: number) => (n === 1 ? '' : 's');
     console.log(
-      `Checking ${cpp} C++ snippet${cpp === 1 ? '' : 's'} with ${cxx} -std=${STANDARD} ` +
-        `and ${py} Python snippet${py === 1 ? '' : 's'} with ${PYTHON}, ` +
-        `in ${mdx.length} file${mdx.length === 1 ? '' : 's'}, ` +
+      `Checking ${cpp} C++ snippet${plural(cpp)} with ${cxx} -std=${STANDARD}, ` +
+        `${java} Java snippet${plural(java)} with ${JAVAC} ` +
+        `and ${py} Python snippet${plural(py)} with ${PYTHON}` +
+        `${flakes ? ' and pyflakes' : ''}, ` +
+        `in ${mdx.length} file${plural(mdx.length)}, ` +
         `${Math.min(JOBS, snippets.length)} at a time...`
     );
 
     const include = precompileStdcxx(cxx, dir, snippets);
 
     const jobs = snippets.map((snippet, i) => {
+      if (snippet.lang === 'java') {
+        // javac wants a public class in a file of its own name, and two
+        // snippets may well both be called Main, so each gets a directory.
+        const own = join(dir, `snippet${i}`);
+        mkdirSync(own);
+        const source = join(own, `${javaFileName(snippet.code)}.java`);
+        writeFileSync(source, snippet.code);
+        return { snippet, source };
+      }
       const source = join(dir, `snippet${i}.${snippet.lang}`);
       writeFileSync(source, snippet.code);
       return { snippet, source };
@@ -217,7 +367,17 @@ async function main() {
                     source,
                   ],
                 ]
-              : [PYTHON, ['-c', PARSE_PYTHON, source]];
+              : snippet.lang === 'java'
+                ? [
+                    JAVAC,
+                    [
+                      ...JAVAC_FLAGS,
+                      '-d',
+                      join(path.dirname(source), 'classes'),
+                      source,
+                    ],
+                  ]
+                : [PYTHON, ['-c', CHECK_PYTHON, source, flakes ? '1' : '0']];
           try {
             await execFileAsync(command, args, { maxBuffer: 32 << 20 });
           } catch (err) {
@@ -277,17 +437,24 @@ function changedMdxFiles(): string[] {
     .filter(f => f.startsWith('content/') || f.startsWith('solutions/'));
 }
 
+const FENCES: Record<string, Lang | undefined> = {
+  '```cpp': 'cpp',
+  '```java': 'java',
+  '```py': 'py',
+};
+
 export function extractSnippets(file: string, source: string): Snippet[] {
   const snippets: Snippet[] = [];
   const lines = source.split('\n');
   for (let i = 0; i < lines.length; i++) {
     const fence = lines[i].trim();
-    if (fence !== '```cpp' && fence !== '```py') continue;
-    const lang: Lang = fence === '```cpp' ? 'cpp' : 'py';
+    const lang = FENCES[fence];
+    if (lang === undefined) continue;
     const start = i + 1;
     let end = start;
     while (end < lines.length && lines[end].trim() !== '```') end++;
-    const code = lines.slice(start, end).join('\n');
+    let code = lines.slice(start, end).join('\n');
+    let origin: number[] | undefined;
     i = end;
 
     if (lang === 'cpp') {
@@ -298,6 +465,11 @@ export function extractSnippets(file: string, source: string): Snippet[] {
       // the GCC catch-all is just a style, not a missing header -- seven whole
       // programs were being skipped over that.
       if (/^\s*#include\s*"(?!bits\/stdc\+\+\.h")/m.test(code)) continue;
+    } else if (lang === 'java') {
+      // A whole program, not a method shown on its own.
+      if (!JAVA_TYPE.test(code) || !JAVA_MAIN.test(code)) continue;
+      // Compile what the site shows, with Kattio and the like filled in.
+      ({ code, origin } = expandCodeSnips(code));
     } else {
       // An excerpt lifted out of a function, which will not parse alone.
       const first = code.split('\n').find(l => l.trim() !== '');
@@ -309,9 +481,40 @@ export function extractSnippets(file: string, source: string): Snippet[] {
       line: start + 1,
       code,
       lang,
+      origin,
     });
   }
   return snippets;
+}
+
+/**
+ * The name the file must have: that of the public top-level type if there is
+ * one, since javac insists, and otherwise any type's, so that a class name in
+ * a diagnostic matches the file it names.
+ */
+function javaFileName(code: string): string {
+  const pub = code.match(
+    /^public\s+(?:(?:final|abstract)\s+)*(?:class|interface|enum|record)\s+([A-Za-z_$][\w$]*)/m
+  );
+  return (pub ?? code.match(JAVA_TYPE))?.[1] ?? 'Main';
+}
+
+function hasJavac(): boolean {
+  try {
+    execFileSync(JAVAC, ['-version'], { stdio: 'pipe' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function hasPyflakes(): boolean {
+  try {
+    execFileSync(PYTHON, ['-c', 'import pyflakes'], { stdio: 'pipe' });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** The first candidate that exists, preferring one with <bits/stdc++.h>. */
@@ -411,13 +614,22 @@ function rewritePaths(
   return stderr
     .replace(
       new RegExp(`(?:${at}):(\\d+)`, 'g'),
-      (_, line: string) => `${snippet.file}:${snippet.line + Number(line) - 1}`
+      (_, line: string) => `${snippet.file}:${pageLine(snippet, line)}`
     )
     .replace(
       new RegExp(`File "(?:${at})", line (\\d+)`, 'g'),
       (_, line: string) =>
-        `File "${snippet.file}", line ${snippet.line + Number(line) - 1}`
+        `File "${snippet.file}", line ${pageLine(snippet, line)}`
     );
+}
+
+/**
+ * The .mdx line of a 1-indexed line in the compiled code. A line that an
+ * expanded CodeSnip produced points at the marker that stands for it.
+ */
+function pageLine(snippet: Snippet, line: string): number {
+  const at = Number(line) - 1;
+  return snippet.line + (snippet.origin?.[at] ?? at);
 }
 
 function escape(s: string): string {

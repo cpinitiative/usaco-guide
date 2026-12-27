@@ -92,11 +92,17 @@ Notice how the $-p_j \cdot q_i + dp[j]$ part of the recurrence describes a
 straight line $y = mx + c$.
 
 Since we sorted the rectangles and no two rectangles are nested, the slopes of
-the lines we insert are strictly increasing. The query positions are also
-strictly increasing.
+the lines we insert are strictly decreasing. The query positions are also
+strictly decreasing.
 
 This means we can solve this problem using CHT in $\mathcal{O}(N)$ time! Here is
 my implementation:
+
+<Warning>
+
+`slope` returns a `double`, which near $10^9$ is only accurate to about $10^{-7}$. When a slope is less than that below the next query value, the best line can be removed too early, so the answer is wrong.
+
+</Warning>
 
 ```cpp
 #include <bits/stdc++.h>
@@ -105,7 +111,7 @@ using namespace std;
 
 struct Rect {
 	ll x, y, a;
-	bool operator<(Rect B) { return x < B.x; }
+	bool operator<(Rect B) const { return x < B.x; }
 };
 
 Rect a[1000001];

@@ -21,7 +21,8 @@ eventually adding new blocks to the end of the queue. This way, we will always
 check blocks that require fewer flips before moving forward.
 
 During the search process, we store the number of flips needed to get to a
-certain block. We only visit blocks that are not visited yet.
+certain block. We only visit blocks that are not visited yet with the same
+direction of gravity.
 
 ## Implementation
 
@@ -91,15 +92,16 @@ int main() {
 	}
 
 	/*
-	 * flip_count[r][c] := how many flips needed to reach the block on the r-th
-	 * row and c-th column
+	 * flip_count[d][r][c] := how many flips needed to reach the block on the r-th
+	 * row and c-th column with gravity pointing down (d = 1) or up (d = 0)
 	 */
-	vector<vector<int>> flip_count(N + 2, vector<int>(M + 2, -1));
+	vector<vector<vector<int>>> flip_count(
+	    2, vector<vector<int>>(N + 2, vector<int>(M + 2, -1)));
 	// {row, column, number of flips, direction of the gravity}
 	queue<array<int, 4>> bfs;
 	// let captain fall down and perform a search to the left and right
 	search_horizontally(fall_to_row(start.first, start.second, 1, grid), start.second,
-	                    0, 1, bfs, flip_count, grid);
+	                    0, 1, bfs, flip_count[1], grid);
 
 	while (!bfs.empty()) {
 		int r, c, flips, direc;
@@ -112,10 +114,14 @@ int main() {
 		// flip the gravity
 		r = fall_to_row(r, c, -direc, grid);
 		// search left and right and add new blocks to the queue
-		search_horizontally(r, c, flips + 1, -direc, bfs, flip_count, grid);
+		search_horizontally(r, c, flips + 1, -direc, bfs, flip_count[-direc == 1],
+		                    grid);
 	}
 
-	cout << flip_count[destination.first][destination.second] << endl;
+	int up = flip_count[0][destination.first][destination.second];
+	int down = flip_count[1][destination.first][destination.second];
+	// -1 means that the doctor can't be reached with this direction of gravity
+	cout << (up == -1 || down == -1 ? max(up, down) : min(up, down)) << endl;
 }
 ```
 

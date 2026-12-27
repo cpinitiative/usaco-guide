@@ -13,7 +13,7 @@ export default function NotSignedInWarning() {
 
   if (isLoaded && !firebaseUser && numPageviews > 1) {
     return (
-      <>
+      <div className="print:hidden">
         <div className="bg-gray-50 sm:rounded-lg dark:bg-gray-900">
           <div className="px-4 py-5 sm:p-6">
             <h3 className="dark:text-dark-high-emphasis text-lg leading-6 font-medium text-gray-900">
@@ -40,7 +40,7 @@ export default function NotSignedInWarning() {
         </div>
 
         <div className="h-8" />
-      </>
+      </div>
     );
   }
   return null;

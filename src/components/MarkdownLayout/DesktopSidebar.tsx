@@ -11,7 +11,7 @@ export default function DesktopSidebar() {
   if (isDesktopSidebarHidden) {
     return (
       <button
-        className="dark:bg-dark-surface fixed top-2 left-2 z-10 hidden rounded-md border border-gray-200 bg-white p-2 text-gray-400 shadow-sm transition duration-150 ease-in-out hover:text-gray-600 lg:block dark:border-gray-800 dark:hover:text-gray-300"
+        className="dark:bg-dark-surface fixed top-2 left-2 z-10 hidden rounded-md border border-gray-200 bg-white p-2 text-gray-400 shadow-sm transition duration-150 ease-in-out hover:text-gray-600 lg:block dark:border-gray-800 dark:hover:text-gray-300 print:hidden"
         aria-label="Show sidebar (Ctrl + Shift + S)"
         title="Show sidebar (Ctrl + Shift + S)"
         onClick={() => setIsDesktopSidebarHidden(false)}
@@ -33,7 +33,7 @@ export default function DesktopSidebar() {
 
   return (
     <div
-      className="fixed top-0 bottom-0 left-0 z-10 hidden lg:block"
+      className="fixed top-0 bottom-0 left-0 z-10 hidden lg:block print:hidden"
       style={{ width: '20rem' }}
     >
       <div

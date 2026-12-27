@@ -126,7 +126,7 @@ we need to utilize **comparators**, which will be covered below.
 <PySection>
 
 There's multiple ways we can do this.
-In Python, we can use a list of lists:
+In Python, we can use a list of tuples:
 
 ```py
 edge_num = 4
@@ -141,7 +141,7 @@ for e in edges:
 	print(f"({e[1]}, {e[2]}): {e[0]}")
 ```
 
-Another option would be a `Tuple[int, Tuple[int]]`,
+Another option would be a `Tuple[int, Tuple[int, int]]`,
 but that would make indexing more convoluted.
 
 </PySection>
@@ -195,7 +195,7 @@ struct Edge {
 	int width;
 
 	// see https://stackoverflow.com/a/11805395/12128483 for why we use const Edge&
-	bool operator<(const Edge &y) { return width < y.width; }
+	bool operator<(const Edge &y) const { return width < y.width; }
 };
 
 int main() {
@@ -272,9 +272,9 @@ but we often find ourselves having to define our own.
 
 ### Implementing `Comparable<T>`
 
-To make a class `T` sortable, we have to make it extend `Comparable<T>`.
+To make a class `T` sortable, we have to make it implement `Comparable<T>`.
 After that, we also have to implement the `compareTo` method
-which takes an instance of another class and returns a number
+which takes another instance of the class and returns a number
 according to the rules described above.
 
 When using Comparable, we can call `Arrays.sort(arr)` or
@@ -445,20 +445,20 @@ There are many ways to do this.
 
 Sorting and then reversing:
 
-```
+```cpp
 sort(begin(edges), end(edges));
 reverse(begin(edges), end(edges));
 ```
 
 Sorting using reverse iterators:
 
-```
+```cpp
 sort(rbegin(edges), rend(edges));
 ```
 
 For data structures (such as pairs and arrays) where `operator>` is defined:
 
-```
+```cpp
 sort(edges.begin(), edges.end(), greater<>());
 ```
 
@@ -468,8 +468,8 @@ If overloading `operator<` yourself, you can replace all occurrences of `x.w < y
 
 <JavaSection>
 
-We can replace all occurrences of `Integer.compare(x, y)` with
-`-Integer.compare(x, y)` in our Java code.
+We can replace all occurrences of `x.width - y.width` with
+`y.width - x.width` in our Java code.
 
 </JavaSection>
 
@@ -504,7 +504,7 @@ struct Edge {
 	int a, b;
 	int width;
 
-	bool operator<(const Edge &y) {
+	bool operator<(const Edge &y) const {
 		if (width != y.width) { return width < y.width; }
 		return a < y.a;
 	}
@@ -838,7 +838,7 @@ will make prefix sums paired with coordinate compression a viable option.
 
 Not every index in the whole range from $1\dots10^9$ is used in updates. In fact,
 there can be large intervals of indices that all have the same value. Call every
-index that is named in the input is a "special index." Now, note that the value
+index that is named in the input a "special index." Now, note that the value
 at each index in the interval between two consecutive special indices is the
 same. This is because it is impossible for there to be an update that cuts in
 between two consecutive special indices as that would imply the existence of
@@ -914,9 +914,7 @@ ll prefix_sums[400005];  // prefix_sums[i] = prefix sum of the sums of special
 
 vector<int> indices;                        // sorted list of special indices
 pair<int, int> queries[100005];             // queries given in the input <l, r>
-pair<pair<int, int>, int> updates[100005];  // updates in given in the input <<l, r>, v>
-
-// EndCodeSnip
+pair<pair<int, int>, int> updates[100005];  // updates given in the input <<l, r>, v>
 
 /** @return the compressed index of a special index (it), aka its index in the
  * compressed list */
@@ -1021,7 +1019,7 @@ public class StaticRangeQueries {
 
 	static ArrayList<Integer> indices;  // sorted list of special indices
 	static Query queries[];             // queries given in the input <l, r>
-	static Query updates[];             // updates in given in the input <l, r, v>
+	static Query updates[];             // updates given in the input <l, r, v>
 
 	/**
 	 * @return the compressed index of a special index (it), aka its index in the
@@ -1177,7 +1175,7 @@ Many of the problems below may use other Silver concepts, such as
 	<Quiz.Answer>
 	  $\{0, 1, 2, 3, 4\}$
 	  <Quiz.Explanation>
-		Incorrect. -4 should be 0 since's it's the smallest number in the list, yet it becomes 2.
+		Incorrect. -4 should be 0 since it's the smallest number in the list, yet it becomes 2.
 	  </Quiz.Explanation>
 	</Quiz.Answer>
 	<Quiz.Answer correct>

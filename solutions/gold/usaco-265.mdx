@@ -27,7 +27,7 @@ The answer will be the minimum of each side when considering the entire range.
 
 #### Base Cases
 
-If we only visit cow $i$, then it'll cost us $\texttt{pos}[i] \cdot n$ because every other cow will keep costing us money while we go to halt that cow.
+If we only visit cow $i$, then it'll cost us $|\texttt{pos}[i]| \cdot n$ because every other cow will keep costing us money while we go to halt that cow.
 
 #### Transitions
 
@@ -42,6 +42,15 @@ For each side, we have to consider whether to continue going the same way or to 
 ## Implementation
 
 **Time Complexity:** $\mathcal{O}(N^2)$
+
+<Warning>
+
+The answer fits in an `int`, but the costs of worse orders don't: they overflow,
+turn negative and win the minimum. For 500 cows at $-500000, \ldots, -499501$
+and 500 at $499500, \ldots, 499999$, these programs print $-1646581848$ instead
+of $999749000$. They pass the example.
+
+</Warning>
 
 <LanguageSection>
 <CPPSection>

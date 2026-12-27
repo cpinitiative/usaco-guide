@@ -23,7 +23,7 @@ The first case would take $13$ time units to finish milking all cows.
 
 The second case would take $10$ time units to finish milking all cows.
 
-This test case consists of 3 distinct values: $8, 5, 2$, let's call them $A, B, C$. These would follow the paradigm $A < B < C$.
+This test case consists of 3 distinct values: $2, 5, 8$, let's call them $A, B, C$. These would follow the paradigm $A < B < C$.
 
 Therefore, $A+C < B + C$.
 
@@ -183,10 +183,18 @@ Note: The video solution might not be the same as other solutions. Code in C++.
 
 ### Implementation
 
-**Time Complexity:** $\mathcal{O} (N \log N)$
+**Time Complexity:** $\mathcal{O}(N \log N + M)$
 
 <LanguageSection>
 <CPPSection>
+
+<Warning>
+
+The counter is increased before it is compared, so each group is used for one
+pair too many. For example, with groups (1 cow, 8), (1 cow, 7) and (2 cows, 3)
+the program prints 14 instead of 11.
+
+</Warning>
 
 ```cpp
 #include <bits/stdc++.h>
@@ -228,6 +236,14 @@ int main() {
 
 </CPPSection>
 <JavaSection>
+
+<Warning>
+
+The counter is increased before it is compared, so each group is used for one
+pair too many. For example, with groups (1 cow, 8), (1 cow, 7) and (2 cows, 3)
+the program prints 14 instead of 11.
+
+</Warning>
 
 ```java
 import java.io.*;

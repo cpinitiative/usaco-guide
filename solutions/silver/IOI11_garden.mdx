@@ -33,7 +33,7 @@ do we handle large values of $k$?
 Consider the fact that each state will directly map to another state, forming
 a successor graph. Thus, if we arrive at $(p, 0)$ or $(p, 1)$ at any point,
 one of the following must happen:
-- We arrive at $p$, and end up in a cycle where $p$ is not present
+- We arrive at $(p, f)$, and end up in a cycle where $(p, f)$ is not present
 - We arrive at $(p, f)$, and cycle back to $(p, f)$
 - We arrive at $(p, f)$, encounter $(p, 1-f)$, and loop back to $(p, f)$
 
@@ -57,6 +57,17 @@ and seeing if it ends up at $p$, using the three cases outlined above.
 
 <LanguageSection>
 <CPPSection>
+
+<Warning>
+
+`INF` marks fountains that never reach $P$, but it is not larger than
+$K = 10^9$, so for that $K$ all of these fountains are counted.
+
+Also, when the walk from $(p, f)$ ends in a cycle that only contains
+$(p, 1 - f)$, `get_cycle` still treats it as a cycle back to $(p, f)$, so
+visits are miscounted.
+
+</Warning>
 
 ```cpp
 #include "garden.h"

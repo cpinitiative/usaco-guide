@@ -112,6 +112,15 @@ You can also use the following syntax to declare set `v` using a function:
 ### With Lambda Expressions
 
 ```cpp
+// BeginCodeSnip{Includes and Edge struct}
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Edge {
+	int a, b, w;
+};
+// EndCodeSnip
+
 auto cmp = [](const Edge &x, const Edge &y) { return x.w < y.w; };
 
 int main() {
@@ -171,6 +180,19 @@ One functor can be used for multiple objects.
 We can also use `cmp` like a normal function by adding `()` after it.
 
 ```cpp
+// BeginCodeSnip{Edge struct and cmp functor (from above)}
+#include <bits/stdc++.h>
+using namespace std;
+
+struct Edge {
+	int a, b, w;
+};
+
+struct cmp {
+	bool operator()(const Edge &x, const Edge &y) const { return x.w < y.w; }
+};
+// EndCodeSnip
+
 int main() {
 	int M = 4;
 	vector<Edge> v;
