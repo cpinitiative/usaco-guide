@@ -7,27 +7,35 @@ author: Aarav Sethi
 [Official Analysis (C++)](https://usaco.org/current/data/sol_prob3_gold_dec22.html)
 
 ## Explanation
+
 A friendship group is equivalent to a component in a graph.
 
 ### Subtask: $N \leq 1000$
+
 A greedy strategy can be used, where you increment `minDegree` and delete all nodes with `degree < minDegree`. At the end of the step, you could find the largest component and `ans = max(ans, minDegree * largestComponent)`.
+
 ### Full Solution
-The original idea can be extended, by optimizing both the pruning step and finding the largest component
+
+The original idea can be extended, by optimizing both the pruning step and finding the largest component.
+
 #### Pruning
+
 To optimize pruning you can keep every node in a set sorted by degree. Then you could repeatedly remove the smallest item.
 
 Make sure you decrement the degree of all nodes connected to the one you remove, to do this with a set I decided to erase old and insert again with `degree-1`.
+
 #### Largest Component
+
 To optimize finding the largest component a DSU can be used. Because the operations are removals, this needs to be done in reverse order.
 
-This could be done by storing events whenever you prune a node, or query for largest component and save the answer. After storing the events, reverse them and process with a DSU treating removals as insertions.
+This could be done by storing events whenever you prune a node, or query for largest component and save the answer. After storing the events, 
+reverse them and process with a DSU treating removals as insertions.
 
 ## Implementation
 
 **Time Complexity:** $\mathcal{O}(N \log N \alpha N)$
 
 <LanguageSection>
-
 <CPPSection>
 
 ```cpp
@@ -133,5 +141,4 @@ int main() {
 ```
 
 </CPPSection>
-
 </LanguageSection>
