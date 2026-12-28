@@ -64,13 +64,17 @@ The correct answer is 375; the above solution outputs 296.
 
 ## Explanation
 
-Let $f(x)$ represent whether it is possible to obtain a talent to weight ratio of at least $x$. If $f(x)$ is true, then $f(y)$ is true for all $y \le x$, so $f$ is monotonic and we can binary search the answer.
+Let $f(x)$ represent whether it is possible to obtain a talent to weight ratio of at least $x$. If $f(x)$ is true, then $f(y)$ is true for all $y \le x$, so $f$ is monotonic and we can binary search the maximum achievable ratio $x$.
 
-For our check function, we want to determine whether there is a subset of cows with total weight $\ge W$ and talent to weight ratio of at least $x$: $\frac{\sum t_i}{\sum w_i} \ge x$ and $\sum w_i \ge W$. The first inequality can be rewritten as $\sum (t_i - xw_i) \ge 0$. Let's call the quantity $t_i - xw_i$ the "value" of the $i$th cow.
+To avoid floating-point precision issues, we can instead binary search over the integer answer we want to output $y = \lfloor 1000x \rfloor$. Since each cow has $t_i \le 1000$ and $w_i \ge 1$, the maximum possible value of $y$ is $1000 \cdot \frac{1000}{1} = 10^6$, giving us the search range of $[0, 10^6]$.
 
-So we want to find the maximum total value of a subset of cows whose total weight is at least $W$ and check whether it is $\ge 0$. We can use knapsack DP to solve this problem. $dp[i][j]$ represents the maximum total value of a subset of the first $i$ cows with a total weight at least $j$. The base case is $dp[0][0] = 0$ and the transition is $dp[i][j] = \max(dp[i - 1][j], value_i + dp[i - 1][\max(j - w_i, 0)])$
+For a guess $y$, our check function needs to determine whether there is a subset $S$ of cows with total weight $\ge W$ and scaled talent to weight ratio of at least $y$: $1000 \cdot \frac{\sum_{i\in S} t_i}{\sum_{i\in S} w_i} \ge y$ and $\sum_{i\in S} w_i \ge W$. By multiplying both sides by $\sum_{i\in S} w_i$ and rearranging, the first inequality can be rewritten as $\sum_{i\in S} (1000t_i - yw_i) \ge 0$. This lets us assign the $i$th cow an adjusted "value" of $v_i = 1000t_i - yw_i$. Now, we only need to check if there is any subset of cows with total weight at least $W$ whose adjusted values sum to at least $0$.
 
-Instead of binary searching over real numbers, we can binary search over the integer answer we want to output $y = \lfloor1000x\rfloor$. We must then scale the talents by $1000$, so the value of the $i$th cow is $1000t_i - yw_i$.
+To find the maximum adjusted value of a team of weight at least $W$, we can use a knapsack DP, where $dp[i][j]$ represents the maximum total value of a subset of the first $i$ cows with a total weight at least $j$ (for $0 \le j \le W$). For the base case, a team of $0$ cows with a total weight of $0$ has a value of $0$. We have the following transitions:
+- Exclude the $i$th cow: $dp[i][j] = dp[i - 1][j]$
+- Include the $i$th cow: add $v_i$ to the best subset of the first $i - 1$ cows with weight at least $j - w_i$. If $j - w_i \le 0$, then the cow already satisfies the weight limit, so we change the index to $0$: $dp[i][j] = \max(dp[i - 1][j], v_i + dp[i - 1][\max(j - w_i, 0)])$
+
+The check function returns whether $dp[N][W] \ge 0$.
 
 ## Implementation
 
@@ -80,32 +84,30 @@ Instead of binary searching over real numbers, we can binary search over the int
 <PySection>
 ```py
 with open("talent.in", "r") as read:
-	n, w = map(int, read.readline().split())
-	weights = []
-	talents = []
-	for i in range(n):
-		weight, talent = map(int, read.readline().split())
-		weights.append(weight)
-		talents.append(talent)
-
+    n, w = map(int, read.readline().split())
+    weights = []
+    talents = []
+    for i in range(n):
+        weight, talent = map(int, read.readline().split())
+        weights.append(weight)
+        talents.append(talent)
 
 def check(x):
-	dp = [[float("-inf") for j in range(w + 1)] for i in range(n + 1)]
-	dp[0][0] = 0
-	for i in range(1, n + 1):
-		value = 1000 * talents[i - 1] - x * weights[i - 1]
-		for j in range(w + 1):
-			dp[i][j] = max(dp[i - 1][j], value + dp[i - 1][max(j - weights[i - 1], 0)])
-	return dp[n][w] >= 0
-
+    dp = [[float("-inf") for j in range(w + 1)] for i in range(n + 1)]
+    dp[0][0] = 0
+    for i in range(1, n + 1):
+        value = 1000 * talents[i - 1] - x * weights[i - 1]
+        for j in range(w + 1):
+            dp[i][j] = max(dp[i - 1][j], value + dp[i - 1][max(j - weights[i - 1], 0)])
+    return dp[n][w] >= 0
 
 l, r = 0, 1000000
 while l < r:
-	mid = (l + r + 1) // 2
-	if check(mid):
-		l = mid
-	else:
-		r = mid - 1
+    mid = (l + r + 1) // 2
+    if check(mid):
+        l = mid
+    else:
+        r = mid - 1
 
 print(l, file=open("talent.out", "w"))
 ```
