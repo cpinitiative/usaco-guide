@@ -50,6 +50,6 @@ export function useProblemsProgressInfo(problemIDs: string[]) {
     ['Solved', 'Reviewing'],
     ['Solving'],
     ['Skipped'],
-    ['Not Attempted']
+    ['Not Attempted', 'For Later']
   );
 }
