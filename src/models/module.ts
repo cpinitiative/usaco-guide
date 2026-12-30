@@ -72,7 +72,7 @@ export type ModuleProgress =
   | 'Reading'
   | 'Practicing'
   | 'Complete'
-  | 'Skipped'
+  | 'For Later'
   | 'Reviewing'
   | 'Ignored';
 
@@ -81,7 +81,7 @@ export const ModuleProgressOptions: ModuleProgress[] = [
   'Reading',
   'Practicing',
   'Complete',
-  'Skipped',
+  'For Later',
   'Reviewing',
   'Ignored',
 ];

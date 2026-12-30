@@ -39,7 +39,7 @@ const ItemLink = ({
     linkWithProgressColorClass = 'link-with-progress-container--practicing';
   } else if (progress === 'Complete') {
     linkWithProgressColorClass = 'link-with-progress-container--complete';
-  } else if (progress === 'Skipped') {
+  } else if (progress === 'For Later') {
     linkWithProgressColorClass = 'link-with-progress-container--skipped';
   } else if (progress === 'Ignored') {
     linkWithProgressColorClass = 'link-with-progress-container--ignored';

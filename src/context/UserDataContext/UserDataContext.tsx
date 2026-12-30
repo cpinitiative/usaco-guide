@@ -21,6 +21,10 @@ import { GroupData } from '../../models/groups/groups';
 import { ModuleProgress } from '../../models/module';
 import { ProblemProgress } from '../../models/problem';
 import { ResourceProgress } from '../../models/resource';
+import {
+  renameLegacyStatus,
+  renameLegacyStatuses,
+} from '../../utils/legacyProgress';
 import runMigration from './migration';
 import { Language, Theme } from './properties/simpleProperties';
 import { getLangFromUrl, updateLangURL } from './userLangQueryVariableUtils';
@@ -91,7 +95,7 @@ type UserDataContextAPI = {
 };
 
 export const assignDefaultsToUserData = (data: object): UserData => {
-  return {
+  const userData: UserData = {
     consecutiveVisits: 1,
     showTags: false,
     hideDifficulty: false,
@@ -114,6 +118,27 @@ export const assignDefaultsToUserData = (data: object): UserData => {
     userProgressOnProblemsActivity: [],
     userProgressOnResources: {},
     ...data,
+  };
+  return {
+    ...userData,
+    userProgressOnModules: renameLegacyStatuses(userData.userProgressOnModules),
+    userProgressOnModulesActivity: userData.userProgressOnModulesActivity?.map(
+      activity => ({
+        ...activity,
+        moduleProgress: renameLegacyStatus(activity.moduleProgress),
+      })
+    ),
+    userProgressOnProblems: renameLegacyStatuses(
+      userData.userProgressOnProblems
+    ),
+    userProgressOnProblemsActivity:
+      userData.userProgressOnProblemsActivity?.map(activity => ({
+        ...activity,
+        problemProgress: renameLegacyStatus(activity.problemProgress),
+      })),
+    userProgressOnResources: renameLegacyStatuses(
+      userData.userProgressOnResources
+    ),
   };
 };
 
