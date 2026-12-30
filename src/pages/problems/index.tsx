@@ -35,6 +35,7 @@ import { SortButton } from '../../components/SortButton';
 import TopNavigationBar from '../../components/TopNavigationBar/TopNavigationBar';
 import { useUserProgressOnProblems } from '../../context/UserDataContext/properties/userProgress';
 import searchClient from '../../utils/algoliaLiteSearchClient';
+import { renameLegacyStatus } from '../../utils/legacyProgress';
 
 // keys of difficultyClasses are in increasing order of difficulty.
 // Defined at module scope so the comparator keeps a stable identity across
@@ -57,7 +58,7 @@ const STATUS_OPTIONS = [
   'Not Attempted',
   'Solving',
   'Reviewing',
-  'Skipped',
+  'For Later',
   'Ignored',
   'Solved',
 ];
@@ -187,6 +188,7 @@ export default function ProblemsPage({ problemIds }: ProblemsPageProps) {
     if (sortParam && SORT_OPTIONS.includes(sortParam)) setSort(sortParam);
     const statusParams = params
       .getAll('status')
+      .map(renameLegacyStatus)
       .filter(status => STATUS_OPTIONS.includes(status));
     if (statusParams.length) setStatuses(statusParams);
     const yearParam = (param: string) => {

@@ -118,7 +118,7 @@ export default function DashboardPage({
         x =>
           (userProgressOnModules[x] === 'Reading' ||
             userProgressOnModules[x] === 'Practicing' ||
-            userProgressOnModules[x] === 'Skipped' ||
+            userProgressOnModules[x] === 'For Later' ||
             userProgressOnModules[x] === 'Reviewing' ||
             (showIgnored && userProgressOnModules[x] === 'Ignored')) &&
           moduleIDToSectionMap.hasOwnProperty(x)
@@ -129,7 +129,7 @@ export default function DashboardPage({
         }`,
         url: moduleIDToURLMap[x],
         status: userProgressOnModules[x] as
-          | 'Skipped'
+          | 'For Later'
           | 'Reading'
           | 'Practicing'
           | 'Ignored'
@@ -142,7 +142,7 @@ export default function DashboardPage({
         x =>
           (userProgressOnProblems[x] === 'Reviewing' ||
             userProgressOnProblems[x] === 'Solving' ||
-            userProgressOnProblems[x] === 'Skipped' ||
+            userProgressOnProblems[x] === 'For Later' ||
             (showIgnored && userProgressOnProblems[x] === 'Ignored')) &&
           problemIDMap.hasOwnProperty(x)
       )
@@ -152,7 +152,7 @@ export default function DashboardPage({
         status: userProgressOnProblems[x] as
           | 'Reviewing'
           | 'Solving'
-          | 'Skipped'
+          | 'For Later'
           | 'Ignored',
       }));
   }, [userProgressOnProblems, showIgnored]);
