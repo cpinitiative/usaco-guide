@@ -129,52 +129,47 @@ const ll INF = ll(1e18);
 int main() {
 	ifstream fin("talent.in");
 	ofstream fout("talent.out");
-	int N, W; fin>>N>>W;
+	int N, W;
+	fin >> N >> W;
 	vector<ll> w(N);
 	vector<ll> t(N);
-	for (int i = 0; i < N; i++) {
-		fin>>w[i]>>t[i];
-	}
+	for (int i = 0; i < N; i++) { fin >> w[i] >> t[i]; }
 	// Case 1: Set does not contain cow heavier than W
-	ll wsize = N*W;
-	vector<ll> weight(wsize+1, -1);
+	ll wsize = N * W;
+	vector<ll> weight(wsize + 1, -1);
 	weight[0] = 0;
 	for (int i = 0; i < N; i++) {
 		if (w[i] < W) {
 			for (int j = wsize; j >= w[i]; j--) {
-				if (weight[j-w[i]] != -1) {
-					weight[j] = max(weight[j-w[i]]+t[i], weight[j]);
+				if (weight[j - w[i]] != -1) {
+					weight[j] = max(weight[j - w[i]] + t[i], weight[j]);
 				}
 			}
 		}
 	}
 	ll ans = 0;
-	for (int i = W; i <= wsize; i++) {
-		ans = max(ans, (1000*weight[i])/i);
-	}
+	for (int i = W; i <= wsize; i++) { ans = max(ans, (1000 * weight[i]) / i); }
 	// Case 2: Set contains cow heavier than W
-	ll tsize = N*1000;
-	vector<ll> light(tsize+1, INF);
-	vector<ll> heavy(tsize+1, INF);
+	ll tsize = N * 1000;
+	vector<ll> light(tsize + 1, INF);
+	vector<ll> heavy(tsize + 1, INF);
 	light[0] = 0;
 	for (int i = 0; i < N; i++) {
 		for (int j = tsize; j >= t[i]; j--) {
-			if (light[j-t[i]] != INF) {
+			if (light[j - t[i]] != INF) {
 				if (w[i] >= W) {
-					heavy[j] = min(heavy[j], light[j-t[i]]+w[i]);
+					heavy[j] = min(heavy[j], light[j - t[i]] + w[i]);
 				} else {
-					light[j] = min(light[j], light[j-t[i]]+w[i]);
+					light[j] = min(light[j], light[j - t[i]] + w[i]);
 				}
 			}
-			if (heavy[j-t[i]] != INF) {
-				heavy[j] = min(heavy[j], heavy[j-t[i]]+w[i]);
+			if (heavy[j - t[i]] != INF) {
+				heavy[j] = min(heavy[j], heavy[j - t[i]] + w[i]);
 			}
 		}
 	}
 	for (int i = 0; i <= tsize; i++) {
-		if (heavy[i] != INF) {
-			ans = max(ans, (1000*i)/heavy[i]);
-		}
+		if (heavy[i] != INF) { ans = max(ans, (1000 * i) / heavy[i]); }
 	}
 	fout << ans << '\n';
 }
