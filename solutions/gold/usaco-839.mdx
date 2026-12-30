@@ -72,7 +72,7 @@ For a guess $y$, our check function needs to determine whether there is a subset
 
 To find the maximum adjusted value of a team of weight at least $W$, we can use a knapsack DP, where $dp[i][j]$ represents the maximum total value of a subset of the first $i$ cows with a total weight at least $j$ (for $0 \le j \le W$). For the base case, a team of $0$ cows with a total weight of $0$ has a value of $0$. We have the following transitions:
 - Exclude the $i$th cow: $dp[i][j] = dp[i - 1][j]$
-- Include the $i$th cow: add $v_i$ to the best subset of the first $i - 1$ cows with weight at least $j - w_i$. If $j - w_i \le 0$, then the cow already satisfies the weight limit, so we change the index to $0$: $dp[i][j] = \max(dp[i - 1][j], v_i + dp[i - 1][\max(j - w_i, 0)])$
+- Include the $i$th cow: add $v_i$ to the best subset of the first $i - 1$ cows with weight at least $j - w_i$. If $j - w_i \le 0$, then the cow already satisfies the weight limit, so we change the index to $0$, since no extra weight is needed: $dp[i][j] = \max(dp[i - 1][j], v_i + dp[i - 1][\max(j - w_i, 0)])$
 
 The check function returns whether $dp[N][W] \ge 0$.
 
