@@ -26,7 +26,7 @@ const statusClasses: { [key in ActiveItemStatus]: string } = {
   Solving:
     'bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100',
   Reviewing: difficultyClasses.Insane,
-  'For Later': difficultyClasses.Hard
+  'For Later': difficultyClasses.Hard,
 };
 
 export default function ActiveItems({
@@ -50,7 +50,7 @@ export default function ActiveItems({
       Practicing: 1,
       Skipped: 2,
       Ignored: 3,
-      'For Later': 4
+      'For Later': 4,
     };
     const astatus = statusVal[a.status];
     const bstatus = statusVal[b.status];

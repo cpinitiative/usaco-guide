@@ -60,7 +60,7 @@ const STATUS_OPTIONS = [
   'Skipped',
   'Ignored',
   'Solved',
-  'For Later'
+  'For Later',
 ];
 
 const YEAR_OPTIONS = CONTEST_YEARS.map(year => ({

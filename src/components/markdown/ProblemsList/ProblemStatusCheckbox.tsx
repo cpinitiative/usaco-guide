@@ -28,7 +28,7 @@ const ProgressDropdown = ({ onProgressSelected, currentProgress }) => {
       Reviewing: 'text-red-500',
       Skipped: 'text-blue-400',
       Ignored: 'text-purple-400',
-      'For Later': 'text-red-800'
+      'For Later': 'text-red-800',
     };
     const pathMap: { [key in ProblemProgress]: JSX.Element } = {
       'Not Attempted': <> </>,
@@ -66,9 +66,7 @@ const ProgressDropdown = ({ onProgressSelected, currentProgress }) => {
           clipRule="evenodd"
         />
       ),
-      'For Later': (
-        <path d="M5 3a1 1 0 011-1h8a1 1 0 011 1v15l-5-4-5 4V3z" />
-      )
+      'For Later': <path d="M5 3a1 1 0 011-1h8a1 1 0 011 1v15l-5-4-5 4V3z" />,
     };
     return (
       <svg
@@ -168,7 +166,7 @@ export default function ProblemStatusCheckbox({
     Reviewing: 'bg-red-500 dark:bg-red-600',
     Ignored: 'bg-red-100 dark:bg-red-900',
     Skipped: 'bg-blue-300 dark:bg-blue-700',
-    'For Later': 'bg-red-100 dark:bg-red-800'
+    'For Later': 'bg-red-100 dark:bg-red-800',
   };
   const tippyRef = useRef<any>(null);
   const showConfetti = useContext(ConfettiContext);
