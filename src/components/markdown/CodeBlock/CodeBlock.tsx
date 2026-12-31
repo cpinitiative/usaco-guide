@@ -5,8 +5,8 @@
 import clsx from 'clsx';
 import { themes } from 'prism-react-renderer';
 import * as React from 'react';
-import useIsPrinting from '../../../hooks/useIsPrinting';
 import { useWrapCodeSetting } from '../../../context/UserDataContext/properties/simpleProperties';
+import useIsPrinting from '../../../hooks/useIsPrinting';
 import { SpoilerContext } from '../Spoiler';
 import Highlight from './SyntaxHighlighting/Highlight.js';
 import Prism from './SyntaxHighlighting/prism';
