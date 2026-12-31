@@ -70,12 +70,12 @@ Consider two simple potential solutions for the problem, which are both flawed:
 
 - Define a knapsack DP where $\texttt{weight}[i]$ is the **largest possible
   talent** with a weight of $i$, and let the answer be the maximum value of
-  $\lfloor \frac{1000\texttt{weight}[i]}{i} \rfloor$. The problem is that the
+  $\left\lfloor \frac{1000\texttt{weight}[i]}{i} \right\rfloor$. The problem is that the
   time complexity is $\mathcal{O}(n \sum w_i)$, since we have $n$ items and a
   max weight of $\sum w_i \leq 2.5 \cdot 10^8$ which is far too much.
 - Define a different knapsack DP where $\texttt{talent}[i]$ is the **smallest
   possible weight** with a talent of $i$, and let the answer be the maximum
-  value of $\lfloor \frac{1000i}{\texttt{talent}[i]} \rfloor$ if
+  value of $\left\lfloor \frac{1000i}{\texttt{talent}[i]} \right\rfloor$ if
   $\texttt{talent}[i] > W$. Although this approach is
   $\mathcal{O} (n \sum t_i)$, which is fast enough, the issue is when the
   minimal weight for a given talent is not sufficient even though some subset
@@ -97,7 +97,7 @@ $i \in S$ and where there is at least $i \in S$ where $w_i \geq W$.
 - For the first case, use the first flawed solution. Set the size of
   $\texttt{weight}$ to $nW + 1$ rather than $n \sum w_i$ and skip any cows with
   a weight greater than $W$. Again, the maximum answer is
-  $\lfloor \frac{1000\texttt{weight}[i]}{i} \rfloor$.
+  $\left\lfloor \frac{1000\texttt{weight}[i]}{i} \right\rfloor$.
 - For the second case, use a modified version of the second flawed solution. For
   a talent sum $i$, let $\texttt{light}[i]$ be the minimum weight for a subset
   that does not contain a cow with a weight greater than $W$ and
@@ -105,7 +105,7 @@ $i \in S$ and where there is at least $i \in S$ where $w_i \geq W$.
   with weight greater than $W$. The base case is $\texttt{light}[0] = 0$, and we
   can transition from $\texttt{light}$ to $\texttt{heavy}$ when the cow we are
   choosing is heavy enough. The maximum answer is
-  $\lfloor \frac{1000i}{\texttt{heavy}[i]} \rfloor$
+  $\left\lfloor \frac{1000i}{\texttt{heavy}[i]} \right\rfloor$.
 
 Choosing the maximum of the two cases gives the answer. Although the time
 complexity is worse than the official solution, it still comfortably passes
