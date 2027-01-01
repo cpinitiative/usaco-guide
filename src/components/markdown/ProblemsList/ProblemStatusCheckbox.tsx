@@ -26,7 +26,7 @@ const ProgressDropdown = ({ onProgressSelected, currentProgress }) => {
       Solving: 'text-orange-500',
       Solved: 'text-green-400',
       Reviewing: 'text-red-500',
-      Skipped: 'text-blue-400',
+      'For Later': 'text-blue-400',
       Ignored: 'text-purple-400',
     };
     const pathMap: { [key in ProblemProgress]: JSX.Element } = {
@@ -44,7 +44,7 @@ const ProgressDropdown = ({ onProgressSelected, currentProgress }) => {
           clipRule="evenodd"
         />
       ),
-      Skipped: (
+      'For Later': (
         <>
           <path
             fillRule="evenodd"
@@ -163,7 +163,7 @@ export default function ProblemStatusCheckbox({
     Solved: 'bg-green-500 dark:bg-green-600',
     Reviewing: 'bg-red-500 dark:bg-red-600',
     Ignored: 'bg-red-100 dark:bg-red-900',
-    Skipped: 'bg-blue-300 dark:bg-blue-700',
+    'For Later': 'bg-blue-300 dark:bg-blue-700',
   };
   const tippyRef = useRef<any>(null);
   const showConfetti = useContext(ConfettiContext);

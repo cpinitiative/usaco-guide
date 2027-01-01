@@ -81,7 +81,7 @@ export default function DashboardProgress({
         />
         <FancyNumber
           number={skipped}
-          text="Skipped"
+          text="For Later"
           textColor="text-blue-800 dark:text-blue-50"
           bgColor="bg-blue-50 dark:bg-blue-800"
         />

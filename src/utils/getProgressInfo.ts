@@ -37,7 +37,7 @@ export function useModulesProgressInfo(moduleIDs: string[]) {
     userProgressOnModules,
     ['Complete'],
     ['Reading', 'Practicing'],
-    ['Skipped'],
+    ['For Later'],
     ['Not Started']
   );
 }
@@ -49,7 +49,7 @@ export function useProblemsProgressInfo(problemIDs: string[]) {
     userProgressOnProblems,
     ['Solved', 'Reviewing'],
     ['Solving'],
-    ['Skipped'],
+    ['For Later'],
     ['Not Attempted']
   );
 }

@@ -3,7 +3,7 @@ import { difficultyClasses } from '../DifficultyBox';
 import DashboardCard from './DashboardCard';
 
 type ActiveItemStatus =
-  | 'Skipped'
+  | 'For Later'
   | 'Ignored'
   | 'Reading' // only for modules
   | 'Practicing' // only for modules
@@ -17,7 +17,7 @@ export type ActiveItem = {
 };
 
 const statusClasses: { [key in ActiveItemStatus]: string } = {
-  Skipped: difficultyClasses.Medium,
+  'For Later': difficultyClasses.Medium,
   Ignored: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100',
   Reading:
     'bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100',
@@ -46,7 +46,7 @@ export default function ActiveItems({
       Reading: 0,
       Solving: 1,
       Practicing: 1,
-      Skipped: 2,
+      'For Later': 2,
       Ignored: 3,
     };
     const astatus = statusVal[a.status];
@@ -104,7 +104,7 @@ export default function ActiveItems({
           {/*  >*/}
           {/*    Longest Common Subsequence*/}
           {/*    <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium leading-4 bg-gray-100 text-gray-800">*/}
-          {/*      Skipped*/}
+          {/*      For Later*/}
           {/*    </span>*/}
           {/*  </a>*/}
           {/*</p>*/}

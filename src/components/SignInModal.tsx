@@ -245,7 +245,7 @@ export const SignInModal: React.FC<SignInModalProps> = ({
               {error && (
                 <div>
                   <p className="text-red-700 dark:text-red-300">
-                    Error: {error.code}
+                    Error: {error.code ?? error.message}
                   </p>
                 </div>
               )}

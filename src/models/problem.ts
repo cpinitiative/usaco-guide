@@ -545,7 +545,7 @@ export type ProblemProgress =
   | 'Solving'
   | 'Solved'
   | 'Reviewing'
-  | 'Skipped'
+  | 'For Later'
   | 'Ignored';
 
 export const PROBLEM_PROGRESS_OPTIONS: ProblemProgress[] = [
@@ -553,7 +553,7 @@ export const PROBLEM_PROGRESS_OPTIONS: ProblemProgress[] = [
   'Solving',
   'Solved',
   'Reviewing',
-  'Skipped',
+  'For Later',
   'Ignored',
 ];
 

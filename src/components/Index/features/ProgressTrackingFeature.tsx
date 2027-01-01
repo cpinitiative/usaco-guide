@@ -31,7 +31,7 @@ export const ProgressTrackingFeature = (): JSX.Element => {
                       2
                     </span>
                     <span className="mt-1 block text-sm font-medium text-blue-800 uppercase dark:text-blue-100">
-                      Skipped
+                      For Later
                     </span>
                   </div>
                   <div className="text-center">

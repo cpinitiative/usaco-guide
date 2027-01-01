@@ -7,9 +7,12 @@ import path from 'path';
 export async function loadCowImages() {
   const { readdir } = await import('fs/promises');
   const assetsDir = path.join(process.cwd(), 'public', 'assets');
+  const sharp = (await import('sharp')).default;
   const cowImages: Array<{
     name: string;
     src: string;
+    width: number;
+    height: number;
   }> = [];
 
   try {
@@ -31,9 +34,13 @@ export async function loadCowImages() {
           const publicPath = path
             .relative(path.join(process.cwd(), 'public'), fullPath)
             .replace(/\\/g, '/');
+          // The dimensions let the dashboard show each photo at its own aspect ratio
+          const { width, height } = await sharp(fullPath).metadata();
           cowImages.push({
             name: path.parse(entry.name).name,
             src: `/${publicPath}`,
+            width,
+            height,
           });
         }
       }

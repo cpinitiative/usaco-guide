@@ -60,7 +60,7 @@ const moduleProgressToIcon = (status: ModuleProgress): JSX.Element => {
           />
         </svg>
       );
-    case 'Skipped':
+    case 'For Later':
       return (
         <svg
           xmlns="http://www.w3.org/2000/svg"
