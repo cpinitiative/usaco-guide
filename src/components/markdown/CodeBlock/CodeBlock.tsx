@@ -375,8 +375,14 @@ class CodeBlock extends React.Component<
               <pre
                 className={clsx(
                   'relative -mx-4 mb-4 sm:-mx-6 md:mx-0 md:rounded-sm',
+                  isCodeBlockExpandable && collapsed && 'cursor-pointer',
                   className
                 )}
+                onClick={
+                  isCodeBlockExpandable && collapsed
+                    ? () => this.setCollapsed(false)
+                    : undefined
+                }
                 style={{
                   ...style,
                   ...(!isDarkMode && { backgroundColor: 'rgb(249, 250, 251)' }),
@@ -404,7 +410,7 @@ class CodeBlock extends React.Component<
                 {isCodeBlockExpandable && tokens.length > 15 && (
                   <div
                     className={
-                      (collapsed ? 'h-full' : 'h-12') +
+                      (collapsed ? 'pointer-events-none h-full' : 'h-12') +
                       ' group absolute inset-x-0 bottom-0 flex cursor-pointer items-end justify-center lg:rounded-b'
                     }
                     onClick={() => this.setCollapsed(!collapsed)}
