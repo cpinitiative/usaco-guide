@@ -30,8 +30,9 @@ export default function runMigration() {
       hideModules: getLegacy('hideModules')!,
       showIgnored: getLegacy('showIgnored')!,
       divisionTableQuery: getLegacy('divisionTableQuery')!,
-      // didn't exist in the legacy schema
+      // these didn't exist in the legacy schema
       problemListPages: {},
+      wrapCode: true,
       lang: getLegacy('lang')!,
       lastViewedModule: getLegacy('lastViewedModule')!,
       lastVisitDate: getLegacy('lastVisitDate')!,

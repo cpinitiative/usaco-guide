@@ -5,6 +5,7 @@
 import clsx from 'clsx';
 import { themes } from 'prism-react-renderer';
 import * as React from 'react';
+import { useWrapCodeSetting } from '../../../context/UserDataContext/properties/simpleProperties';
 import useIsPrinting from '../../../hooks/useIsPrinting';
 import { SpoilerContext } from '../Spoiler';
 import Highlight from './SyntaxHighlighting/Highlight.js';
@@ -107,7 +108,7 @@ interface CodeBlockProps {
 
 class CodeBlock extends React.Component<
   // If isPrinting is true, everything is expanded
-  CodeBlockProps & { isPrinting: boolean },
+  CodeBlockProps & { isPrinting: boolean; wrapCode: boolean },
   {
     collapsed: boolean;
     codeSnipShow: boolean[];
@@ -304,13 +305,24 @@ class CodeBlock extends React.Component<
         .expandCodeBlock &&
       linesOfCode > 15;
     const isDarkMode = this.props.isDarkMode;
+    // when not wrapping, long lines scroll horizontally inside an inner
+    // wrapper so the language badge and collapse overlay (positioned on the
+    // non-scrolling pre) stay put
+    const wrapClassName = this.props.wrapCode
+      ? 'break-all whitespace-pre-wrap'
+      : 'whitespace-pre overflow-x-auto';
 
     let language = className?.replace(/language-/, '');
     if (language == 'py') language = 'python';
     if (!['cpp', 'java', 'python'].includes(language ?? '')) {
       // no styling, just a regular pre tag
       return (
-        <pre className="-mx-4 mb-4 bg-gray-100 p-4 break-all whitespace-pre-wrap sm:-mx-6 md:mx-0 md:rounded-sm dark:bg-gray-900">
+        <pre
+          className={clsx(
+            '-mx-4 mb-4 bg-gray-100 p-4 sm:-mx-6 md:mx-0 md:rounded-sm dark:bg-gray-900',
+            wrapClassName
+          )}
+        >
           {code}
         </pre>
       );
@@ -361,9 +373,15 @@ class CodeBlock extends React.Component<
               data-language={language}
             >
               <pre
-                className={
-                  'relative -mx-4 mb-4 p-4 break-all whitespace-pre-wrap sm:-mx-6 md:mx-0 md:rounded-sm ' +
+                className={clsx(
+                  'relative -mx-4 mb-4 sm:-mx-6 md:mx-0 md:rounded-sm',
+                  isCodeBlockExpandable && collapsed && 'cursor-pointer',
                   className
+                )}
+                onClick={
+                  isCodeBlockExpandable && collapsed
+                    ? () => this.setCollapsed(false)
+                    : undefined
                 }
                 style={{
                   ...style,
@@ -371,26 +389,28 @@ class CodeBlock extends React.Component<
                   // In light mode, override background color with tailwind's bg-gray-50
                 }}
               >
-                {isCodeBlockExpandable && collapsed && tokens.length > 15
-                  ? this.renderTokens(
-                      tokens,
-                      10,
-                      getLineProps,
-                      getTokenProps,
-                      isDarkMode
-                    )
-                  : this.renderTokens(
-                      tokens,
-                      -1,
-                      getLineProps,
-                      getTokenProps,
-                      isDarkMode
-                    )}
-                {tokens.length > 15 && !collapsed && <div className="h-8" />}
+                <div className={clsx('p-4', wrapClassName)}>
+                  {isCodeBlockExpandable && collapsed && tokens.length > 15
+                    ? this.renderTokens(
+                        tokens,
+                        10,
+                        getLineProps,
+                        getTokenProps,
+                        isDarkMode
+                      )
+                    : this.renderTokens(
+                        tokens,
+                        -1,
+                        getLineProps,
+                        getTokenProps,
+                        isDarkMode
+                      )}
+                  {tokens.length > 15 && !collapsed && <div className="h-8" />}
+                </div>
                 {isCodeBlockExpandable && tokens.length > 15 && (
                   <div
                     className={
-                      (collapsed ? 'h-full' : 'h-12') +
+                      (collapsed ? 'pointer-events-none h-full' : 'h-12') +
                       ' group absolute inset-x-0 bottom-0 flex cursor-pointer items-end justify-center lg:rounded-b'
                     }
                     onClick={() => this.setCollapsed(!collapsed)}
@@ -440,5 +460,13 @@ class CodeBlock extends React.Component<
 }
 
 export default function PrintableCodeBlock(props: CodeBlockProps): JSX.Element {
-  return <CodeBlock {...props} isPrinting={useIsPrinting()} />;
+  const wrapCode = useWrapCodeSetting();
+  const isPrinting = useIsPrinting();
+  return (
+    <CodeBlock
+      {...props}
+      isPrinting={isPrinting}
+      wrapCode={isPrinting || wrapCode}
+    />
+  );
 }
