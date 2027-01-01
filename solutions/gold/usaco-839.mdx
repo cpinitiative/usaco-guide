@@ -70,12 +70,12 @@ Consider two simple potential solutions for the problem, which are both flawed:
 
 - Define a knapsack DP where $\texttt{weight}[i]$ is the **largest possible
   talent** with a weight of $i$, and let the answer be the maximum value of
-  $\lfloor \frac{1000\texttt{weight}[i]}{i} \rfloor$ where $i \geq W$. The problem is that the
+  $\left\lfloor \frac{1000\texttt{weight}[i]}{i} \right\rfloor$ where $i \geq W$. The problem is that the
   time complexity is $\mathcal{O}(n \sum w_i)$, since we have $n$ items and a
   max weight of $\sum w_i \leq 2.5 \cdot 10^8$ which is far too much.
 - Define a different knapsack DP where $\texttt{talent}[i]$ is the **smallest
   possible weight** with a talent of $i$, and let the answer be the maximum
-  value of $\lfloor \frac{1000i}{\texttt{talent}[i]} \rfloor$ if
+  value of $\left\lfloor \frac{1000i}{\texttt{talent}[i]} \right\rfloor$ if
   $\texttt{talent}[i] \geq W$. Although this approach is
   $\mathcal{O} (n \sum t_i)$, which is fast enough, the issue is when the
   minimal weight for a given talent is not sufficient even though some subset
@@ -95,17 +95,17 @@ We can solve the problem separately for two different cases, where $w_i < W$ for
 $i \in S$ and where there is at least one $i \in S$ where $w_i \geq W$.
 
 - For the first case, use the first flawed solution. Set the size of
-  $\texttt{weight}$ to $nW + 1$ rather than $n \sum w_i + 1$ and skip any cows with
-  a weight greater than $W$. Again, the maximum answer is
-  $\lfloor \frac{1000\texttt{weight}[i]}{i} \rfloor$ where $i \geq W$.
+  $\texttt{weight}$ to $nW + 1$ rather than $\sum w_i + 1$ and skip any cows with
+  a weight of at least $W$. Again, the maximum answer is
+  $\left\lfloor \frac{1000\texttt{weight}[i]}{i} \right\rfloor$ where $i \geq W$.
 - For the second case, use a modified version of the second flawed solution. For
   a talent sum $i$, let $\texttt{light}[i]$ be the minimum weight for a subset
-  that does not contain a cow with a weight greater than $W$ and
+  that does not contain a cow with a weight of at least $W$ and
   $\texttt{heavy}[i]$ be the minimum weight for a subset that contains a cow
-  with weight greater than $W$. The base case is $\texttt{light}[0] = 0$, and we
+  with a weight of at least $W$. The base case is $\texttt{light}[0] = 0$, and we
   can transition from $\texttt{light}$ to $\texttt{heavy}$ when the cow we are
   choosing is heavy enough. The maximum answer is
-  $\lfloor \frac{1000i}{\texttt{heavy}[i]} \rfloor$
+  $\left\lfloor \frac{1000i}{\texttt{heavy}[i]} \right\rfloor$.
 
 Choosing the maximum of the two cases gives the answer. Although the time
 complexity is worse than the official solution, it still comfortably passes
@@ -113,7 +113,7 @@ despite using a high amount of operations, as the constant factor from simple
 array access and additions is low. The worst test case runs in 165ms with the
 code provided.
 
-# Implementation
+## Implementation
 
 **Time Complexity:** $\mathcal{O}(n^2W + n\sum t_i)$
 
@@ -134,7 +134,7 @@ int main() {
 	vector<ll> w(N);
 	vector<ll> t(N);
 	for (int i = 0; i < N; i++) { fin >> w[i] >> t[i]; }
-	// Case 1: Set does not contain cow heavier than W
+	// Case 1: Set does not contain cow with weight at least W
 	ll wsize = N * W;
 	vector<ll> weight(wsize + 1, -1);
 	weight[0] = 0;
@@ -149,7 +149,7 @@ int main() {
 	}
 	ll ans = 0;
 	for (int i = W; i <= wsize; i++) { ans = max(ans, (1000 * weight[i]) / i); }
-	// Case 2: Set contains cow heavier than W
+	// Case 2: Set contains cow with weight at least W
 	ll tsize = N * 1000;
 	vector<ll> light(tsize + 1, INF);
 	vector<ll> heavy(tsize + 1, INF);
