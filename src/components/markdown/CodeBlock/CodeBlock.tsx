@@ -305,10 +305,12 @@ class CodeBlock extends React.Component<
         .expandCodeBlock &&
       linesOfCode > 15;
     const isDarkMode = this.props.isDarkMode;
-    // when not wrapping, long lines scroll horizontally inside the code block
+    // when not wrapping, long lines scroll horizontally inside an inner
+    // wrapper so the language badge and collapse overlay (positioned on the
+    // non-scrolling pre) stay put
     const wrapClassName = this.props.wrapCode
       ? 'break-all whitespace-pre-wrap'
-      : 'overflow-x-auto whitespace-pre';
+      : 'whitespace-pre overflow-x-auto';
 
     let language = className?.replace(/language-/, '');
     if (language == 'py') language = 'python';
@@ -372,8 +374,7 @@ class CodeBlock extends React.Component<
             >
               <pre
                 className={clsx(
-                  'relative -mx-4 mb-4 p-4 sm:-mx-6 md:mx-0 md:rounded-sm',
-                  wrapClassName,
+                  'relative -mx-4 mb-4 sm:-mx-6 md:mx-0 md:rounded-sm',
                   className
                 )}
                 style={{
@@ -382,22 +383,24 @@ class CodeBlock extends React.Component<
                   // In light mode, override background color with tailwind's bg-gray-50
                 }}
               >
-                {isCodeBlockExpandable && collapsed && tokens.length > 15
-                  ? this.renderTokens(
-                      tokens,
-                      10,
-                      getLineProps,
-                      getTokenProps,
-                      isDarkMode
-                    )
-                  : this.renderTokens(
-                      tokens,
-                      -1,
-                      getLineProps,
-                      getTokenProps,
-                      isDarkMode
-                    )}
-                {tokens.length > 15 && !collapsed && <div className="h-8" />}
+                <div className={clsx('p-4', wrapClassName)}>
+                  {isCodeBlockExpandable && collapsed && tokens.length > 15
+                    ? this.renderTokens(
+                        tokens,
+                        10,
+                        getLineProps,
+                        getTokenProps,
+                        isDarkMode
+                      )
+                    : this.renderTokens(
+                        tokens,
+                        -1,
+                        getLineProps,
+                        getTokenProps,
+                        isDarkMode
+                      )}
+                  {tokens.length > 15 && !collapsed && <div className="h-8" />}
+                </div>
                 {isCodeBlockExpandable && tokens.length > 15 && (
                   <div
                     className={
