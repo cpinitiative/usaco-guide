@@ -2,7 +2,7 @@
 id: usaco-839
 source: USACO Gold 2018 US Open
 title: Talent Show
-author: Arpan Banerjee
+author: Arpan Banerjee, Sullivan Christ
 ---
 
 [Official Analysis (C++)](http://www.usaco.org/current/data/sol_talent_gold_open18.html)
@@ -46,6 +46,7 @@ signed main() {
 	cout << (int)(1000 * ans) << endl;
 }
 ```
+
 </CPPSection>
 </LanguageSection>
 </Spoiler>
@@ -60,4 +61,118 @@ However, even though this passes all of the test cases on USACO, there is a fata
 ```
 
 The correct answer is 375; the above solution outputs 296.
+
 </Warning>
+
+# Alternate Solution
+
+Consider two simple potential solutions for the problem, which are both flawed:
+
+- Define a knapsack DP where $\texttt{weight}[i]$ is the **largest possible
+  talent** with a weight of $i$, and let the answer be the maximum value of
+  $\left\lfloor \frac{1000\texttt{weight}[i]}{i} \right\rfloor$ where $i \geq W$. The problem is that the
+  time complexity is $\mathcal{O}(n \sum w_i)$, since we have $n$ items and a
+  max weight of $\sum w_i \leq 2.5 \cdot 10^8$ which is far too much.
+- Define a different knapsack DP where $\texttt{talent}[i]$ is the **smallest
+  possible weight** with a talent of $i$, and let the answer be the maximum
+  value of $\left\lfloor \frac{1000i}{\texttt{talent}[i]} \right\rfloor$ if
+  $\texttt{talent}[i] \geq W$. Although this approach is
+  $\mathcal{O} (n \sum t_i)$, which is fast enough, the issue is when the
+  minimal weight for a given talent is not sufficient even though some subset
+  can be chosen with a sufficient weight. The reason why this is wrong is also
+  described in the "Common Misconception" warning.
+
+However, these flawed solutions fare better on specific types of sets of cows
+$S$.
+
+- The first flawed solution works if $w_i < W$ for all $1 \leq i \leq n$, since
+  its time complexity is cut to $\mathcal{O}(n^2W)$, which is fast enough.
+- The second flawed solution works if in the optimal set there exists an
+  $i \in S$ such that $w_i \geq W$, since we don't need to care about the sum of
+  weights being too small at all.
+
+We can solve the problem separately for two different cases, where $w_i < W$ for
+$i \in S$ and where there is at least one $i \in S$ where $w_i \geq W$.
+
+- For the first case, use the first flawed solution. Set the size of
+  $\texttt{weight}$ to $nW + 1$ rather than $\sum w_i + 1$ and skip any cows with
+  a weight of at least $W$. Again, the maximum answer is
+  $\left\lfloor \frac{1000\texttt{weight}[i]}{i} \right\rfloor$ where $i \geq W$.
+- For the second case, use a modified version of the second flawed solution. For
+  a talent sum $i$, let $\texttt{light}[i]$ be the minimum weight for a subset
+  that does not contain a cow with a weight of at least $W$ and
+  $\texttt{heavy}[i]$ be the minimum weight for a subset that contains a cow
+  with a weight of at least $W$. The base case is $\texttt{light}[0] = 0$, and we
+  can transition from $\texttt{light}$ to $\texttt{heavy}$ when the cow we are
+  choosing is heavy enough. The maximum answer is
+  $\left\lfloor \frac{1000i}{\texttt{heavy}[i]} \right\rfloor$.
+
+Choosing the maximum of the two cases gives the answer. Although the time
+complexity is worse than the official solution, it still comfortably passes
+despite using a high amount of operations, as the constant factor from simple
+array access and additions is low. The worst test case runs in 165ms with the
+code provided.
+
+## Implementation
+
+**Time Complexity:** $\mathcal{O}(n^2W + n\sum t_i)$
+
+<LanguageSection>
+<CPPSection>
+```cpp
+#include <bits/stdc++.h>
+using namespace std;
+using ll = long long;
+
+const ll INF = ll(1e18);
+
+int main() {
+	ifstream fin("talent.in");
+	ofstream fout("talent.out");
+	int N, W;
+	fin >> N >> W;
+	vector<ll> w(N);
+	vector<ll> t(N);
+	for (int i = 0; i < N; i++) { fin >> w[i] >> t[i]; }
+	// Case 1: Set does not contain cow with weight at least W
+	ll wsize = N * W;
+	vector<ll> weight(wsize + 1, -1);
+	weight[0] = 0;
+	for (int i = 0; i < N; i++) {
+		if (w[i] < W) {
+			for (int j = wsize; j >= w[i]; j--) {
+				if (weight[j - w[i]] != -1) {
+					weight[j] = max(weight[j - w[i]] + t[i], weight[j]);
+				}
+			}
+		}
+	}
+	ll ans = 0;
+	for (int i = W; i <= wsize; i++) { ans = max(ans, (1000 * weight[i]) / i); }
+	// Case 2: Set contains cow with weight at least W
+	ll tsize = N * 1000;
+	vector<ll> light(tsize + 1, INF);
+	vector<ll> heavy(tsize + 1, INF);
+	light[0] = 0;
+	for (int i = 0; i < N; i++) {
+		for (int j = tsize; j >= t[i]; j--) {
+			if (light[j - t[i]] != INF) {
+				if (w[i] >= W) {
+					heavy[j] = min(heavy[j], light[j - t[i]] + w[i]);
+				} else {
+					light[j] = min(light[j], light[j - t[i]] + w[i]);
+				}
+			}
+			if (heavy[j - t[i]] != INF) {
+				heavy[j] = min(heavy[j], heavy[j - t[i]] + w[i]);
+			}
+		}
+	}
+	for (int i = 0; i <= tsize; i++) {
+		if (heavy[i] != INF) { ans = max(ans, (1000 * i) / heavy[i]); }
+	}
+	fout << ans << '\n';
+}
+```
+</CPPSection>
+</LanguageSection>
